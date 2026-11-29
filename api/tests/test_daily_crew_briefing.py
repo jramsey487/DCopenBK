@@ -192,12 +192,12 @@ class DailyCrewBriefingTests(TestCase):
 
         self.assertEqual(first.status_code, 200)
         self.assertIn("Good evening crew. Thank you for today.", first.data["final_body"])
-        self.assertIn("Areas to work on\\n- Make radio calls earlier.", first.data["final_body"])
+        self.assertIn("Areas to work on\n- Make radio calls earlier.", first.data["final_body"])
 
         # Regeneration replaces the previous generated section, but preserves
         # other text that was manually added to the draft.
         briefing.refresh_from_db()
-        briefing.final_body += "\\n\\nAdditional manual closing."
+        briefing.final_body += "\n\nAdditional manual closing."
         briefing.save(update_fields=["final_body"])
         with patch(
             "api.views.daily_crew_briefing.generate_improvement_themes",
@@ -211,7 +211,7 @@ class DailyCrewBriefingTests(TestCase):
 
         self.assertEqual(second.status_code, 200)
         self.assertIn("Good evening crew. Thank you for today.", second.data["final_body"])
-        self.assertIn("Areas to work on\\n- Maintain clear handoffs.", second.data["final_body"])
+        self.assertIn("Areas to work on\n- Maintain clear handoffs.", second.data["final_body"])
         self.assertIn("Additional manual closing.", second.data["final_body"])
         self.assertNotIn("Make radio calls earlier", second.data["final_body"])
 
