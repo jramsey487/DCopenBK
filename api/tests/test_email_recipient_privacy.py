@@ -157,3 +157,15 @@ class PrivateRecipientBackendTests(TestCase):
         with self.assertRaises(ValueError):
             PrivateRecipientEmailBackend().send_messages(messages)
         send_messages.assert_not_called()
+
+    def test_backend_rejects_comma_separated_addresses_in_one_to_entry(self):
+        from django.core.mail import EmailMessage
+        from api.utils.private_email_backend import PrivateRecipientEmailBackend
+
+        message = EmailMessage(
+            "Subject",
+            "Body",
+            to=["one@example.com, two@example.com"],
+        )
+        with self.assertRaisesRegex(ValueError, "exactly one To recipient"):
+            PrivateRecipientEmailBackend.validate_message(message)
