@@ -13,3 +13,4 @@ from api.models import captain_rating  # noqa: F401
 from api.models import trivia  # noqa: F401
 from api.models import notifications  # noqa: F401
 from api.models import action_log  # noqa: F401
+from api.models import daily_briefing  # noqa: F401

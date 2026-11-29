@@ -45,6 +45,7 @@ import AccountSettings from "./settings/AccountSettings";
 import TicketsPage from "./lists/TicketsPage";
 import PastFinalsTeamsPage from "./teams/PastFinalsTeamsPage";
 import AnnouncementsPage from "./settings/AnnouncementsPage";
+import DailyCrewBriefingPage from "./settings/DailyCrewBriefingPage";
 
 // -- Ballcrew application feature --
 import ApplicationPage from "./applications/ApplicationPage";
@@ -76,6 +77,7 @@ function chairpersonRoutes(isMobile, setToken) {
       <Route path="/debug" element={<DebugPage />} />
       <Route path="/database-query" element={<DatabaseQueryPage />} />
       <Route path="/feedback" element={<FeedbackPage />} />
+      <Route path="/daily-briefing" element={<DailyCrewBriefingPage />} />
       <Route
         path="/finals-teams"
         element={
@@ -137,6 +139,7 @@ function captainRoutes(setToken) {
       <Route path="/list" element={<BallkidList />} />
       <Route path="/ballkid/:pk" element={<BallkidPageCaptain />} />
       <Route path="/feedback" element={<FeedbackPage />} />
+      <Route path="/daily-briefing" element={<DailyCrewBriefingPage />} />
       <Route path="/login" element={<LoginPage setToken={setToken} />} />
       <Route path="/me" element={<MyProfile />} />
       <Route path="/my-ratings" element={<MyRatingsPage />} />

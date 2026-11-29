@@ -8,6 +8,8 @@ import IconButton from "@mui/material/IconButton";
 import TextField from "@mui/material/TextField";
 import Autocomplete from "@mui/material/Autocomplete";
 import Button from "@mui/material/Button";
+import Switch from "@mui/material/Switch";
+import FormControlLabel from "@mui/material/FormControlLabel";
 
 import LoadingButton from "@mui/lab/LoadingButton/LoadingButton";
 
@@ -1163,6 +1165,59 @@ function TournamentTimezone({ tournament, setUpdated, setSuccessMsg, setErrorMsg
   );
 }
 
+function DailyBriefingAISetting({ tournament, setUpdated, setSuccessMsg, setErrorMsg }) {
+  const [enabled, setEnabled] = useState(Boolean(tournament.daily_briefing_ai_enabled));
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    setEnabled(Boolean(tournament.daily_briefing_ai_enabled));
+  }, [tournament.daily_briefing_ai_enabled]);
+
+  const save = async (value) => {
+    setSaving(true);
+    setErrorMsg("");
+    try {
+      await api("/api/get-tournament", {
+        method: "PATCH",
+        body: { daily_briefing_ai_enabled: value },
+      });
+      setEnabled(value);
+      setSuccessMsg(value ? "Gemini AI enabled for daily crew briefings." : "Gemini AI disabled for daily crew briefings.");
+      setUpdated(true);
+    } catch (error) {
+      setErrorMsg(error.message || "Could not update the AI briefing setting.");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <section className="tournament-settings-card">
+      <h2 className="tournament-settings-section-title">Daily Crew Briefing</h2>
+      <p className="tournament-settings-subtitle">
+        Allow chairpeople to use Gemini to consolidate daily notes and anonymized written evaluation comments into recurring improvement themes. AI is optional; manual notes and email approval work without it.
+      </p>
+      <div className="tournament-settings-row">
+        <span className="tournament-settings-row-label">
+          Enable Gemini AI (free tier). Redacted comment text is sent to Google; free-tier content may be used to improve Google products. A chairperson must review and approve every email.
+        </span>
+        <FormControlLabel
+          control={<Switch checked={enabled} disabled={saving} onChange={(event) => save(event.target.checked)} />}
+          label={enabled ? "Enabled" : "Disabled"}
+        />
+      </div>
+      <div className="tournament-settings-row">
+        <span className="tournament-settings-row-label">
+          Add notes, review the draft, and send the approved briefing.
+        </span>
+        <Button component={RouterLink} to="/daily-briefing" variant="contained" size="small">
+          Open briefing
+        </Button>
+      </div>
+    </section>
+  );
+}
+
 export default function TournamentSettings(props) {
   const [tournament, setTournament] = useState();
 
@@ -1278,6 +1333,13 @@ export default function TournamentSettings(props) {
             />
 
             <OperationalAlertEmail
+              tournament={tournament}
+              setUpdated={setUpdated}
+              setSuccessMsg={setSuccessMsg}
+              setErrorMsg={setErrorMsg}
+            />
+
+            <DailyBriefingAISetting
               tournament={tournament}
               setUpdated={setUpdated}
               setSuccessMsg={setSuccessMsg}
