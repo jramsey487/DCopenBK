@@ -62,7 +62,7 @@ class Command(BaseCommand):
                     parts = [briefing.leadership_notes.strip()]
                     if themes.strip():
                         parts.extend(["Areas to work on", themes.strip()])
-                    briefing.final_body = "\\n\\n".join(part for part in parts if part)
+                    briefing.final_body = "\n\n".join(part for part in parts if part)
                 briefing.status = DailyCrewBriefing.Status.DRAFT
                 briefing.save(
                     update_fields=[
