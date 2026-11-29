@@ -1211,7 +1211,7 @@ function DailyBriefingAISetting({ tournament, setUpdated, setSuccessMsg, setErro
         body: { daily_briefing_ai_enabled: value },
       });
       setEnabled(value);
-      setSuccessMsg(value ? "Gemini AI enabled for nightly briefs." : "Gemini AI disabled for nightly briefs.");
+      setSuccessMsg(value ? "Gemini AI enabled for nightly notes." : "Gemini AI disabled for nightly notes.");
       setUpdated(true);
     } catch (error) {
       setErrorMsg(error.message || "Could not update the AI briefing setting.");
@@ -1222,7 +1222,7 @@ function DailyBriefingAISetting({ tournament, setUpdated, setSuccessMsg, setErro
 
   return (
     <section className="tournament-settings-card">
-      <h2 className="tournament-settings-section-title">Nightly Brief</h2>
+      <h2 className="tournament-settings-section-title">Nightly Notes</h2>
       <p className="tournament-settings-subtitle">
         Allow chairpeople to use Gemini to consolidate daily notes and anonymized written evaluation comments into recurring improvement themes. AI is optional; manual notes and email approval work without it.
       </p>
@@ -1240,7 +1240,7 @@ function DailyBriefingAISetting({ tournament, setUpdated, setSuccessMsg, setErro
           Add notes, review the draft, and send the approved briefing.
         </span>
         <Button component={RouterLink} to="/nightly-brief" variant="contained" size="small">
-          Open Nightly Brief
+          Open Nightly Notes
         </Button>
       </div>
     </section>
