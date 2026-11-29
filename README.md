@@ -699,3 +699,17 @@ fly status -a dcopenbk
 fly logs -a dcopenbk
 fly open -a dcopenbk
 ```
+
+## Daily Crew Briefing
+
+The leadership-only Daily Crew Briefing page is available at `/daily-briefing` for chairpeople and captains. Captains can add daily contributions; chairpeople can maintain central notes, optionally generate improvement themes, edit the email, approve it, and send it.
+
+Gemini assistance is opt-in under **Tournament Settings → Daily Crew Briefing**. Manual notes and email delivery do not require Gemini or an API key. To enable the AI draft, create a Gemini API key in Google AI Studio and configure it as a server-side environment secret:
+
+```powershell
+fly secrets set GEMINI_API_KEY="YOUR_GEMINI_API_KEY" -a dcopenbk
+```
+
+The optional `GEMINI_MODEL` setting defaults to `gemini-2.5-flash`. Do not commit the API key to the repository or place it in frontend code.
+
+**Free-tier privacy note:** Google may use Gemini free-tier prompt and response content to improve its products. When enabled, DC Open BK sends redacted leadership-note text and written evaluation comments only; it does not send reviewer/ratee names, IDs, teams, rating values, or rating metadata. The AI is instructed to report recurring actionable improvement themes only, without praise, quotes, or individual attribution. Redaction is best-effort and cannot guarantee that every identifying detail in free text is removed. A chairperson must review and approve the final email before sending.
