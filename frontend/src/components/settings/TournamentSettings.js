@@ -962,7 +962,7 @@ function TournamentTryouts({
 
   return (
     <section className="tournament-settings-card">
-      <h2 className="tournament-settings-section-title">Tryouts</h2>
+      <h2 className="tournament-settings-section-title">Tryout Dates</h2>
       <p className="tournament-settings-create-note">
         Shown on the application form. Rookies pick one of these to attend;
         veterans can check the ones they can help out at.
