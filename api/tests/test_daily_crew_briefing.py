@@ -150,3 +150,48 @@ class DailyCrewBriefingTests(TestCase):
             ).count(),
             result["sent"],
         )
+
+
+    def test_gemini_receives_redacted_text_only_and_returns_improvement_themes(self):
+        from api.utils.daily_crew_briefing import generate_improvement_themes
+
+        ratee_user = User.objects.create_user(username="privatevolunteer", password="x")
+        ratee = Ballkid.objects.create(
+            user=ratee_user, first_name="Jeff", last_name="Ramsey", is_active=True
+        )
+        Rating.objects.create(
+            ratee=ratee, rater=self.captain, date=self.day, rating=4.8,
+            comments="Jeff should call the next ball earlier.",
+            status=RATING_STATUS.COMPLETE,
+        )
+        briefing = get_or_create_briefing(self.day, self.tournament)
+        briefing.leadership_notes = "Keep radio calls concise."
+        briefing.save()
+
+        class MockResponse:
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *args):
+                return False
+
+            def read(self):
+                return json.dumps({
+                    "candidates": [{
+                        "content": {"parts": [{"text": "- Make calls earlier and more clearly."}]}
+                    }]
+                }).encode("utf-8")
+
+        with patch.dict(os.environ, {"GEMINI_API_KEY": "unit-test-key"}):
+            with patch("api.utils.daily_crew_briefing.urllib.request.urlopen", return_value=MockResponse()) as mocked:
+                result = generate_improvement_themes(briefing)
+
+        request = mocked.call_args.args[0]
+        prompt = json.loads(request.data)["contents"][0]["parts"][0]["text"]
+        self.assertNotIn("Jeff", prompt)
+        self.assertNotIn("Ramsey", prompt)
+        self.assertNotIn("4.8", prompt)
+        self.assertIn("call the next ball earlier", prompt)
+        self.assertIn("Keep radio calls concise.", prompt)
+        self.assertNotIn("good things", result.lower())
+        self.assertIn("Make calls earlier", result)
