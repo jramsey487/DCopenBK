@@ -148,33 +148,35 @@ def _send_message(application, subject, heading, paragraphs, cta, connection=Non
     lines.append(settings.SITE_NAME)
     text = "\n\n".join(lines)
 
-    cc = []
+    # Send the primary and optional additional address separately. Never
+    # expose one applicant's addresses in another recipient's message headers.
+    recipients = [a.email]
     extra = (a.additional_email or "").strip()
-    if extra and extra.lower() != a.email.lower():
-        cc.append(extra)
+    if extra and extra.lower() not in {address.lower() for address in recipients}:
+        recipients.append(extra)
 
-    message = EmailMultiAlternatives(
-        subject,
-        text,
-        to=[a.email],
-        cc=cc,
-        reply_to=[settings.SUPPORT_EMAIL],
-        connection=connection,
-    )
-    message.mixed_subtype = "related"
-    message.attach_alternative(html, "text/html")
-
-    logo_path = ticket_logo_path()
-    if logo_path.is_file():
-        with logo_path.open("rb") as logo_file:
-            image = MIMEImage(logo_file.read(), _subtype="png")
-        image.add_header("Content-ID", f"<{LOGO_CID}>")
-        image.add_header(
-            "Content-Disposition", "inline", filename="mubadala-dc-open-crest.png"
+    for recipient in recipients:
+        message = EmailMultiAlternatives(
+            subject,
+            text,
+            to=[recipient],
+            reply_to=[settings.SUPPORT_EMAIL],
+            connection=connection,
         )
-        message.attach(image)
+        message.mixed_subtype = "related"
+        message.attach_alternative(html, "text/html")
 
-    message.send(fail_silently=False)
+        logo_path = ticket_logo_path()
+        if logo_path.is_file():
+            with logo_path.open("rb") as logo_file:
+                image = MIMEImage(logo_file.read(), _subtype="png")
+            image.add_header("Content-ID", f"<{LOGO_CID}>")
+            image.add_header(
+                "Content-Disposition", "inline", filename="mubadala-dc-open-crest.png"
+            )
+            message.attach(image)
+
+        message.send(fail_silently=False)
 
 
 def send_application_email(application_id, kind, slots=None, connection=None):

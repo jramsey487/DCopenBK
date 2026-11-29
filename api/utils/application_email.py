@@ -318,20 +318,22 @@ def send_application_confirmation(application_id, updated=False):
             updated=updated,
         )
 
-        cc = []
+        # Send the primary and optional additional address separately so
+        # neither recipient can see the other's address in message headers.
+        recipients = [application.email]
         extra = (application.additional_email or "").strip()
-        if extra and extra.lower() != application.email.lower():
-            cc.append(extra)
+        if extra and extra.lower() not in {address.lower() for address in recipients}:
+            recipients.append(extra)
 
-        message = EmailMultiAlternatives(
-            subject,
-            text,
-            to=[application.email],
-            cc=cc,
-            reply_to=[settings.SUPPORT_EMAIL],
-        )
-        message.attach_alternative(html, "text/html")
-        message.send(fail_silently=False)
+        for recipient in recipients:
+            message = EmailMultiAlternatives(
+                subject,
+                text,
+                to=[recipient],
+                reply_to=[settings.SUPPORT_EMAIL],
+            )
+            message.attach_alternative(html, "text/html")
+            message.send(fail_silently=False)
         logger.info(
             f"Sent application {'update ' if updated else ''}confirmation "
             f"for application {application_id}"
