@@ -187,10 +187,10 @@ def briefing_email_body(briefing):
 
 def send_approved_briefing(briefing):
     """Send approved content using a persisted per-recipient outbox and safe retries."""
+    if briefing.sent_at or briefing.status == DailyCrewBriefing.Status.SENT:
+        return {"sent": 0, "failed": 0, "skipped": 0, "already_sent": True}
     if briefing.status != DailyCrewBriefing.Status.APPROVED:
         raise ValueError("The briefing must be approved before sending.")
-    if briefing.sent_at:
-        return {"sent": 0, "failed": 0, "skipped": 0, "already_sent": True}
 
     addresses = recipient_addresses()
     if not addresses:
