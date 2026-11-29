@@ -702,7 +702,7 @@ fly open -a dcopenbk
 
 ## Nightly Brief
 
-The leadership-only Nightly Brief page is available at `/daily-briefing` for chairpeople and captains. Captains can add daily contributions; chairpeople can maintain central notes, optionally generate improvement themes, edit the email, approve it, and send it. The `prepare_daily_crew_briefing` management command can run nightly to create/update the draft; it never sends email without chairperson approval. Configure a separate scheduled Fly Machine (or extend a combined daily-maintenance runner) to run `python manage.py prepare_daily_crew_briefing` at the desired tournament-local time. Do not replace the database-backup machine's command unless you are intentionally combining both jobs.
+The leadership-only Nightly Brief page is available at `/nightly-brief` (the previous `/daily-briefing` URL remains supported) for chairpeople and captains. Captains can add daily contributions; chairpeople can maintain central notes, optionally generate improvement themes, edit the email, approve it, and send it. The `prepare_daily_crew_briefing` management command can run nightly to create/update the draft; it never sends email without chairperson approval. Configure a separate scheduled Fly Machine (or extend a combined daily-maintenance runner) to run `python manage.py prepare_daily_crew_briefing` at the desired tournament-local time. Do not replace the database-backup machine's command unless you are intentionally combining both jobs.
 
 Gemini assistance is opt-in under **Tournament Settings → Nightly Brief**. Manual notes and email delivery do not require Gemini or an API key. To enable the AI draft, create a Gemini API key in Google AI Studio and configure it as a server-side environment secret:
 
