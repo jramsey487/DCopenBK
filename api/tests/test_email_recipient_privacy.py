@@ -90,8 +90,7 @@ class EmailRecipientPrivacyTests(TestCase):
     @patch("api.utils.application_email.settings.SITE_BASE_URL", "https://example.com", create=True)
     @patch("api.utils.application_email.settings.SUPPORT_EMAIL", "support@example.com", create=True)
     def test_confirmation_deduplicates_same_address_case_insensitively(
-        self, settings_mock, application_settings_mock, application_get_mock,
-        *_mocks
+        self, application_settings_mock, application_get_mock, *_mocks
     ):
         from api.utils.application_email import send_application_confirmation
 
