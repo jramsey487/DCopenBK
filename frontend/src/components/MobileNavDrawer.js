@@ -173,10 +173,10 @@ function getNavSections(group, isSuperuser = false) {
     Icon: () => <BugReportOutlinedIcon sx={{ fontSize: 21, strokeWidth: 1.3, transform: "scale(0.9)" }} />,
     items: [
       { label: "Morning Trivia", url: "/trivia" },
+      { label: "Banners & Alerts", url: "/announcements" },
       { label: "Tournament Settings", url: "/tournament-settings" },
       { label: "Database Query", url: "/database-query" },
       { label: "Debug", url: "/debug" },
-      { label: "Banners & Alerts", url: "/announcements" },
     ],
   };
 
