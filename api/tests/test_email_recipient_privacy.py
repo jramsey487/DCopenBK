@@ -38,6 +38,8 @@ class EmailRecipientPrivacyTests(TestCase):
     @patch("api.utils.application_decision_email.EmailMultiAlternatives", RecordingEmail)
     @patch("api.utils.application_decision_email.render_to_string", return_value="<p>message</p>")
     @patch("api.utils.application_decision_email.ticket_logo_path", return_value=Path("/missing/logo.png"))
+    @patch("api.utils.application_decision_email.settings.SITE_NAME", "DC Open Ballcrew", create=True)
+    @patch("api.utils.application_decision_email.settings.SITE_BASE_URL", "https://example.com", create=True)
     @patch("api.utils.application_decision_email.settings.SUPPORT_EMAIL", "support@example.com", create=True)
     def test_decision_email_sends_primary_and_additional_addresses_separately(
         self, *_mocks
@@ -173,6 +175,8 @@ class PrivateRecipientBackendTests(TestCase):
     @patch("api.utils.application_decision_email.EmailMultiAlternatives", RecordingEmail)
     @patch("api.utils.application_decision_email.render_to_string", return_value="<p>message</p>")
     @patch("api.utils.application_decision_email.ticket_logo_path", return_value=Path("/missing/logo.png"))
+    @patch("api.utils.application_decision_email.settings.SITE_NAME", "DC Open Ballcrew", create=True)
+    @patch("api.utils.application_decision_email.settings.SITE_BASE_URL", "https://example.com", create=True)
     @patch("api.utils.application_decision_email.settings.SUPPORT_EMAIL", "support@example.com", create=True)
     def test_decision_email_deduplicates_same_address_case_insensitively(
         self, *_mocks
