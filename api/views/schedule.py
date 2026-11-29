@@ -592,7 +592,13 @@ class GetTournament(APIView):
                 ballkid.handle_finals_history_hideshow(show_teams)
 
         if "daily_briefing_ai_enabled" in request.data:
-            tournament.daily_briefing_ai_enabled = bool(request.data["daily_briefing_ai_enabled"])
+            ai_enabled = request.data["daily_briefing_ai_enabled"]
+            if not isinstance(ai_enabled, bool):
+                return Response(
+                    {"detail": "daily_briefing_ai_enabled must be a boolean."},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+            tournament.daily_briefing_ai_enabled = ai_enabled
 
         if "rcal_calibration_threshold" in request.data:
             tournament.rcal_calibration_threshold = float(
