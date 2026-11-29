@@ -163,9 +163,12 @@ def generate_improvement_themes(briefing):
 
 
 def recipient_addresses():
-    """All current non-archived, non-ticketing crew, regardless of check-in state."""
+    """All active ballcrew, including volunteers with ticket-perk access."""
     emails = set()
-    crew = Ballkid.objects.filter(
+    # The default Ballkid manager excludes the ticketing group. Ticket access
+    # is a ballcrew perk, so it must not exclude active volunteers from this
+    # briefing's recipient list.
+    crew = Ballkid.all_objects.filter(
         is_active=True, user__isnull=False
     ).exclude(user__email__isnull=True).exclude(user__email="")
     for email in crew.values_list("user__email", flat=True):
