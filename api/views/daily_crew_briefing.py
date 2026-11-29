@@ -13,6 +13,7 @@ from api.models.schedule import Tournament
 from api.permissions import is_chairperson_or_superuser
 from api.utils.daily_crew_briefing import (
     current_tournament,
+    tournament_for_date,
     get_or_create_briefing,
     generate_improvement_themes,
     recipient_addresses,
@@ -96,35 +97,34 @@ class DailyCrewBriefingView(APIView):
     permission_classes = [IsAuthenticated, IsBriefingLeader]
 
     def get(self, request, format=None):
-        tournament = current_tournament()
-        if tournament is None:
-            return Response({"detail": "No tournament is configured for the current year."}, status=404)
         raw_date = request.query_params.get("date") or timezone.localdate().isoformat()
         try:
             day = timezone.datetime.strptime(raw_date, "%Y-%m-%d").date()
         except (TypeError, ValueError):
             return Response({"detail": "date must be YYYY-MM-DD."}, status=400)
-        try:
-            briefing = get_or_create_briefing(day, tournament)
-        except ValueError as exc:
-            return Response({"detail": str(exc)}, status=400)
+        tournament = tournament_for_date(day)
+        if tournament is None:
+            return Response({"detail": "No tournament is configured for this date."}, status=404)
+        briefing = get_or_create_briefing(day, tournament)
         return Response(_briefing_payload(briefing))
 
     def post(self, request, format=None):
-        tournament = current_tournament()
-        if tournament is None:
-            return Response({"detail": "No tournament is configured for the current year."}, status=404)
         raw_date = request.data.get("date") or timezone.localdate().isoformat()
         try:
             day = timezone.datetime.strptime(raw_date, "%Y-%m-%d").date()
-            briefing = get_or_create_briefing(day, tournament)
-        except (TypeError, ValueError) as exc:
+        except (TypeError, ValueError):
             return Response({"detail": "date must be YYYY-MM-DD."}, status=400)
+        tournament = tournament_for_date(day)
+        if tournament is None:
+            return Response({"detail": "No tournament is configured for this date."}, status=404)
+        briefing = get_or_create_briefing(day, tournament)
 
         action = request.data.get("action")
         chair = is_chairperson_or_superuser(request.user)
 
         if action == "add_contribution":
+            if briefing.status == DailyCrewBriefing.Status.SENT:
+                return Response({"detail": "A sent briefing cannot be changed."}, status=409)
             content = str(request.data.get("content") or "").strip()
             if not content:
                 return Response({"detail": "Enter a note first."}, status=400)
@@ -149,6 +149,9 @@ class DailyCrewBriefingView(APIView):
             if briefing.status == DailyCrewBriefing.Status.SENT:
                 return Response({"detail": "A sent briefing cannot be changed."}, status=409)
             briefing.leadership_notes = notes
+            briefing.improvement_themes = ""
+            briefing.ai_generated_at = None
+            briefing.final_body = ""
             briefing.status = DailyCrewBriefing.Status.COLLECTING
             briefing.approved_at = None
             briefing.approved_by = None
@@ -156,6 +159,8 @@ class DailyCrewBriefingView(APIView):
             return Response(_briefing_payload(briefing))
 
         if action == "toggle_contribution":
+            if briefing.status == DailyCrewBriefing.Status.SENT:
+                return Response({"detail": "A sent briefing cannot be changed."}, status=409)
             contribution_id = request.data.get("contribution_id")
             contribution = briefing.contributions.filter(pk=contribution_id).first()
             if not contribution:
@@ -164,6 +169,10 @@ class DailyCrewBriefingView(APIView):
                 return Response({"detail": "You can only change your own contribution."}, status=403)
             contribution.is_included = bool(request.data.get("is_included"))
             contribution.save(update_fields=["is_included", "updated_at"])
+            briefing.status = DailyCrewBriefing.Status.COLLECTING
+            briefing.approved_at = None
+            briefing.approved_by = None
+            briefing.save(update_fields=["status", "approved_at", "approved_by", "updated_at"])
             return Response(_briefing_payload(briefing))
 
         if action == "set_ai_enabled":
