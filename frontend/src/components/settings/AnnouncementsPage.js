@@ -3,13 +3,16 @@ import {
   Alert,
   Box,
   Button,
+  Divider,
   MenuItem,
   Paper,
   TextField,
   Typography,
 } from "@mui/material";
+import NotificationsActiveOutlined from "@mui/icons-material/NotificationsActiveOutlined";
 
 import { ConfirmDialog, getAuthHeader } from "../Utils";
+import { BannerManagement } from "./TournamentSettings";
 
 const MAX_TITLE = 60;
 const MAX_MESSAGE = 300;
@@ -30,7 +33,7 @@ export default function AnnouncementsPage() {
         setReach(data);
         setLoadError("");
       })
-      .catch(() => setLoadError("Could not load who this would reach."));
+      .catch(() => setLoadError("Could not load who this alert would reach."));
   }, []);
 
   useEffect(() => {
@@ -42,15 +45,27 @@ export default function AnnouncementsPage() {
   const canSend = Boolean(reach?.configured) && trimmed.length > 0 && count > 0;
 
   return (
-    <Paper sx={{ p: 3, maxWidth: 600, mx: "auto", mt: 2 }}>
-      <Typography variant="h6" gutterBottom>
-        Announcements
+    <Paper sx={{ p: 3, maxWidth: 720, mx: "auto", mt: 2 }}>
+      <Typography variant="h5" gutterBottom>
+        Banners &amp; Alerts
       </Typography>
+
+      <BannerManagement
+        setSuccessMsg={setNotice}
+        setErrorMsg={setLoadError}
+      />
+
+      <Divider sx={{ my: 3 }} />
+
+      <Box sx={{ display: "flex", alignItems: "center", gap: 1, mb: 1 }}>
+        <NotificationsActiveOutlined color="primary" />
+        <Typography variant="h6">Alerts</Typography>
+      </Box>
       <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-        Sends a push notification to ballcrew who have notifications turned on.
-        It can't be unsent, and it doesn't appear anywhere in the app afterwards
-        — use a banner in Tournament Settings if people need to be able to find
-        it again.
+        Publishing an alert immediately sends a push notification buzz to the
+        selected audience of ballcrew with notifications enabled. Alerts cannot
+        be unsent and do not remain visible in the app. Use a banner above for
+        information people may need to find again.
       </Typography>
 
       {loadError ? (
@@ -60,7 +75,7 @@ export default function AnnouncementsPage() {
       ) : null}
       {reach && !reach.configured ? (
         <Alert severity="warning" sx={{ mb: 2 }}>
-          Push notifications aren't configured on the server yet.
+          Push notifications aren&apos;t configured on the server yet.
         </Alert>
       ) : null}
       {notice ? (
@@ -88,7 +103,7 @@ export default function AnnouncementsPage() {
 
         <TextField
           size="small"
-          label="Title (optional)"
+          label="Alert title (optional)"
           value={title}
           onChange={(e) => setTitle(e.target.value.slice(0, MAX_TITLE))}
           placeholder="DC Open Ballcrew"
@@ -96,7 +111,7 @@ export default function AnnouncementsPage() {
         />
 
         <TextField
-          label="Message"
+          label="Alert message"
           multiline
           minRows={3}
           value={message}
@@ -111,21 +126,19 @@ export default function AnnouncementsPage() {
           onClick={() => setConfirmOpen(true)}
           sx={{ alignSelf: "flex-start" }}
         >
-          Send announcement
+          Send alert
         </Button>
       </Box>
 
       <ConfirmDialog
-        message={`You are about to push "${trimmed}" to ${count} ${
-          count === 1 ? "person" : "people"
-        }. It can't be unsent.`}
+        message={`This will immediately send a notification buzz with "${trimmed}" to ${count} ${count === 1 ? "person" : "people"}. It cannot be unsent.`}
         url="/api/push-announcement"
         body={{ title: title.trim(), message: trimmed, audience }}
         method="POST"
         open={confirmOpen}
         setOpen={setConfirmOpen}
         setUpdated={() => {
-          setNotice(`Announcement sent to ${count} ${count === 1 ? "person" : "people"}.`);
+          setNotice(`Alert sent to ${count} ${count === 1 ? "person" : "people"}.`);
           setTitle("");
           setMessage("");
           loadReach();
