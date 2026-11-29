@@ -1,0 +1,106 @@
+from pathlib import Path
+from types import SimpleNamespace
+from unittest import TestCase
+from unittest.mock import patch
+
+
+class RecordingEmail:
+    sent = []
+
+    def __init__(self, subject, body, *args, to=None, cc=None, bcc=None, **kwargs):
+        self.subject = subject
+        self.body = body
+        self.to = list(to or [])
+        self.cc = list(cc or [])
+        self.bcc = list(bcc or [])
+
+    def attach_alternative(self, content, mimetype):
+        pass
+
+    def attach(self, attachment):
+        pass
+
+    def send(self, fail_silently=False):
+        self.sent.append((self.to, self.cc, self.bcc))
+        return 1
+
+
+class EmailRecipientPrivacyTests(TestCase):
+    def setUp(self):
+        RecordingEmail.sent = []
+
+    def assert_individual_private_delivery(self, expected):
+        self.assertEqual(
+            RecordingEmail.sent,
+            [([address], [], []) for address in expected],
+        )
+
+    @patch("api.utils.application_decision_email.EmailMultiAlternatives", RecordingEmail)
+    @patch("api.utils.application_decision_email.render_to_string", return_value="<p>message</p>")
+    @patch("api.utils.application_decision_email.ticket_logo_path", return_value=Path("/missing/logo.png"))
+    @patch("api.utils.application_decision_email.settings.SUPPORT_EMAIL", "support@example.com", create=True)
+    def test_decision_email_sends_primary_and_additional_addresses_separately(
+        self, *_mocks
+    ):
+        from api.utils.application_decision_email import _send_message
+
+        application = SimpleNamespace(
+            email="applicant@example.com",
+            additional_email="guardian@example.com",
+        )
+        _send_message(application, "Subject", "Heading", ["Body"], None)
+        self.assert_individual_private_delivery(
+            ["applicant@example.com", "guardian@example.com"]
+        )
+
+    @patch("api.utils.application_email.EmailMultiAlternatives", RecordingEmail)
+    @patch("api.utils.application_email.close_old_connections")
+    @patch("api.utils.application_email.build_confirmation", return_value=("Subject", "Body", "<p>Body</p>"))
+    @patch("api.utils.application_email.get_tryout_slot_info", return_value=[])
+    @patch("api.utils.application_email.get_tournament_start_date", return_value=None)
+    @patch("api.utils.application_email.BallcrewApplication.objects.get")
+    @patch("api.utils.application_email.ApplicationSettings.get_solo")
+    @patch("api.utils.application_email.settings.SITE_NAME", "DC Open Ballcrew", create=True)
+    @patch("api.utils.application_email.settings.SITE_BASE_URL", "https://example.com", create=True)
+    @patch("api.utils.application_email.settings.SUPPORT_EMAIL", "support@example.com", create=True)
+    def test_confirmation_sends_primary_and_additional_addresses_separately(
+        self, settings_mock, application_settings_mock, application_get_mock,
+        *_mocks
+    ):
+        from api.utils.application_email import send_application_confirmation
+
+        application_settings_mock.return_value.send_confirmation_emails = True
+        application_get_mock.return_value = SimpleNamespace(
+            email="applicant@example.com",
+            additional_email="guardian@example.com",
+            edit_token="test-token",
+        )
+        send_application_confirmation(1)
+        self.assert_individual_private_delivery(
+            ["applicant@example.com", "guardian@example.com"]
+        )
+
+    @patch("api.utils.application_email.EmailMultiAlternatives", RecordingEmail)
+    @patch("api.utils.application_email.close_old_connections")
+    @patch("api.utils.application_email.build_confirmation", return_value=("Subject", "Body", "<p>Body</p>"))
+    @patch("api.utils.application_email.get_tryout_slot_info", return_value=[])
+    @patch("api.utils.application_email.get_tournament_start_date", return_value=None)
+    @patch("api.utils.application_email.BallcrewApplication.objects.get")
+    @patch("api.utils.application_email.ApplicationSettings.get_solo")
+    @patch("api.utils.application_email.settings.SITE_NAME", "DC Open Ballcrew", create=True)
+    @patch("api.utils.application_email.settings.SITE_BASE_URL", "https://example.com", create=True)
+    @patch("api.utils.application_email.settings.SUPPORT_EMAIL", "support@example.com", create=True)
+    def test_confirmation_deduplicates_same_address_case_insensitively(
+        self, settings_mock, application_settings_mock, application_get_mock,
+        *_mocks
+    ):
+        from api.utils.application_email import send_application_confirmation
+
+        application_settings_mock.return_value.send_confirmation_emails = True
+        application_get_mock.return_value = SimpleNamespace(
+            email="applicant@example.com",
+            additional_email="APPLICANT@example.com",
+            edit_token="test-token",
+        )
+        send_application_confirmation(1)
+        self.assert_individual_private_delivery(["applicant@example.com"])
