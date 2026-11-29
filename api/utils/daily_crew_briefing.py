@@ -25,7 +25,8 @@ from api.utils.utils import get_current_year
 logger = logging.getLogger("api.daily_briefing")
 
 GEMINI_API_BASE = "https://generativelanguage.googleapis.com/v1beta/models/"
-MAX_TEXT_CHARS = 16000\nMAX_EVALUATION_CHARS = 40000
+MAX_TEXT_CHARS = 16000
+MAX_EVALUATION_CHARS = 40000
 
 
 def current_tournament():
