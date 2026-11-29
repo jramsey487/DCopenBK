@@ -216,7 +216,7 @@ class DailyCrewBriefingTests(TestCase):
         self.assertNotIn("Make radio calls earlier", second.data["final_body"])
 
     def test_generate_ai_includes_next_day_checkin_and_cuts_keep_report_list(self):
-        from datetime import time
+        from datetime import time, timedelta
 
         briefing = get_or_create_briefing(self.day, self.tournament)
         self.tournament.daily_briefing_ai_enabled = True
@@ -254,7 +254,7 @@ class DailyCrewBriefingTests(TestCase):
             )
 
         self.assertEqual(response.status_code, 200)
-        next_day = self.day + timezone.timedelta(days=1)
+        next_day = self.day + timedelta(days=1)
         self.assertIn(f"Check-In for {next_day:%A} {next_day.month}/{next_day.day} is at 9:30am", response.data["final_body"])
         self.assertIn("report to the tent at **10:30am", response.data["final_body"])
         self.assertIn("Alex | Survivor", response.data["final_body"])
@@ -266,8 +266,8 @@ class DailyCrewBriefingTests(TestCase):
         from api.utils.daily_crew_briefing import _briefing_html_body
 
         rendered = _briefing_html_body(
-            "**Check-In for Tuesday 7/28 is at 9:30am.**\\n\\n"
-            "**First Name | Last Name**\\nAlex | Survivor"
+            "**Check-In for Tuesday 7/28 is at 9:30am.**\n\n"
+            "**First Name | Last Name**\nAlex | Survivor"
         )
         self.assertIn("<strong>Check-In for Tuesday 7/28 is at 9:30am.</strong>", rendered)
         self.assertIn("<table", rendered)
