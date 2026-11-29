@@ -1,4 +1,4 @@
-from datetime import date
+from datetime import date\nfrom zoneinfo import ZoneInfo
 
 from django.core.management.base import BaseCommand, CommandError
 from django.utils import timezone
