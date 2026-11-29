@@ -152,7 +152,7 @@ class DailyCrewBriefingView(APIView):
             briefing.status = DailyCrewBriefing.Status.COLLECTING
             briefing.approved_at = None
             briefing.approved_by = None
-            briefing.save(update_fields=["leadership_notes", "status", "approved_at", "approved_by", "updated_at"])
+            briefing.save(update_fields=["leadership_notes", "improvement_themes", "ai_generated_at", "final_body", "status", "approved_at", "approved_by", "updated_at"])
             return Response(_briefing_payload(briefing))
 
         if action == "toggle_contribution":
