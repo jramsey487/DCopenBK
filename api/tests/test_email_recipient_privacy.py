@@ -107,6 +107,12 @@ class EmailRecipientPrivacyTests(TestCase):
 
 
 class PrivateRecipientBackendTests(TestCase):
+    def assert_individual_private_delivery(self, expected):
+        self.assertEqual(
+            RecordingEmail.sent,
+            [([address], [], []) for address in expected],
+        )
+
     def test_backend_rejects_multiple_to_recipients(self):
         from django.core.mail import EmailMessage
         from api.utils.private_email_backend import PrivateRecipientEmailBackend
