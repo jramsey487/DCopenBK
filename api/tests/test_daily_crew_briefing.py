@@ -173,6 +173,48 @@ class DailyCrewBriefingTests(TestCase):
         )
 
 
+    def test_generate_themes_updates_existing_email_draft_without_losing_manual_text(self):
+        briefing = get_or_create_briefing(self.day, self.tournament)
+        self.tournament.daily_briefing_ai_enabled = True
+        self.tournament.save(update_fields=["daily_briefing_ai_enabled"])
+        briefing.final_body = "Good evening crew. Thank you for today."
+        briefing.save(update_fields=["final_body"])
+
+        with patch(
+            "api.views.daily_crew_briefing.generate_improvement_themes",
+            return_value="- Make radio calls earlier.",
+        ):
+            first = self.client.post(
+                "/api/daily-crew-briefing",
+                {"date": self.day.isoformat(), "action": "generate_ai"},
+                format="json",
+            )
+
+        self.assertEqual(first.status_code, 200)
+        self.assertIn("Good evening crew. Thank you for today.", first.data["final_body"])
+        self.assertIn("Areas to work on\\n- Make radio calls earlier.", first.data["final_body"])
+
+        # Regeneration replaces the previous generated section, but preserves
+        # other text that was manually added to the draft.
+        briefing.refresh_from_db()
+        briefing.final_body += "\\n\\nAdditional manual closing."
+        briefing.save(update_fields=["final_body"])
+        with patch(
+            "api.views.daily_crew_briefing.generate_improvement_themes",
+            return_value="- Maintain clear handoffs.",
+        ):
+            second = self.client.post(
+                "/api/daily-crew-briefing",
+                {"date": self.day.isoformat(), "action": "generate_ai"},
+                format="json",
+            )
+
+        self.assertEqual(second.status_code, 200)
+        self.assertIn("Good evening crew. Thank you for today.", second.data["final_body"])
+        self.assertIn("Areas to work on\\n- Maintain clear handoffs.", second.data["final_body"])
+        self.assertIn("Additional manual closing.", second.data["final_body"])
+        self.assertNotIn("Make radio calls earlier", second.data["final_body"])
+
     def test_gemini_receives_redacted_text_only_and_returns_improvement_themes(self):
         from api.utils.daily_crew_briefing import generate_improvement_themes
 
