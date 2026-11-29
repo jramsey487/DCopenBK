@@ -546,3 +546,135 @@ body {
   background-color: var(--bg2);
   color: var(--text1);
 }
+
+
+/* Remaining page-specific surfaces covered by the dark-mode audit. */
+:root[data-theme="dark"] .confirm-dialog-paper,
+:root[data-theme="dark"] .confirm-dialog-ack,
+:root[data-theme="dark"] .confirm-dialog-cancel.MuiButton-root,
+:root[data-theme="dark"] .help-dialog-paper,
+:root[data-theme="dark"] .mobile-nav-drawer,
+:root[data-theme="dark"] .mobile-nav-drawer-close,
+:root[data-theme="dark"] .leaderboard-hub-card,
+:root[data-theme="dark"] .leaderboard-hub-card__icon,
+:root[data-theme="dark"] .ballkid-hover-popover__card,
+:root[data-theme="dark"] .ballkid-profile-state-card,
+:root[data-theme="dark"] .tickets-card,
+:root[data-theme="dark"] .tickets-round-badge,
+:root[data-theme="dark"] .tickets-page .tickets-card--tone-success,
+:root[data-theme="dark"] .tickets-page .tickets-card--tone-danger,
+:root[data-theme="dark"] .tickets-page .tickets-card--tone-warning,
+:root[data-theme="dark"] .tickets-page .tickets-card--tone-info {
+  background-color: var(--bg1) !important;
+  color: var(--text1);
+  border-color: var(--border);
+}
+
+:root[data-theme="dark"] .mobile-nav-drawer-header,
+:root[data-theme="dark"] .mobile-nav-divider,
+:root[data-theme="dark"] .tickets-round-header,
+:root[data-theme="dark"] .tickets-round-header--live,
+:root[data-theme="dark"] .tickets-round-header--allocating {
+  border-color: var(--border);
+  background-color: var(--bg2);
+}
+
+:root[data-theme="dark"] .mobile-nav-drawer-name,
+:root[data-theme="dark"] .mobile-nav-item,
+:root[data-theme="dark"] .mobile-nav-item.on,
+:root[data-theme="dark"] .mobile-nav-subitem,
+:root[data-theme="dark"] .mobile-nav-subitem.on,
+:root[data-theme="dark"] .mobile-nav-category-header,
+:root[data-theme="dark"] .mobile-nav-category-header.mobile-nav-link.is-active,
+:root[data-theme="dark"] .ballkid-hover-popover__name,
+:root[data-theme="dark"] .ballkid-hover-popover__stat .MuiTypography-subtitle2 {
+  color: var(--text1) !important;
+}
+
+:root[data-theme="dark"] .mobile-nav-drawer-meta,
+:root[data-theme="dark"] .mobile-nav-category-header,
+:root[data-theme="dark"] .mobile-nav-subitem,
+:root[data-theme="dark"] .mobile-nav-item:not(.on),
+:root[data-theme="dark"] .mobile-nav-drawer-close {
+  color: var(--text2);
+}
+
+:root[data-theme="dark"] .mobile-nav-item.on .mobile-nav-item-icon,
+:root[data-theme="dark"] .mobile-nav-item.logout,
+:root[data-theme="dark"] .mobile-nav-item.logout .mobile-nav-item-icon {
+  color: var(--red-text);
+}
+
+:root[data-theme="dark"] .mobile-nav-item:hover,
+:root[data-theme="dark"] .mobile-nav-subitem:hover,
+:root[data-theme="dark"] .mobile-nav-category-header:hover {
+  background-color: var(--bg2);
+}
+
+:root[data-theme="dark"] .ballkid-pill--rank {
+  color: #1a1a1a;
+}
+
+:root[data-theme="dark"] .ballkid-pill--muted,
+:root[data-theme="dark"] .ballkid-profile-pill,
+:root[data-theme="dark"] .tickets-round-badge--draft {
+  background-color: var(--bg2);
+  color: var(--text2);
+  border-color: var(--border);
+}
+
+:root[data-theme="dark"] .tickets-card--tone-success .tickets-state-kicker {
+  color: var(--green-text);
+}
+
+:root[data-theme="dark"] .tickets-card--tone-danger .tickets-state-kicker {
+  color: var(--red-text);
+}
+
+:root[data-theme="dark"] .tickets-card--tone-warning .tickets-state-kicker,
+:root[data-theme="dark"] .tickets-card--tone-allocating .tickets-state-kicker {
+  color: #fbbf24;
+}
+
+:root[data-theme="dark"] .tickets-card--tone-info .tickets-state-kicker,
+:root[data-theme="dark"] .tickets-help-icon {
+  color: var(--blue-text);
+}
+
+:root[data-theme="dark"] .tickets-round-badge--allocating {
+  color: #fbbf24;
+  border-color: #8a6a2c;
+}
+
+:root[data-theme="dark"] .tickets-round-badge--live {
+  color: var(--green-text);
+  border-color: var(--green-border);
+}
+
+:root[data-theme="dark"] .tickets-round-badge--finalized {
+  color: var(--blue-text);
+  border-color: var(--blue-border);
+}
+
+:root[data-theme="dark"] .app-banner,
+:root[data-theme="dark"] .app-banner--warning,
+:root[data-theme="dark"] .app-banner--info {
+  background-color: var(--bg2);
+  color: var(--text1);
+  border-color: var(--border);
+}
+
+:root[data-theme="dark"] .ballkid-profile-shell .rating-btn.rating-btn--rated,
+:root[data-theme="dark"] .ballkid-profile-shell .rating-btn.rating-btn--rated:hover {
+  background-color: var(--bg1) !important;
+  color: var(--text1) !important;
+  border-color: var(--border) !important;
+}
+
+:root[data-theme="dark"] .ballkid-profile-shell .rating-btn.rating-btn--self,
+:root[data-theme="dark"] .ballkid-profile-shell .rating-btn.rating-btn--self:hover,
+:root[data-theme="dark"] .ballkid-profile-shell .rating-btn.rating-btn--self.Mui-disabled {
+  background-color: var(--bg2) !important;
+  color: var(--text3) !important;
+  border-color: var(--border) !important;
+}
