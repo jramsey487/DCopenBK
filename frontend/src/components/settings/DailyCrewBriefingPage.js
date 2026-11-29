@@ -205,9 +205,9 @@ export default function DailyCrewBriefingPage() {
       {isChair ? (
         <>
           <Paper sx={{ p: { xs: 2, sm: 3 }, mb: 2 }}>
-            <Typography variant="h6" gutterBottom>Optional Gemini draft assistance</Typography>
+            <Typography variant="h6" gutterBottom>Generate the nightly email</Typography>
             <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
-              AI receives redacted daily notes and written evaluation comments only. Evaluation input is used to identify recurring improvement themes—not praise—and is not linked to names, IDs, teams, or numeric scores. Free-tier Gemini content may be used by Google to improve its products.
+              Builds the email draft from leadership notes and included crew contributions, then adds recurring improvement themes from redacted written evaluation comments. Evaluation comments are used for themes only—not copied into the email or linked to names, teams, IDs, or numeric scores. You can edit the draft before approval. Free-tier Gemini content may be used by Google to improve its products.
             </Typography>
             <FormControlLabel
               control={
@@ -223,9 +223,9 @@ export default function DailyCrewBriefingPage() {
               loading={saving}
               disabled={!aiEnabled || isSent}
               variant="contained"
-              onClick={() => perform("generate_ai", {}, "Improvement themes generated.")}
+              onClick={() => perform("generate_ai", {}, "Nightly email draft generated.")}
             >
-              Generate improvement themes
+              Generate Nightly Email
             </LoadingButton>
             {briefing?.improvement_themes ? (
               <Box sx={{ mt: 2 }}>
