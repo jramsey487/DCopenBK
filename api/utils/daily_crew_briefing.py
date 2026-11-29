@@ -249,7 +249,7 @@ def send_approved_briefing(briefing):
 
     subject = f"Daily Ballcrew Briefing — {briefing.briefing_date:%B %d, %Y}"
     plain = briefing_email_body(briefing)
-    html_body = "<html><body><p>" + html.escape(plain).replace("\n", "<br>") + "</p></body></html>"
+    html_body = _briefing_html_body(plain)
     sent = failed = skipped = 0
 
     # Recover stale claims after a worker crash. A chairperson must trigger
