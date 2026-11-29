@@ -1,0 +1,152 @@
+import json
+import os
+from unittest.mock import patch
+
+from django.contrib.auth.models import Group, User
+from django.test import TestCase, override_settings
+from django.utils import timezone
+from rest_framework.test import APIClient
+
+from api.models.ballkid import Ballkid
+from api.models.daily_briefing import DailyCrewBriefing, BriefingContribution, BriefingEmailDelivery
+from api.models.rating import Rating
+from api.models.schedule import Tournament
+from api.models.enums import RATING_STATUS
+from api.utils.daily_crew_briefing import (
+    collect_anonymized_inputs,
+    get_or_create_briefing,
+    recipient_addresses,
+    send_approved_briefing,
+)
+
+
+class DailyCrewBriefingTests(TestCase):
+    def setUp(self):
+        self.year = timezone.localdate().year
+        self.tournament = Tournament.objects.create(year=self.year)
+        self.chair_group = Group.objects.create(name="chairperson")
+        self.captain_group = Group.objects.create(name="captain")
+
+        self.chair_user = User.objects.create_user(
+            username="chair", password="test-password", email="chair@example.org"
+        )
+        self.chair_user.groups.add(self.chair_group)
+        self.chair = Ballkid.objects.create(
+            user=self.chair_user, first_name="Chair", last_name="Person",
+            is_active=True, is_chairperson=True, is_checked_in=False,
+        )
+
+        self.captain_user = User.objects.create_user(
+            username="captain", password="test-password", email="captain@example.org"
+        )
+        self.captain_user.groups.add(self.captain_group)
+        self.captain = Ballkid.objects.create(
+            user=self.captain_user, first_name="Captain", last_name="Person",
+            is_active=True, is_captain=True, is_checked_in=False,
+        )
+
+        self.client = APIClient()
+        self.client.force_authenticate(self.chair_user)
+        self.day = timezone.localdate()
+
+    def test_get_creates_one_briefing_per_tournament_date(self):
+        url = f"/api/daily-crew-briefing?date={self.day.isoformat()}"
+        first = self.client.get(url)
+        second = self.client.get(url)
+        self.assertEqual(first.status_code, 200)
+        self.assertEqual(first.data["id"], second.data["id"])
+        self.assertEqual(
+            DailyCrewBriefing.objects.filter(
+                tournament=self.tournament, briefing_date=self.day
+            ).count(),
+            1,
+        )
+
+    def test_captain_can_add_contribution_but_cannot_edit_central_notes(self):
+        self.client.force_authenticate(self.captain_user)
+        response = self.client.post(
+            "/api/daily-crew-briefing",
+            {"date": self.day.isoformat(), "action": "add_contribution", "content": "Please keep radio calls concise."},
+            format="json",
+        )
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(BriefingContribution.objects.count(), 1)
+        denied = self.client.post(
+            "/api/daily-crew-briefing",
+            {"date": self.day.isoformat(), "action": "save_notes", "leadership_notes": "Chair-only."},
+            format="json",
+        )
+        self.assertEqual(denied.status_code, 403)
+
+    def test_anonymized_evaluation_prompt_contains_only_comment_text(self):
+        ratee_user = User.objects.create_user(username="volunteer", password="x")
+        ratee = Ballkid.objects.create(
+            user=ratee_user, first_name="Jeff", last_name="Ramsey", is_active=True
+        )
+        Rating.objects.create(
+            ratee=ratee, rater=self.captain, date=self.day, rating=4.8,
+            comments="Jeff Ramsey should call the next ball earlier.",
+            status=RATING_STATUS.COMPLETE,
+        )
+        briefing = get_or_create_briefing(self.day, self.tournament)
+        notes, comments = collect_anonymized_inputs(briefing)
+        self.assertEqual(notes, "")
+        self.assertEqual(len(comments), 1)
+        self.assertNotIn("Jeff", comments[0])
+        self.assertNotIn("Ramsey", comments[0])
+        self.assertIn("call the next ball earlier", comments[0])
+
+    def test_recipient_list_includes_checked_out_active_crew_and_excludes_archived_and_ticketing(self):
+        active_email = User.objects.create_user(
+            username="activecrew", password="x", email="crew@example.org"
+        )
+        Ballkid.objects.create(
+            user=active_email, first_name="Active", last_name="Crew",
+            is_active=True, is_checked_in=False,
+        )
+        archived_user = User.objects.create_user(
+            username="archived", password="x", email="archived@example.org"
+        )
+        Ballkid.objects.create(
+            user=archived_user, first_name="Archived", last_name="Crew",
+            is_active=False, is_checked_in=False,
+        )
+        ticket_user = User.objects.create_user(
+            username="ticketing", password="x", email="ticketing@example.org"
+        )
+        ticket_user.groups.add(Group.objects.create(name="ticketing"))
+        Ballkid.objects.create(
+            user=ticket_user, first_name="Ticket", last_name="Crew",
+            is_active=True, is_checked_in=False,
+        )
+        emails = recipient_addresses()
+        self.assertIn("crew@example.org", emails)
+        self.assertNotIn("archived@example.org", emails)
+        self.assertNotIn("ticketing@example.org", emails)
+        self.assertIn("chair@example.org", emails)
+        self.assertIn("captain@example.org", emails)
+
+    @override_settings(EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend", DEFAULT_FROM_EMAIL="test@example.org")
+    def test_send_requires_approval_and_is_idempotent_after_success(self):
+        briefing = get_or_create_briefing(self.day, self.tournament)
+        briefing.final_body = "Crew: please communicate clearly."
+        briefing.save()
+        with self.assertRaises(ValueError):
+            send_approved_briefing(briefing)
+
+        briefing.status = DailyCrewBriefing.Status.APPROVED
+        briefing.approved_at = timezone.now()
+        briefing.save()
+        result = send_approved_briefing(briefing)
+        self.assertEqual(result["failed"], 0)
+        self.assertGreater(result["sent"], 0)
+        briefing.refresh_from_db()
+        self.assertEqual(briefing.status, DailyCrewBriefing.Status.SENT)
+        again = send_approved_briefing(briefing)
+        self.assertTrue(again["already_sent"])
+        self.assertEqual(
+            BriefingEmailDelivery.objects.filter(
+                briefing=briefing, status=BriefingEmailDelivery.Status.SENT
+            ).count(),
+            result["sent"],
+        )
