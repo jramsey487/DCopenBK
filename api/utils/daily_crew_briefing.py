@@ -32,6 +32,10 @@ def current_tournament():
     return Tournament.objects.filter(year=get_current_year()).first()
 
 
+def tournament_for_date(day):
+    return Tournament.objects.filter(year=day.year).first() or current_tournament()
+
+
 def valid_briefing_date(value):
     if isinstance(value, date):
         return value
@@ -57,6 +61,10 @@ def _known_names():
         if first and last:
             names.add(f"{first} {last}")
             names.add(f"{last}, {first}")
+        if first and len(first) > 2:
+            names.add(first)
+        if last and len(last) > 2:
+            names.add(last)
     return sorted(names, key=len, reverse=True)
 
 
