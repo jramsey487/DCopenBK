@@ -678,3 +678,9 @@ body {
   color: var(--text3) !important;
   border-color: var(--border) !important;
 }
+
+/* Helper text uses MUI's default near-black color unless explicitly themed.
+   Keep field guidance readable on dark surfaces throughout the app. */
+:root[data-theme="dark"] .MuiFormHelperText-root {
+  color: var(--text2) !important;
+}
