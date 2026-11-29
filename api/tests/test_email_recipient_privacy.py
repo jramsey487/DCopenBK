@@ -102,3 +102,58 @@ class EmailRecipientPrivacyTests(TestCase):
         )
         send_application_confirmation(1)
         self.assert_individual_private_delivery(["applicant@example.com"])
+
+
+class PrivateRecipientBackendTests(TestCase):
+    def test_backend_rejects_multiple_to_recipients(self):
+        from django.core.mail import EmailMessage
+        from api.utils.private_email_backend import PrivateRecipientEmailBackend
+
+        message = EmailMessage(
+            "Subject",
+            "Body",
+            to=["one@example.com", "two@example.com"],
+        )
+        with self.assertRaisesRegex(ValueError, "exactly one To recipient"):
+            PrivateRecipientEmailBackend.validate_message(message)
+
+    def test_backend_rejects_cc_and_bcc(self):
+        from django.core.mail import EmailMessage
+        from api.utils.private_email_backend import PrivateRecipientEmailBackend
+
+        for extra_headers in (
+            {"cc": ["copy@example.com"]},
+            {"bcc": ["hidden@example.com"]},
+        ):
+            message = EmailMessage(
+                "Subject", "Body", to=["one@example.com"], **extra_headers
+            )
+            with self.subTest(extra_headers=extra_headers):
+                with self.assertRaisesRegex(ValueError, "no CC/BCC"):
+                    PrivateRecipientEmailBackend.validate_message(message)
+
+    @patch("api.utils.private_email_backend.SMTPEmailBackend.send_messages")
+    def test_backend_allows_one_recipient_and_delegates(self, send_messages):
+        from django.core.mail import EmailMessage
+        from api.utils.private_email_backend import PrivateRecipientEmailBackend
+
+        message = EmailMessage("Subject", "Body", to=["one@example.com"])
+        send_messages.return_value = 1
+
+        result = PrivateRecipientEmailBackend().send_messages([message])
+
+        self.assertEqual(result, 1)
+        send_messages.assert_called_once()
+
+    @patch("api.utils.private_email_backend.SMTPEmailBackend.send_messages")
+    def test_backend_validates_entire_batch_before_sending(self, send_messages):
+        from django.core.mail import EmailMessage
+        from api.utils.private_email_backend import PrivateRecipientEmailBackend
+
+        messages = [
+            EmailMessage("Safe", "Body", to=["one@example.com"]),
+            EmailMessage("Unsafe", "Body", to=["one@example.com", "two@example.com"]),
+        ]
+        with self.assertRaises(ValueError):
+            PrivateRecipientEmailBackend().send_messages(messages)
+        send_messages.assert_not_called()
