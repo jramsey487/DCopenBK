@@ -78,6 +78,24 @@ class DailyCrewBriefingTests(TestCase):
         )
         self.assertEqual(denied.status_code, 403)
 
+    def test_captain_payload_does_not_include_chair_email_draft_or_notes(self):
+        briefing = get_or_create_briefing(self.day, self.tournament)
+        briefing.leadership_notes = "Chair-only central notes."
+        briefing.improvement_themes = "Chair-only AI themes."
+        briefing.final_body = "Chair-only email draft."
+        briefing.save()
+
+        self.client.force_authenticate(self.captain_user)
+        response = self.client.get(
+            f"/api/daily-crew-briefing?date={self.day.isoformat()}"
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertNotIn("leadership_notes", response.data)
+        self.assertNotIn("improvement_themes", response.data)
+        self.assertNotIn("final_body", response.data)
+        self.assertNotIn("deliveries", response.data)
+
     def test_anonymized_evaluation_prompt_contains_only_comment_text(self):
         ratee_user = User.objects.create_user(username="volunteer", password="x")
         ratee = Ballkid.objects.create(
