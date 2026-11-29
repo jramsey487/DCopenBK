@@ -94,7 +94,7 @@ def collect_anonymized_inputs(briefing):
     # the comment column and discard empty comments.
     evaluation_comments = Rating.objects.filter(
         date=briefing.briefing_date,
-        status__in=[RATING_STATUS.COMPLETE, RATING_STATUS.AUTO_EXCLUDED],
+        status__in=[RATING_STATUS.COMPLETE, RATING_STATUS.AUTO_EXCLUDED, RATING_STATUS.EXCLUDED],
     ).exclude(comments="").values_list("comments", flat=True)
     anonymized_comments = []
     evaluation_characters = 0
