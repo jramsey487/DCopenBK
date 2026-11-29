@@ -702,7 +702,7 @@ fly open -a dcopenbk
 
 ## Daily Crew Briefing
 
-The leadership-only Daily Crew Briefing page is available at `/daily-briefing` for chairpeople and captains. Captains can add daily contributions; chairpeople can maintain central notes, optionally generate improvement themes, edit the email, approve it, and send it.
+The leadership-only Daily Crew Briefing page is available at `/daily-briefing` for chairpeople and captains. Captains can add daily contributions; chairpeople can maintain central notes, optionally generate improvement themes, edit the email, approve it, and send it. The `prepare_daily_crew_briefing` management command can run nightly to create/update the draft; it never sends email without chairperson approval. Configure your existing scheduled Fly Machine to run `python manage.py prepare_daily_crew_briefing` at the desired tournament-local time.
 
 Gemini assistance is opt-in under **Tournament Settings → Daily Crew Briefing**. Manual notes and email delivery do not require Gemini or an API key. To enable the AI draft, create a Gemini API key in Google AI Studio and configure it as a server-side environment secret:
 
