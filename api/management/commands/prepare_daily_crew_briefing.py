@@ -1,14 +1,16 @@
-from datetime import date\nfrom zoneinfo import ZoneInfo
+from datetime import date
+from zoneinfo import ZoneInfo
 
 from django.core.management.base import BaseCommand, CommandError
 from django.utils import timezone
 
+from api.models.daily_briefing import DailyCrewBriefing
 from api.utils.daily_crew_briefing import (
-    get_or_create_briefing,
+    current_tournament,
     generate_improvement_themes,
+    get_or_create_briefing,
     tournament_for_date,
 )
-from api.models.daily_briefing import DailyCrewBriefing
 
 
 class Command(BaseCommand):
@@ -23,10 +25,17 @@ class Command(BaseCommand):
 
     def handle(self, *args, **options):
         raw_date = options.get("briefing_date")
-        try:
-            day = date.fromisoformat(raw_date) if raw_date else timezone.localdate()
-        except ValueError as exc:
-            raise CommandError("--date must use YYYY-MM-DD format.") from exc
+        if raw_date:
+            try:
+                day = date.fromisoformat(raw_date)
+            except ValueError as exc:
+                raise CommandError("--date must use YYYY-MM-DD format.") from exc
+        else:
+            current = current_tournament()
+            if current and current.timezone:
+                day = timezone.localtime(timezone.now(), ZoneInfo(current.timezone)).date()
+            else:
+                day = timezone.localdate()
 
         tournament = tournament_for_date(day)
         if tournament is None:
@@ -53,7 +62,7 @@ class Command(BaseCommand):
                     parts = [briefing.leadership_notes.strip()]
                     if themes.strip():
                         parts.extend(["Areas to work on", themes.strip()])
-                    briefing.final_body = "\n\n".join(part for part in parts if part)
+                    briefing.final_body = "\\n\\n".join(part for part in parts if part)
                 briefing.status = DailyCrewBriefing.Status.DRAFT
                 briefing.save(
                     update_fields=[
