@@ -164,7 +164,7 @@
   justify-content: space-between;
   gap: 16px 20px;
   padding: 12px 16px;
-  background: #fff;
+  background: var(--bl-bg1, #fff);
   border: 1px solid var(--bl-border, #e2e8f0);
   border-radius: 10px;
   cursor: pointer;
@@ -172,12 +172,12 @@
 }
 
 .checkin-page .checkin-list-row:hover {
-  background: #f8fafc;
+  background: var(--bl-bg0, #f8fafc);
   box-shadow: 0 1px 4px rgba(13, 27, 62, 0.06);
 }
 
 .checkin-page .checkin-list-row:focus-visible {
-  outline: 2px solid #0d1b3e;
+  outline: 2px solid var(--bl-text1, #0d1b3e);
   outline-offset: 2px;
 }
 
