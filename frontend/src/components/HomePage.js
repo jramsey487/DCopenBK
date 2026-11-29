@@ -78,6 +78,7 @@ function chairpersonRoutes(isMobile, setToken) {
       <Route path="/database-query" element={<DatabaseQueryPage />} />
       <Route path="/feedback" element={<FeedbackPage />} />
       <Route path="/daily-briefing" element={<DailyCrewBriefingPage />} />
+      <Route path="/daily-briefing" element={<DailyCrewBriefingPage />} />
       <Route
         path="/finals-teams"
         element={
