@@ -45,6 +45,7 @@ import AccountSettings from "./settings/AccountSettings";
 import TicketsPage from "./lists/TicketsPage";
 import PastFinalsTeamsPage from "./teams/PastFinalsTeamsPage";
 import AnnouncementsPage from "./settings/AnnouncementsPage";
+import DailyCrewBriefingPage from "./settings/DailyCrewBriefingPage";
 
 // -- Ballcrew application feature --
 import ApplicationPage from "./applications/ApplicationPage";
