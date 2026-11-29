@@ -116,7 +116,7 @@ class DailyCrewBriefingTests(TestCase):
         self.assertNotIn("Ramsey", comments[0])
         self.assertIn("call the next ball earlier", comments[0])
 
-    def test_recipient_list_includes_checked_out_active_crew_and_excludes_archived_and_ticketing(self):
+    def test_recipient_list_includes_active_ballcrew_including_ticket_perk_group(self):
         active_email = User.objects.create_user(
             username="activecrew", password="x", email="crew@example.org"
         )
@@ -143,7 +143,7 @@ class DailyCrewBriefingTests(TestCase):
         emails = recipient_addresses()
         self.assertIn("crew@example.org", emails)
         self.assertNotIn("archived@example.org", emails)
-        self.assertNotIn("ticketing@example.org", emails)
+        self.assertIn("ticketing@example.org", emails)
         self.assertIn("chair@example.org", emails)
         self.assertIn("captain@example.org", emails)
 
