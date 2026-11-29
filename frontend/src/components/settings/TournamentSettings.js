@@ -1239,7 +1239,7 @@ function DailyBriefingAISetting({ tournament, setUpdated, setSuccessMsg, setErro
         <span className="tournament-settings-row-label">
           Add notes, review the draft, and send the approved briefing.
         </span>
-        <Button component={RouterLink} to="/daily-briefing" variant="contained" size="small">
+        <Button component={RouterLink} to="/nightly-brief" variant="contained" size="small">
           Open Nightly Brief
         </Button>
       </div>
