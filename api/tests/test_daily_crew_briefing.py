@@ -70,6 +70,8 @@ class DailyCrewBriefingTests(TestCase):
             format="json",
         )
         self.assertEqual(response.status_code, 201)
+        self.assertNotIn("final_body", response.data)
+        self.assertNotIn("leadership_notes", response.data)
         self.assertEqual(BriefingContribution.objects.count(), 1)
         denied = self.client.post(
             "/api/daily-crew-briefing",
