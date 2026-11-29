@@ -6,7 +6,7 @@ import re
 import urllib.error
 import urllib.request
 import json
-from datetime import date
+from datetime import date, timedelta
 
 from django.conf import settings
 from django.core.mail import EmailMultiAlternatives
@@ -212,6 +212,16 @@ def send_approved_briefing(briefing):
     html_body = "<html><body><p>" + html.escape(plain).replace("\n", "<br>") + "</p></body></html>"
     sent = failed = skipped = 0
 
+    # Recover stale claims after a worker crash. A chairperson must trigger
+    # retry because SMTP acceptance can be ambiguous after a process failure.
+    BriefingEmailDelivery.objects.filter(
+        briefing=briefing,
+        status=BriefingEmailDelivery.Status.SENDING,
+        updated_at__lt=timezone.now() - timedelta(minutes=30),
+    ).update(
+        status=BriefingEmailDelivery.Status.FAILED,
+        last_error="Recovered stale send claim.",
+    )
     deliveries = briefing.deliveries.exclude(status=BriefingEmailDelivery.Status.SENT).order_by("recipient_email")
     for delivery in deliveries:
         # Atomic claim prevents two overlapping requests from sending the same row.
@@ -246,7 +256,7 @@ def send_approved_briefing(briefing):
             )
             failed += 1
 
-    # Recover stale claims after a worker crash; the SMTP boundary is inherently\n    # ambiguous, so this is deliberately a chairperson-triggered retry.\n    BriefingEmailDelivery.objects.filter(\n        briefing=briefing, status=BriefingEmailDelivery.Status.SENDING,\n        updated_at__lt=timezone.now() - timedelta(minutes=30),\n    ).update(status=BriefingEmailDelivery.Status.FAILED, last_error="Recovered stale send claim.")\n    pending = briefing.deliveries.exclude(status=BriefingEmailDelivery.Status.SENT).exists()
+    pending = briefing.deliveries.exclude(status=BriefingEmailDelivery.Status.SENT).exists()
     if not pending:
         briefing.status = DailyCrewBriefing.Status.SENT
         briefing.sent_at = timezone.now()
