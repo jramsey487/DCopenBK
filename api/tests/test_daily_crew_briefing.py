@@ -114,7 +114,8 @@ class DailyCrewBriefingTests(TestCase):
         ticket_user = User.objects.create_user(
             username="ticketing", password="x", email="ticketing@example.org"
         )
-        ticket_user.groups.add(Group.objects.create(name="ticketing"))
+        ticketing_group, _ = Group.objects.get_or_create(name="ticketing")
+        ticket_user.groups.add(ticketing_group)
         Ballkid.objects.create(
             user=ticket_user, first_name="Ticket", last_name="Crew",
             is_active=True, is_checked_in=False,
