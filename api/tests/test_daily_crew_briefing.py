@@ -232,6 +232,18 @@ class DailyCrewBriefingTests(TestCase):
             user=keep_user, first_name="Alex", last_name="Survivor",
             is_active=True, is_cut=False, cut_status="Definitely Keep",
         )
+
+        # Ticket access is a perk for volunteer ballcrew, not a separate
+        # roster category. The default Ballkid manager hides this group, but
+        # the Cuts report list must include them when their status qualifies.
+        ticket_group, _ = Group.objects.get_or_create(name="ticketing")
+        ticket_user = User.objects.create_user(username="ticketperkvolunteer", password="x")
+        ticket_user.groups.add(ticket_group)
+        Ballkid.objects.create(
+            user=ticket_user, first_name="Morgan", last_name="Ticketperk",
+            is_active=True, is_cut=False, cut_status="Definitely Keep",
+        )
+
         cut_user = User.objects.create_user(username="cutvolunteer", password="x")
         Ballkid.objects.create(
             user=cut_user, first_name="Casey", last_name="Cut",
@@ -258,6 +270,7 @@ class DailyCrewBriefingTests(TestCase):
         self.assertIn(f"Check-In for {next_day:%A} {next_day.month}/{next_day.day} is at 9:30am", response.data["final_body"])
         self.assertIn("report to the tent at **10:30am", response.data["final_body"])
         self.assertIn("Alex | Survivor", response.data["final_body"])
+        self.assertIn("Morgan | Ticketperk", response.data["final_body"])
         self.assertNotIn("Casey | Cut", response.data["final_body"])
         self.assertNotIn("Taylor | Maybe", response.data["final_body"])
         self.assertIn("Matches start at noon.", response.data["final_body"])
