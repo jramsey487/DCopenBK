@@ -46,7 +46,7 @@ class IsBriefingLeader(BasePermission):
         return _is_leader(request.user)
 
 
-def _briefing_payload(briefing, include_delivery=True):
+def _briefing_payload(briefing, include_delivery=True, include_chair_content=True):
     deliveries = briefing.deliveries.all()
     counts = {choice[0]: 0 for choice in BriefingDeliveryChoices}
     for row in deliveries.values_list("status", flat=True):
@@ -64,9 +64,6 @@ def _briefing_payload(briefing, include_delivery=True):
     data = {
         "id": briefing.id,
         "date": briefing.briefing_date.isoformat(),
-        "leadership_notes": briefing.leadership_notes,
-        "improvement_themes": briefing.improvement_themes,
-        "final_body": briefing.final_body,
         "status": briefing.status,
         "ai_generated_at": briefing.ai_generated_at.isoformat() if briefing.ai_generated_at else None,
         "approved_at": briefing.approved_at.isoformat() if briefing.approved_at else None,
@@ -76,6 +73,12 @@ def _briefing_payload(briefing, include_delivery=True):
         "delivery_counts": counts,
         "ai_enabled": briefing.tournament.daily_briefing_ai_enabled,
     }
+    if include_chair_content:
+        data.update({
+            "leadership_notes": briefing.leadership_notes,
+            "improvement_themes": briefing.improvement_themes,
+            "final_body": briefing.final_body,
+        })
     if include_delivery:
         data["deliveries"] = [
             {
@@ -107,7 +110,7 @@ class DailyCrewBriefingView(APIView):
             return Response({"detail": "No tournament is configured for this date."}, status=404)
         briefing = get_or_create_briefing(day, tournament)
         chair = is_chairperson_or_superuser(request.user)
-        return Response(_briefing_payload(briefing, include_delivery=chair))
+        return Response(_briefing_payload(briefing, include_delivery=chair, include_chair_content=chair))
 
     def post(self, request, format=None):
         raw_date = request.data.get("date") or timezone.localdate().isoformat()
@@ -183,7 +186,7 @@ class DailyCrewBriefingView(APIView):
                 return Response({"detail": "Only chairpeople can change AI settings."}, status=403)
             tournament.daily_briefing_ai_enabled = bool(request.data.get("enabled"))
             tournament.save(update_fields=["daily_briefing_ai_enabled"])
-            return Response(_briefing_payload(briefing, include_delivery=False))
+            return Response(_briefing_payload(briefing, include_delivery=False, include_chair_content=chair))
 
         if action == "generate_ai":
             if not chair:
