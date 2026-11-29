@@ -167,7 +167,7 @@ def recipient_addresses():
     emails = set()
     crew = Ballkid.objects.filter(
         is_active=True, user__isnull=False
-    ).exclude(user__email__isnull=True).exclude(user__email__="")
+    ).exclude(user__email__isnull=True).exclude(user__email="")
     for email in crew.values_list("user__email", flat=True):
         email = (email or "").strip().lower()
         try:
