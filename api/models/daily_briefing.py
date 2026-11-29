@@ -19,6 +19,7 @@ class DailyCrewBriefing(models.Model):
     report_list_enabled = models.BooleanField(default=False)
     report_list_time = models.TimeField(null=True, blank=True)
     report_list_notes = models.TextField(blank=True, default="")
+    generated_schedule_section = models.TextField(blank=True, default="")
     include_possibly_keep = models.BooleanField(default=False)
     improvement_themes = models.TextField(blank=True, default="")
     final_body = models.TextField(blank=True, default="")
