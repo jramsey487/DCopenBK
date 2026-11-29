@@ -398,3 +398,283 @@ body {
 .ticket-count--hot {
   background-color: var(--rank-hot);
 }
+
+
+/* App-wide dark-mode contrast pass.
+   Keep semantic colors, but replace light-theme surfaces and fixed dark text
+   in shared components with the active theme tokens. */
+:root[data-theme="dark"] {
+  --bl-bg0: var(--bg0);
+  --bl-bg1: var(--bg1);
+  --bl-bg2: var(--bg2);
+  --bl-text1: var(--text1);
+  --bl-text2: var(--text2);
+  --bl-text3: var(--text3);
+  --bl-border: var(--border);
+  --tp-bg0: var(--bg0);
+  --tp-bg1: var(--bg1);
+  --tp-bg2: var(--bg2);
+  --tp-text1: var(--text1);
+  --tp-text2: var(--text2);
+  --tp-text3: var(--text3);
+  --tp-border: var(--border);
+}
+
+/* Shared volunteer cards and list rows. */
+:root[data-theme="dark"] .ballkid-list-grid .MuiCard-root,
+:root[data-theme="dark"] .ballkid-list-stack .MuiCard-root,
+:root[data-theme="dark"] .ballkid-list-card-wrap .MuiCard-root,
+:root[data-theme="dark"] .checkin-list-row,
+:root[data-theme="dark"] .ballkid-chip,
+:root[data-theme="dark"] .ballkid-row,
+:root[data-theme="dark"] .team-card,
+:root[data-theme="dark"] .team-card-court-pill,
+:root[data-theme="dark"] .create-teams-dialog-stepper-btn.MuiIconButton-root,
+:root[data-theme="dark"] .create-teams-dialog-input .MuiOutlinedInput-root {
+  background-color: var(--bg1) !important;
+  color: var(--text1);
+  border-color: var(--border);
+}
+
+:root[data-theme="dark"] .checkin-list-row:hover,
+:root[data-theme="dark"] .ballkid-chip:hover,
+:root[data-theme="dark"] .ballkid-row:hover,
+:root[data-theme="dark"] .ballkid-list-grid .MuiCard-root:hover {
+  background-color: var(--bg2) !important;
+}
+
+:root[data-theme="dark"] .checkin-list-row__name,
+:root[data-theme="dark"] .checkin-list-row__identity,
+:root[data-theme="dark"] .ballkid-chip__name,
+:root[data-theme="dark"] .ballkid-chip__name a,
+:root[data-theme="dark"] .ballkid-card-name,
+:root[data-theme="dark"] .ballkid-list-plain-name,
+:root[data-theme="dark"] .team-member-list a,
+:root[data-theme="dark"] .team-pair-card a,
+:root[data-theme="dark"] .team-pair-member a {
+  color: var(--text1) !important;
+}
+
+:root[data-theme="dark"] .checkin-list-row:focus-visible,
+:root[data-theme="dark"] .ballkid-chip:focus-visible,
+:root[data-theme="dark"] .ballkid-row:focus-visible {
+  outline-color: var(--blue-text);
+}
+
+/* Shared fixed-white/cream surfaces found in list, team and settings flows. */
+:root[data-theme="dark"] .court-note,
+:root[data-theme="dark"] .court-note--editing,
+:root[data-theme="dark"] .team-card-court-pill,
+:root[data-theme="dark"] .create-teams-dialog-input .MuiOutlinedInput-root,
+:root[data-theme="dark"] .MuiCard-root,
+:root[data-theme="dark"] .MuiAlert-root,
+:root[data-theme="dark"] .MuiTooltip-tooltip {
+  background-color: var(--bg1);
+  color: var(--text1);
+}
+
+:root[data-theme="dark"] .court-note__message {
+  color: #fbbf24;
+}
+
+:root[data-theme="dark"] .court-note__edit.MuiIconButton-root {
+  color: #fbbf24;
+}
+
+:root[data-theme="dark"] .team-card-oncourt-badge,
+:root[data-theme="dark"] .team-card-court-pill.is-live {
+  color: var(--green-text);
+}
+
+:root[data-theme="dark"] .create-teams-dialog-input .MuiOutlinedInput-input {
+  color: var(--text1);
+}
+
+:root[data-theme="dark"] .create-teams-dialog-stepper-btn.MuiIconButton-root:hover:not(.Mui-disabled) {
+  background-color: var(--bg2);
+  border-color: var(--border);
+}
+
+/* Avoid low-contrast inherited black in common content and form controls. */
+:root[data-theme="dark"] .MuiTypography-root,
+:root[data-theme="dark"] .MuiFormControlLabel-label,
+:root[data-theme="dark"] .MuiInputBase-input,
+:root[data-theme="dark"] .MuiSelect-select,
+:root[data-theme="dark"] .MuiMenuItem-root,
+:root[data-theme="dark"] .MuiListItemText-primary,
+:root[data-theme="dark"] .MuiListItemText-secondary {
+  color: inherit;
+}
+
+:root[data-theme="dark"] .MuiSvgIcon-root {
+  color: inherit;
+}
+
+:root[data-theme="dark"] .MuiIconButton-root:not(.Mui-disabled) {
+  color: var(--text2);
+}
+
+:root[data-theme="dark"] .MuiIconButton-root:not(.Mui-disabled):hover {
+  background-color: var(--bg2);
+  color: var(--text1);
+}
+
+:root[data-theme="dark"] .MuiOutlinedInput-notchedOutline {
+  border-color: var(--border);
+}
+
+:root[data-theme="dark"] .Mui-focused .MuiOutlinedInput-notchedOutline {
+  border-color: var(--blue-text);
+}
+
+:root[data-theme="dark"] .MuiCheckbox-root,
+:root[data-theme="dark"] .MuiRadio-root {
+  color: var(--text2);
+}
+
+:root[data-theme="dark"] .MuiCheckbox-root.Mui-checked,
+:root[data-theme="dark"] .MuiRadio-root.Mui-checked {
+  color: var(--blue-text);
+}
+
+:root[data-theme="dark"] .MuiTableRow-root:hover {
+  background-color: var(--bg2);
+}
+
+:root[data-theme="dark"] .MuiTableHead-root .MuiTableCell-root,
+:root[data-theme="dark"] .MuiTableFooter-root .MuiTableCell-root {
+  background-color: var(--bg2);
+  color: var(--text1);
+}
+
+
+/* Remaining page-specific surfaces covered by the dark-mode audit. */
+:root[data-theme="dark"] .confirm-dialog-paper,
+:root[data-theme="dark"] .confirm-dialog-ack,
+:root[data-theme="dark"] .confirm-dialog-cancel.MuiButton-root,
+:root[data-theme="dark"] .help-dialog-paper,
+:root[data-theme="dark"] .mobile-nav-drawer,
+:root[data-theme="dark"] .mobile-nav-drawer-close,
+:root[data-theme="dark"] .leaderboard-hub-card,
+:root[data-theme="dark"] .leaderboard-hub-card__icon,
+:root[data-theme="dark"] .ballkid-hover-popover__card,
+:root[data-theme="dark"] .ballkid-profile-state-card,
+:root[data-theme="dark"] .tickets-card,
+:root[data-theme="dark"] .tickets-round-badge,
+:root[data-theme="dark"] .tickets-page .tickets-card--tone-success,
+:root[data-theme="dark"] .tickets-page .tickets-card--tone-danger,
+:root[data-theme="dark"] .tickets-page .tickets-card--tone-warning,
+:root[data-theme="dark"] .tickets-page .tickets-card--tone-info {
+  background-color: var(--bg1) !important;
+  color: var(--text1);
+  border-color: var(--border);
+}
+
+:root[data-theme="dark"] .mobile-nav-drawer-header,
+:root[data-theme="dark"] .mobile-nav-divider,
+:root[data-theme="dark"] .tickets-round-header,
+:root[data-theme="dark"] .tickets-round-header--live,
+:root[data-theme="dark"] .tickets-round-header--allocating {
+  border-color: var(--border);
+  background-color: var(--bg2);
+}
+
+:root[data-theme="dark"] .mobile-nav-drawer-name,
+:root[data-theme="dark"] .mobile-nav-item,
+:root[data-theme="dark"] .mobile-nav-item.on,
+:root[data-theme="dark"] .mobile-nav-subitem,
+:root[data-theme="dark"] .mobile-nav-subitem.on,
+:root[data-theme="dark"] .mobile-nav-category-header,
+:root[data-theme="dark"] .mobile-nav-category-header.mobile-nav-link.is-active,
+:root[data-theme="dark"] .ballkid-hover-popover__name,
+:root[data-theme="dark"] .ballkid-hover-popover__stat .MuiTypography-subtitle2 {
+  color: var(--text1) !important;
+}
+
+:root[data-theme="dark"] .mobile-nav-drawer-meta,
+:root[data-theme="dark"] .mobile-nav-category-header,
+:root[data-theme="dark"] .mobile-nav-subitem,
+:root[data-theme="dark"] .mobile-nav-item:not(.on),
+:root[data-theme="dark"] .mobile-nav-drawer-close {
+  color: var(--text2);
+}
+
+:root[data-theme="dark"] .mobile-nav-item.on .mobile-nav-item-icon,
+:root[data-theme="dark"] .mobile-nav-item.logout,
+:root[data-theme="dark"] .mobile-nav-item.logout .mobile-nav-item-icon {
+  color: var(--red-text);
+}
+
+:root[data-theme="dark"] .mobile-nav-item:hover,
+:root[data-theme="dark"] .mobile-nav-subitem:hover,
+:root[data-theme="dark"] .mobile-nav-category-header:hover {
+  background-color: var(--bg2);
+}
+
+:root[data-theme="dark"] .ballkid-pill--rank {
+  color: #1a1a1a;
+}
+
+:root[data-theme="dark"] .ballkid-pill--muted,
+:root[data-theme="dark"] .ballkid-profile-pill,
+:root[data-theme="dark"] .tickets-round-badge--draft {
+  background-color: var(--bg2);
+  color: var(--text2);
+  border-color: var(--border);
+}
+
+:root[data-theme="dark"] .tickets-card--tone-success .tickets-state-kicker {
+  color: var(--green-text);
+}
+
+:root[data-theme="dark"] .tickets-card--tone-danger .tickets-state-kicker {
+  color: var(--red-text);
+}
+
+:root[data-theme="dark"] .tickets-card--tone-warning .tickets-state-kicker,
+:root[data-theme="dark"] .tickets-card--tone-allocating .tickets-state-kicker {
+  color: #fbbf24;
+}
+
+:root[data-theme="dark"] .tickets-card--tone-info .tickets-state-kicker,
+:root[data-theme="dark"] .tickets-help-icon {
+  color: var(--blue-text);
+}
+
+:root[data-theme="dark"] .tickets-round-badge--allocating {
+  color: #fbbf24;
+  border-color: #8a6a2c;
+}
+
+:root[data-theme="dark"] .tickets-round-badge--live {
+  color: var(--green-text);
+  border-color: var(--green-border);
+}
+
+:root[data-theme="dark"] .tickets-round-badge--finalized {
+  color: var(--blue-text);
+  border-color: var(--blue-border);
+}
+
+:root[data-theme="dark"] .app-banner,
+:root[data-theme="dark"] .app-banner--warning,
+:root[data-theme="dark"] .app-banner--info {
+  background-color: var(--bg2);
+  color: var(--text1);
+  border-color: var(--border);
+}
+
+:root[data-theme="dark"] .ballkid-profile-shell .rating-btn.rating-btn--rated,
+:root[data-theme="dark"] .ballkid-profile-shell .rating-btn.rating-btn--rated:hover {
+  background-color: var(--bg1) !important;
+  color: var(--text1) !important;
+  border-color: var(--border) !important;
+}
+
+:root[data-theme="dark"] .ballkid-profile-shell .rating-btn.rating-btn--self,
+:root[data-theme="dark"] .ballkid-profile-shell .rating-btn.rating-btn--self:hover,
+:root[data-theme="dark"] .ballkid-profile-shell .rating-btn.rating-btn--self.Mui-disabled {
+  background-color: var(--bg2) !important;
+  color: var(--text3) !important;
+  border-color: var(--border) !important;
+}
