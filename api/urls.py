@@ -15,6 +15,7 @@ from api.views.trivia import *
 from api.views.notifications import *
 from api.views.action_log import *
 from api.views.season_rollover import *
+from api.views.daily_crew_briefing import DailyCrewBriefingView
 
 
 # Ballkid URLs
@@ -212,4 +213,5 @@ urlpatterns = (
     + sizing_report_urls
     + trivia_urls
     + season_urls
+    + [path("daily-crew-briefing", DailyCrewBriefingView.as_view(), name="daily-crew-briefing")]
 )
