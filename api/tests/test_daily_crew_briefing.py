@@ -215,6 +215,65 @@ class DailyCrewBriefingTests(TestCase):
         self.assertIn("Additional manual closing.", second.data["final_body"])
         self.assertNotIn("Make radio calls earlier", second.data["final_body"])
 
+    def test_generate_ai_includes_next_day_checkin_and_cuts_keep_report_list(self):
+        from datetime import time
+
+        briefing = get_or_create_briefing(self.day, self.tournament)
+        self.tournament.daily_briefing_ai_enabled = True
+        self.tournament.save(update_fields=["daily_briefing_ai_enabled"])
+        briefing.next_day_checkin_time = time(9, 30)
+        briefing.report_list_enabled = True
+        briefing.report_list_time = time(10, 30)
+        briefing.report_list_notes = "Matches start at noon."
+        briefing.save()
+
+        keep_user = User.objects.create_user(username="keptvolunteer", password="x")
+        Ballkid.objects.create(
+            user=keep_user, first_name="Alex", last_name="Survivor",
+            is_active=True, is_cut=False, cut_status="Definitely Keep",
+        )
+        cut_user = User.objects.create_user(username="cutvolunteer", password="x")
+        Ballkid.objects.create(
+            user=cut_user, first_name="Casey", last_name="Cut",
+            is_active=True, is_cut=True, cut_status="Definitely Cut",
+        )
+        possible_user = User.objects.create_user(username="possiblevolunteer", password="x")
+        Ballkid.objects.create(
+            user=possible_user, first_name="Taylor", last_name="Maybe",
+            is_active=True, is_cut=False, cut_status="Possibly Keep",
+        )
+
+        with patch(
+            "api.views.daily_crew_briefing.generate_improvement_themes",
+            return_value="- Communicate clearly.",
+        ):
+            response = self.client.post(
+                "/api/daily-crew-briefing",
+                {"date": self.day.isoformat(), "action": "generate_ai"},
+                format="json",
+            )
+
+        self.assertEqual(response.status_code, 200)
+        next_day = self.day + timezone.timedelta(days=1)
+        self.assertIn(f"Check-In for {next_day:%A} {next_day.month}/{next_day.day} is at 9:30am", response.data["final_body"])
+        self.assertIn("report to the tent at **10:30am", response.data["final_body"])
+        self.assertIn("Alex | Survivor", response.data["final_body"])
+        self.assertNotIn("Casey | Cut", response.data["final_body"])
+        self.assertNotIn("Taylor | Maybe", response.data["final_body"])
+        self.assertIn("Matches start at noon.", response.data["final_body"])
+
+    def test_briefing_html_renders_bold_and_report_list_as_table(self):
+        from api.utils.daily_crew_briefing import _briefing_html_body
+
+        rendered = _briefing_html_body(
+            "**Check-In for Tuesday 7/28 is at 9:30am.**\\n\\n"
+            "**First Name | Last Name**\\nAlex | Survivor"
+        )
+        self.assertIn("<strong>Check-In for Tuesday 7/28 is at 9:30am.</strong>", rendered)
+        self.assertIn("<table", rendered)
+        self.assertIn("<th", rendered)
+        self.assertIn("<td", rendered)
+
     def test_gemini_receives_redacted_text_only_and_returns_improvement_themes(self):
         from api.utils.daily_crew_briefing import generate_improvement_themes
 
