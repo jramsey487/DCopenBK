@@ -176,7 +176,7 @@ function getNavSections(group, isSuperuser = false) {
       { label: "Tournament Settings", url: "/tournament-settings" },
       { label: "Database Query", url: "/database-query" },
       { label: "Debug", url: "/debug" },
-      { label: "Announcements", url: "/announcements" },
+      { label: "Banners & Alerts", url: "/announcements" },
     ],
   };
 
