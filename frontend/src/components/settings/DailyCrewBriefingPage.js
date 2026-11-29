@@ -207,7 +207,7 @@ export default function DailyCrewBriefingPage() {
           <Paper sx={{ p: { xs: 2, sm: 3 }, mb: 2 }}>
             <Typography variant="h6" gutterBottom>Generate the nightly email</Typography>
             <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
-              Builds the email draft from leadership notes and included crew contributions, then adds recurring improvement themes from redacted written evaluation comments. Evaluation comments are used for themes only—not copied into the email or linked to names, teams, IDs, or numeric scores. You can edit the draft before approval. Free-tier Gemini content may be used by Google to improve its products.
+              Uses leadership notes and included crew contributions as context, then adds recurring improvement themes from redacted written evaluation comments to the email draft. Evaluation comments are used for themes only—not copied into the email or linked to names, teams, IDs, or numeric scores. You can edit the draft before approval. Free-tier Gemini content may be used by Google to improve its products.
             </Typography>
             <FormControlLabel
               control={
