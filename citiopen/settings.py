@@ -212,7 +212,7 @@ DJOSER = {
     },
 }
 # EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
-EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
+EMAIL_BACKEND = "api.utils.private_email_backend.PrivateRecipientEmailBackend"
 EMAIL_HOST = "smtp.gmail.com"
 EMAIL_PORT = 587
 # The ballcrew's main shared Gmail account. The app logs in to SMTP with it
