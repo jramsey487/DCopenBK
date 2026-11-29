@@ -1,5 +1,6 @@
 """API endpoints for the leadership-only Daily Crew Briefing workspace."""
 import logging
+from datetime import datetime, timedelta
 
 from django.utils import timezone
 from rest_framework import status
@@ -46,6 +47,15 @@ class IsBriefingLeader(BasePermission):
         return _is_leader(request.user)
 
 
+def _report_list_ballkids(briefing):
+    statuses = ["Definitely Keep"]
+    if briefing.include_possibly_keep:
+        statuses.append("Possibly Keep")
+    return Ballkid.objects.filter(
+        is_active=True, is_cut=False, is_chairperson=False, cut_status__in=statuses,
+    ).order_by("last_name", "first_name", "id")
+
+
 def _briefing_payload(briefing, include_delivery=True, include_chair_content=True):
     deliveries = briefing.deliveries.all()
     counts = {choice[0]: 0 for choice in BriefingDeliveryChoices}
@@ -72,8 +82,17 @@ def _briefing_payload(briefing, include_delivery=True, include_chair_content=Tru
         "recipient_count": len(recipient_addresses()),
         "delivery_counts": counts,
         "ai_enabled": briefing.tournament.daily_briefing_ai_enabled,
+        "next_day_checkin_time": briefing.next_day_checkin_time.strftime("%H:%M") if briefing.next_day_checkin_time else "",
+        "report_list_enabled": briefing.report_list_enabled,
+        "report_list_time": briefing.report_list_time.strftime("%H:%M") if briefing.report_list_time else "",
+        "report_list_notes": briefing.report_list_notes,
+        "include_possibly_keep": briefing.include_possibly_keep,
     }
     if include_chair_content:
+        data["report_list_preview"] = [
+            {"first_name": person.first_name, "last_name": person.last_name}
+            for person in _report_list_ballkids(briefing)
+        ] if briefing.report_list_enabled else []
         data.update({
             "leadership_notes": briefing.leadership_notes,
             "improvement_themes": briefing.improvement_themes,
@@ -188,6 +207,39 @@ class DailyCrewBriefingView(APIView):
             tournament.save(update_fields=["daily_briefing_ai_enabled"])
             return Response(_briefing_payload(briefing, include_delivery=False, include_chair_content=chair))
 
+        if action == "save_schedule":
+            if not chair:
+                return Response({"detail": "Only chairpeople can edit next-day reporting details."}, status=403)
+            if briefing.status == DailyCrewBriefing.Status.SENT:
+                return Response({"detail": "A sent briefing cannot be changed."}, status=409)
+            def parse_time(value, label):
+                value = str(value or "").strip()
+                if not value:
+                    return None
+                try:
+                    return datetime.strptime(value, "%H:%M").time()
+                except ValueError:
+                    raise ValueError(f"{label} must use HH:MM format.")
+            try:
+                checkin_time = parse_time(request.data.get("next_day_checkin_time"), "Check-in time")
+                report_time = parse_time(request.data.get("report_list_time"), "Report-list time")
+            except ValueError as exc:
+                return Response({"detail": str(exc)}, status=400)
+            report_enabled = bool(request.data.get("report_list_enabled"))
+            report_notes = str(request.data.get("report_list_notes") or "").strip()
+            if len(report_notes) > 2000:
+                return Response({"detail": "Report-list notes must be 2,000 characters or fewer."}, status=400)
+            briefing.next_day_checkin_time = checkin_time
+            briefing.report_list_enabled = report_enabled
+            briefing.report_list_time = report_time
+            briefing.report_list_notes = report_notes
+            briefing.include_possibly_keep = bool(request.data.get("include_possibly_keep"))
+            briefing.status = DailyCrewBriefing.Status.DRAFT if briefing.final_body.strip() else DailyCrewBriefing.Status.COLLECTING
+            briefing.approved_at = None
+            briefing.approved_by = None
+            briefing.save(update_fields=["next_day_checkin_time", "report_list_enabled", "report_list_time", "report_list_notes", "include_possibly_keep", "status", "approved_at", "approved_by", "updated_at"])
+            return Response(_briefing_payload(briefing, include_delivery=chair, include_chair_content=chair))
+
         if action == "generate_ai":
             if not chair:
                 return Response({"detail": "Only chairpeople can generate the AI draft."}, status=403)
@@ -229,12 +281,36 @@ class DailyCrewBriefingView(APIView):
                 draft = briefing.leadership_notes.strip()
                 if theme_section:
                     draft = "\n\n".join([draft, theme_section])
+            next_day = briefing.briefing_date + timedelta(days=1)
+            schedule_parts = []
+            if briefing.next_day_checkin_time:
+                schedule_parts.append(f"**Check-In for {next_day:%A %m/%d} is at {briefing.next_day_checkin_time.strftime('%I:%M%p').lstrip('0').lower()}.**")
+            if briefing.report_list_enabled:
+                report_time = briefing.report_list_time or briefing.next_day_checkin_time
+                if report_time:
+                    schedule_parts.append(f"All those below, please report to the tent at **{report_time.strftime('%I:%M%p').lstrip('0').lower()} on {next_day:%A, %B} {next_day.day}**.")
+                else:
+                    schedule_parts.append(f"**{next_day:%A, %B} {next_day.day} Ball Crew Report List:**")
+                if briefing.report_list_notes.strip():
+                    schedule_parts.append(briefing.report_list_notes.strip())
+                people = list(_report_list_ballkids(briefing))
+                if people:
+                    schedule_parts.append("**First Name | Last Name**\n" + "\n".join(f"{person.first_name} | {person.last_name}" for person in people))
+                else:
+                    schedule_parts.append("No volunteers currently meet the selected Keep status on the Cuts page.")
+            generated_schedule_section = "\n\n".join(schedule_parts).strip()
+            previous_schedule_section = (briefing.generated_schedule_section or "").strip()
+            if previous_schedule_section and previous_schedule_section in draft:
+                draft = draft.replace(previous_schedule_section, generated_schedule_section, 1).strip()
+            elif generated_schedule_section and generated_schedule_section not in draft:
+                draft = "\n\n".join(part for part in [draft, generated_schedule_section] if part)
+            briefing.generated_schedule_section = generated_schedule_section
             briefing.final_body = draft
             briefing.improvement_themes = themes
             briefing.status = DailyCrewBriefing.Status.DRAFT
             briefing.approved_at = None
             briefing.approved_by = None
-            briefing.save(update_fields=["improvement_themes", "ai_generated_at", "final_body", "status", "approved_at", "approved_by", "updated_at"])
+            briefing.save(update_fields=["improvement_themes", "generated_schedule_section", "ai_generated_at", "final_body", "status", "approved_at", "approved_by", "updated_at"])
             return Response(_briefing_payload(briefing, include_delivery=chair, include_chair_content=chair))
 
         if action == "save_final":
