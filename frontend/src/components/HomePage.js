@@ -78,7 +78,6 @@ function chairpersonRoutes(isMobile, setToken) {
       <Route path="/database-query" element={<DatabaseQueryPage />} />
       <Route path="/feedback" element={<FeedbackPage />} />
       <Route path="/daily-briefing" element={<DailyCrewBriefingPage />} />
-      <Route path="/daily-briefing" element={<DailyCrewBriefingPage />} />
       <Route
         path="/finals-teams"
         element={
@@ -140,6 +139,7 @@ function captainRoutes(setToken) {
       <Route path="/list" element={<BallkidList />} />
       <Route path="/ballkid/:pk" element={<BallkidPageCaptain />} />
       <Route path="/feedback" element={<FeedbackPage />} />
+      <Route path="/daily-briefing" element={<DailyCrewBriefingPage />} />
       <Route path="/login" element={<LoginPage setToken={setToken} />} />
       <Route path="/me" element={<MyProfile />} />
       <Route path="/my-ratings" element={<MyRatingsPage />} />
