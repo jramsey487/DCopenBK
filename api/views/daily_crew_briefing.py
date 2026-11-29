@@ -302,9 +302,16 @@ class DailyCrewBriefingView(APIView):
             generated_schedule_section = "\n\n".join(schedule_parts).strip()
             previous_schedule_section = (briefing.generated_schedule_section or "").strip()
             if previous_schedule_section and previous_schedule_section in draft:
-                draft = draft.replace(previous_schedule_section, generated_schedule_section, 1).strip()
-            elif generated_schedule_section and generated_schedule_section not in draft:
-                draft = "\n\n".join(part for part in [draft, generated_schedule_section] if part)
+                draft = draft.replace(previous_schedule_section, "", 1).strip()
+            if generated_schedule_section:
+                # Keep check-in and reporting details near the top, after the
+                # greeting and opening thank-you when those paragraphs exist.
+                paragraphs = draft.split("\n\n")
+                if len(paragraphs) >= 2:
+                    paragraphs = paragraphs[:2] + [generated_schedule_section] + paragraphs[2:]
+                    draft = "\n\n".join(paragraphs)
+                else:
+                    draft = "\n\n".join(part for part in [generated_schedule_section, draft] if part)
             briefing.generated_schedule_section = generated_schedule_section
             briefing.final_body = draft
             briefing.improvement_themes = themes
