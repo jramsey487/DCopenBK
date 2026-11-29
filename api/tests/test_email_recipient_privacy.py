@@ -169,3 +169,19 @@ class PrivateRecipientBackendTests(TestCase):
         )
         with self.assertRaisesRegex(ValueError, "exactly one To recipient"):
             PrivateRecipientEmailBackend.validate_message(message)
+
+    @patch("api.utils.application_decision_email.EmailMultiAlternatives", RecordingEmail)
+    @patch("api.utils.application_decision_email.render_to_string", return_value="<p>message</p>")
+    @patch("api.utils.application_decision_email.ticket_logo_path", return_value=Path("/missing/logo.png"))
+    @patch("api.utils.application_decision_email.settings.SUPPORT_EMAIL", "support@example.com", create=True)
+    def test_decision_email_deduplicates_same_address_case_insensitively(
+        self, *_mocks
+    ):
+        from api.utils.application_decision_email import _send_message
+
+        application = SimpleNamespace(
+            email="applicant@example.com",
+            additional_email="APPLICANT@example.com",
+        )
+        _send_message(application, "Subject", "Heading", ["Body"], None)
+        self.assert_individual_private_delivery(["applicant@example.com"])
