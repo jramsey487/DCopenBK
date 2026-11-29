@@ -209,12 +209,12 @@ class DailyCrewBriefingView(APIView):
             # the separate preview. On regeneration, replace the exact prior
             # generated section while preserving any surrounding hand-edited text.
             theme_section = (
-                "Areas to work on\\n" + themes.strip()
+                "Areas to work on\n" + themes.strip()
                 if themes.strip()
                 else ""
             )
             previous_section = (
-                "Areas to work on\\n" + previous_themes
+                "Areas to work on\n" + previous_themes
                 if previous_themes
                 else ""
             )
@@ -222,13 +222,13 @@ class DailyCrewBriefingView(APIView):
             if previous_section and previous_section in draft:
                 draft = draft.replace(previous_section, theme_section, 1).strip()
             elif theme_section and theme_section not in draft:
-                draft = "\\n\\n".join(part for part in [draft, theme_section] if part)
+                draft = "\n\n".join(part for part in [draft, theme_section] if part)
 
             # For a brand-new draft, include leadership notes ahead of themes.
             if not draft and briefing.leadership_notes.strip():
                 draft = briefing.leadership_notes.strip()
                 if theme_section:
-                    draft = "\\n\\n".join([draft, theme_section])
+                    draft = "\n\n".join([draft, theme_section])
             briefing.final_body = draft
             briefing.improvement_themes = themes
             briefing.status = DailyCrewBriefing.Status.DRAFT
