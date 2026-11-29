@@ -8,6 +8,7 @@ import urllib.request
 import json
 from datetime import date
 
+from django.conf import settings
 from django.core.mail import EmailMultiAlternatives
 from django.core.validators import validate_email
 from django.core.exceptions import ValidationError
@@ -63,10 +64,10 @@ def redact_personal_details(text):
     text = str(text or "")
     for name in _known_names():
         text = re.sub(re.escape(name), "[volunteer]", text, flags=re.IGNORECASE)
-    text = re.sub(r"\\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}\\b", "[email]", text, flags=re.IGNORECASE)
-    text = re.sub(r"(?<!\\w)(?:\\+?1[ .-]?)?(?:\\(?\\d{3}\\)?[ .-]?)\\d{3}[ .-]\\d{4}(?!\\w)", "[phone]", text)
+    text = re.sub(r"\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b", "[email]", text, flags=re.IGNORECASE)
+    text = re.sub(r"(?<!\w)(?:\+?1[ .-]?)?(?:\(?\d{3}\)?[ .-]?)\d{3}[ .-]\d{4}(?!\w)", "[phone]", text)
     # Conservative proper-name redaction catches names not present in the local roster.
-    text = re.sub(r"\\b[A-Z][a-z]{1,20}\\s+[A-Z][a-z]{1,25}\\b", "[person]", text)
+    text = re.sub(r"\b[A-Z][a-z]{1,20}\s+[A-Z][a-z]{1,25}\b", "[person]", text)
     return text.strip()
 
 
@@ -76,7 +77,7 @@ def collect_anonymized_inputs(briefing):
     notes.extend(
         briefing.contributions.filter(is_included=True).values_list("content", flat=True)
     )
-    leadership_text = "\\n".join(
+    leadership_text = "\n".join(
         redact_personal_details(item) for item in notes if (item or "").strip()
     )
 
@@ -139,7 +140,7 @@ def generate_improvement_themes(briefing):
         raise RuntimeError(f"Gemini API request failed ({exc.code}): {detail}") from exc
     candidates = payload.get("candidates") or []
     parts = (candidates[0].get("content") or {}).get("parts") or [] if candidates else []
-    result = "\\n".join(part.get("text", "") for part in parts).strip()
+    result = "\n".join(part.get("text", "") for part in parts).strip()
     if not result:
         raise RuntimeError("Gemini returned no improvement themes.")
     # Avoid persisting a model response that accidentally contains obvious PII.
@@ -192,9 +193,9 @@ def send_approved_briefing(briefing):
                 defaults={"status": BriefingEmailDelivery.Status.PENDING},
             )
 
-    subject = f"Daily Ballcrew Briefing — {briefing.briefing_date:%B %-d, %Y}"
+    subject = f"Daily Ballcrew Briefing — {briefing.briefing_date:%B %d, %Y}"
     plain = briefing_email_body(briefing)
-    html_body = "<html><body><p>" + html.escape(plain).replace("\\n", "<br>") + "</p></body></html>"
+    html_body = "<html><body><p>" + html.escape(plain).replace("\n", "<br>") + "</p></body></html>"
     sent = failed = skipped = 0
 
     deliveries = briefing.deliveries.exclude(status=BriefingEmailDelivery.Status.SENT).order_by("recipient_email")
@@ -212,7 +213,7 @@ def send_approved_briefing(briefing):
             recipient = row.recipient_email
         try:
             message = EmailMultiAlternatives(
-                subject, plain, getattr(__import__("django.conf").conf.settings, "DEFAULT_FROM_EMAIL", None),
+                subject, plain, settings.DEFAULT_FROM_EMAIL,
                 [recipient],
             )
             message.attach_alternative(html_body, "text/html")
