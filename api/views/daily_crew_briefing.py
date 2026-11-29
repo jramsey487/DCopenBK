@@ -46,7 +46,7 @@ class IsBriefingLeader(BasePermission):
         return _is_leader(request.user)
 
 
-def _briefing_payload(briefing, include_delivery=True):
+def _briefing_payload(briefing, include_delivery=True, include_chair_content=True):
     deliveries = briefing.deliveries.all()
     counts = {choice[0]: 0 for choice in BriefingDeliveryChoices}
     for row in deliveries.values_list("status", flat=True):
@@ -64,9 +64,6 @@ def _briefing_payload(briefing, include_delivery=True):
     data = {
         "id": briefing.id,
         "date": briefing.briefing_date.isoformat(),
-        "leadership_notes": briefing.leadership_notes,
-        "improvement_themes": briefing.improvement_themes,
-        "final_body": briefing.final_body,
         "status": briefing.status,
         "ai_generated_at": briefing.ai_generated_at.isoformat() if briefing.ai_generated_at else None,
         "approved_at": briefing.approved_at.isoformat() if briefing.approved_at else None,
@@ -76,6 +73,12 @@ def _briefing_payload(briefing, include_delivery=True):
         "delivery_counts": counts,
         "ai_enabled": briefing.tournament.daily_briefing_ai_enabled,
     }
+    if include_chair_content:
+        data.update({
+            "leadership_notes": briefing.leadership_notes,
+            "improvement_themes": briefing.improvement_themes,
+            "final_body": briefing.final_body,
+        })
     if include_delivery:
         data["deliveries"] = [
             {
@@ -107,7 +110,7 @@ class DailyCrewBriefingView(APIView):
             return Response({"detail": "No tournament is configured for this date."}, status=404)
         briefing = get_or_create_briefing(day, tournament)
         chair = is_chairperson_or_superuser(request.user)
-        return Response(_briefing_payload(briefing, include_delivery=chair))
+        return Response(_briefing_payload(briefing, include_delivery=chair, include_chair_content=chair))
 
     def post(self, request, format=None):
         raw_date = request.data.get("date") or timezone.localdate().isoformat()
@@ -141,7 +144,7 @@ class DailyCrewBriefingView(APIView):
                 briefing.approved_at = None
                 briefing.approved_by = None
                 briefing.save(update_fields=["status", "approved_at", "approved_by", "updated_at"])
-            return Response(_briefing_payload(briefing, include_delivery=chair), status=201)
+            return Response(_briefing_payload(briefing, include_delivery=chair, include_chair_content=chair), status=201)
 
         if action == "save_notes":
             if not chair:
@@ -159,7 +162,7 @@ class DailyCrewBriefingView(APIView):
             briefing.approved_at = None
             briefing.approved_by = None
             briefing.save(update_fields=["leadership_notes", "improvement_themes", "ai_generated_at", "final_body", "status", "approved_at", "approved_by", "updated_at"])
-            return Response(_briefing_payload(briefing, include_delivery=chair))
+            return Response(_briefing_payload(briefing, include_delivery=chair, include_chair_content=chair))
 
         if action == "toggle_contribution":
             if briefing.status == DailyCrewBriefing.Status.SENT:
@@ -176,14 +179,14 @@ class DailyCrewBriefingView(APIView):
             briefing.approved_at = None
             briefing.approved_by = None
             briefing.save(update_fields=["status", "approved_at", "approved_by", "updated_at"])
-            return Response(_briefing_payload(briefing, include_delivery=chair))
+            return Response(_briefing_payload(briefing, include_delivery=chair, include_chair_content=chair))
 
         if action == "set_ai_enabled":
             if not chair:
                 return Response({"detail": "Only chairpeople can change AI settings."}, status=403)
             tournament.daily_briefing_ai_enabled = bool(request.data.get("enabled"))
             tournament.save(update_fields=["daily_briefing_ai_enabled"])
-            return Response(_briefing_payload(briefing, include_delivery=False))
+            return Response(_briefing_payload(briefing, include_delivery=False, include_chair_content=chair))
 
         if action == "generate_ai":
             if not chair:
@@ -212,7 +215,7 @@ class DailyCrewBriefingView(APIView):
             briefing.approved_at = None
             briefing.approved_by = None
             briefing.save(update_fields=["improvement_themes", "ai_generated_at", "final_body", "status", "approved_at", "approved_by", "updated_at"])
-            return Response(_briefing_payload(briefing, include_delivery=chair))
+            return Response(_briefing_payload(briefing, include_delivery=chair, include_chair_content=chair))
 
         if action == "save_final":
             if not chair:
@@ -227,7 +230,7 @@ class DailyCrewBriefingView(APIView):
             briefing.approved_at = None
             briefing.approved_by = None
             briefing.save(update_fields=["final_body", "status", "approved_at", "approved_by", "updated_at"])
-            return Response(_briefing_payload(briefing, include_delivery=chair))
+            return Response(_briefing_payload(briefing, include_delivery=chair, include_chair_content=chair))
 
         if action == "approve":
             if not chair:
@@ -240,7 +243,7 @@ class DailyCrewBriefingView(APIView):
             briefing.approved_at = timezone.now()
             briefing.approved_by = request.user
             briefing.save(update_fields=["status", "approved_at", "approved_by", "updated_at"])
-            return Response(_briefing_payload(briefing, include_delivery=chair))
+            return Response(_briefing_payload(briefing, include_delivery=chair, include_chair_content=chair))
 
         if action == "send":
             if not chair:
@@ -250,6 +253,6 @@ class DailyCrewBriefingView(APIView):
             except ValueError as exc:
                 return Response({"detail": str(exc)}, status=400)
             briefing.refresh_from_db()
-            return Response({"result": result, "briefing": _briefing_payload(briefing, include_delivery=chair)})
+            return Response({"result": result, "briefing": _briefing_payload(briefing, include_delivery=chair, include_chair_content=chair)})
 
         return Response({"detail": "Unknown briefing action."}, status=400)

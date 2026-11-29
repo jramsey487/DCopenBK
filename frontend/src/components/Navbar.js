@@ -25,7 +25,7 @@ const captainTabs = [
   { label: "By Name", url: "/list" },
   { label: "Teams", url: "/teams" },
   { label: "Schedule", url: "/schedule" },
-  { label: "Daily Briefing", url: "/daily-briefing" },
+  { label: "Nightly Notes", url: "/nightly-brief" },
   { label: "Tickets", url: "/tickets" },
   { label: "Tryout Review", url: "/tryout-review" },
   { label: "Handbook", url: "/handbook" },
@@ -75,7 +75,7 @@ const chairpersonTabs = [
     ],
   },
   { label: "Schedule", url: "/schedule" },
-  { label: "Daily Briefing", url: "/daily-briefing" },
+  { label: "Nightly Notes", url: "/nightly-brief" },
   {
     label: "Ratings",
     url: "/ratings",

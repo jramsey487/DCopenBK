@@ -89,7 +89,7 @@ export default function DailyCrewBriefingPage() {
   const addContribution = async () => {
     const text = contribution.trim();
     if (!text) return;
-    const result = await perform("add_contribution", { content: text }, "Daily note added.");
+    const result = await perform("add_contribution", { content: text }, "Note added.");
     if (result) setContribution("");
   };
 
@@ -100,7 +100,7 @@ export default function DailyCrewBriefingPage() {
     <Box className="page" sx={{ maxWidth: 1000, mx: "auto", p: { xs: 1, sm: 3 } }}>
       <Banners />
       <Paper sx={{ p: { xs: 2, sm: 3 }, mb: 2 }}>
-        <Typography variant="h5" gutterBottom>Daily Crew Briefing</Typography>
+        <Typography variant="h5" gutterBottom>Nightly Notes</Typography>
         <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
           Leadership notes and recurring crew-wide areas to work on. The nightly email goes to active, non-archived crew, including people who have already checked out.
         </Typography>
@@ -128,7 +128,7 @@ export default function DailyCrewBriefingPage() {
       </Paper>
 
       <Paper sx={{ p: { xs: 2, sm: 3 }, mb: 2 }}>
-        <Typography variant="h6" gutterBottom>Daily notes</Typography>
+        <Typography variant="h6" gutterBottom>Notes from the day</Typography>
         {isChair ? (
           <>
             <TextField
@@ -196,7 +196,7 @@ export default function DailyCrewBriefingPage() {
               sx={{ mt: 1 }}
               onClick={addContribution}
             >
-              Add daily note
+              Add note from the day
             </LoadingButton>
           </Box>
         ) : null}

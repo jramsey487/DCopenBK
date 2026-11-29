@@ -690,7 +690,7 @@ function TournamentDates({
 
   return (
     <section className="tournament-settings-card">
-      <h2 className="tournament-settings-section-title">Dates</h2>
+      <h2 className="tournament-settings-section-title">Tournament Dates</h2>
       <div className="tournament-settings-date-row">
         <TournamentDateField
           label="Start Date"
@@ -962,7 +962,7 @@ function TournamentTryouts({
 
   return (
     <section className="tournament-settings-card">
-      <h2 className="tournament-settings-section-title">Tryouts</h2>
+      <h2 className="tournament-settings-section-title">Tryout Dates</h2>
       <p className="tournament-settings-create-note">
         Shown on the application form. Rookies pick one of these to attend;
         veterans can check the ones they can help out at.
@@ -1211,7 +1211,7 @@ function DailyBriefingAISetting({ tournament, setUpdated, setSuccessMsg, setErro
         body: { daily_briefing_ai_enabled: value },
       });
       setEnabled(value);
-      setSuccessMsg(value ? "Gemini AI enabled for daily crew briefings." : "Gemini AI disabled for daily crew briefings.");
+      setSuccessMsg(value ? "Gemini AI enabled for nightly notes." : "Gemini AI disabled for nightly notes.");
       setUpdated(true);
     } catch (error) {
       setErrorMsg(error.message || "Could not update the AI briefing setting.");
@@ -1222,7 +1222,7 @@ function DailyBriefingAISetting({ tournament, setUpdated, setSuccessMsg, setErro
 
   return (
     <section className="tournament-settings-card">
-      <h2 className="tournament-settings-section-title">Daily Crew Briefing</h2>
+      <h2 className="tournament-settings-section-title">Nightly Notes</h2>
       <p className="tournament-settings-subtitle">
         Allow chairpeople to use Gemini to consolidate daily notes and anonymized written evaluation comments into recurring improvement themes. AI is optional; manual notes and email approval work without it.
       </p>
@@ -1239,8 +1239,8 @@ function DailyBriefingAISetting({ tournament, setUpdated, setSuccessMsg, setErro
         <span className="tournament-settings-row-label">
           Add notes, review the draft, and send the approved briefing.
         </span>
-        <Button component={RouterLink} to="/daily-briefing" variant="contained" size="small">
-          Open briefing
+        <Button component={RouterLink} to="/nightly-brief" variant="contained" size="small">
+          Open Nightly Notes
         </Button>
       </div>
     </section>
@@ -1335,14 +1335,7 @@ export default function TournamentSettings(props) {
               setErrorMsg={setErrorMsg}
             />
 
-            <BallcrewContactEmail
-              tournament={tournament}
-              setUpdated={setUpdated}
-              setSuccessMsg={setSuccessMsg}
-              setErrorMsg={setErrorMsg}
-            />
-
-            <OperationalAlertEmail
+            <TournamentTryouts
               tournament={tournament}
               setUpdated={setUpdated}
               setSuccessMsg={setSuccessMsg}
@@ -1356,7 +1349,14 @@ export default function TournamentSettings(props) {
               setErrorMsg={setErrorMsg}
             />
 
-            <TournamentTryouts
+            <BallcrewContactEmail
+              tournament={tournament}
+              setUpdated={setUpdated}
+              setSuccessMsg={setSuccessMsg}
+              setErrorMsg={setErrorMsg}
+            />
+
+            <OperationalAlertEmail
               tournament={tournament}
               setUpdated={setUpdated}
               setSuccessMsg={setSuccessMsg}
