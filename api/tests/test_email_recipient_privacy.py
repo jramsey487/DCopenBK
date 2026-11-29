@@ -107,6 +107,9 @@ class EmailRecipientPrivacyTests(TestCase):
 
 
 class PrivateRecipientBackendTests(TestCase):
+    def setUp(self):
+        RecordingEmail.sent = []
+
     def assert_individual_private_delivery(self, expected):
         self.assertEqual(
             RecordingEmail.sent,
