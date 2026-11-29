@@ -51,7 +51,7 @@ def _report_list_ballkids(briefing):
     statuses = ["Definitely Keep"]
     if briefing.include_possibly_keep:
         statuses.append("Possibly Keep")
-    return Ballkid.all_objects.filter(
+    return Ballkid.objects.filter(
         is_active=True, is_cut=False, is_chairperson=False, cut_status__in=statuses,
     ).order_by("last_name", "first_name", "id")
 
