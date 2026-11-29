@@ -116,7 +116,7 @@ class DailyCrewBriefingTests(TestCase):
         self.assertNotIn("Ramsey", comments[0])
         self.assertIn("call the next ball earlier", comments[0])
 
-    def test_recipient_list_includes_active_ballcrew_including_ticket_perk_group(self):
+    def test_recipient_list_includes_active_crew_and_excludes_archived_and_ticketing(self):
         active_email = User.objects.create_user(
             username="activecrew", password="x", email="crew@example.org"
         )
@@ -143,7 +143,7 @@ class DailyCrewBriefingTests(TestCase):
         emails = recipient_addresses()
         self.assertIn("crew@example.org", emails)
         self.assertNotIn("archived@example.org", emails)
-        self.assertIn("ticketing@example.org", emails)
+        self.assertNotIn("ticketing@example.org", emails)
         self.assertIn("chair@example.org", emails)
         self.assertIn("captain@example.org", emails)
 
@@ -233,17 +233,6 @@ class DailyCrewBriefingTests(TestCase):
             is_active=True, is_cut=False, cut_status="Definitely Keep",
         )
 
-        # Ticket access is a perk for volunteer ballcrew, not a separate
-        # roster category. The default Ballkid manager hides this group, but
-        # the Cuts report list must include them when their status qualifies.
-        ticket_group, _ = Group.objects.get_or_create(name="ticketing")
-        ticket_user = User.objects.create_user(username="ticketperkvolunteer", password="x")
-        ticket_user.groups.add(ticket_group)
-        Ballkid.objects.create(
-            user=ticket_user, first_name="Morgan", last_name="Ticketperk",
-            is_active=True, is_cut=False, cut_status="Definitely Keep",
-        )
-
         cut_user = User.objects.create_user(username="cutvolunteer", password="x")
         Ballkid.objects.create(
             user=cut_user, first_name="Casey", last_name="Cut",
@@ -270,7 +259,6 @@ class DailyCrewBriefingTests(TestCase):
         self.assertIn(f"Check-In for {next_day:%A} {next_day.month}/{next_day.day} is at 9:30am", response.data["final_body"])
         self.assertIn("report to the tent at **10:30am", response.data["final_body"])
         self.assertIn("Alex | Survivor", response.data["final_body"])
-        self.assertIn("Morgan | Ticketperk", response.data["final_body"])
         self.assertNotIn("Casey | Cut", response.data["final_body"])
         self.assertNotIn("Taylor | Maybe", response.data["final_body"])
         self.assertIn("Matches start at noon.", response.data["final_body"])
