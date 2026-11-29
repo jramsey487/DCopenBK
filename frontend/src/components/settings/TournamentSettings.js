@@ -366,6 +366,35 @@ function BannerSection({ audience, setSuccessMsg, setErrorMsg }) {
   );
 }
 
+export function BannerManagement({ setSuccessMsg, setErrorMsg }) {
+  return (
+    <Box>
+      <Typography variant="h6" gutterBottom>
+        Banners
+      </Typography>
+      <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+        Banners stay visible in the app for people to reference and do not send
+        a notification buzz. Use them for persistent tournament information.
+      </Typography>
+      <BannerSection
+        audience="all"
+        setSuccessMsg={setSuccessMsg}
+        setErrorMsg={setErrorMsg}
+      />
+      <BannerSection
+        audience="captains"
+        setSuccessMsg={setSuccessMsg}
+        setErrorMsg={setErrorMsg}
+      />
+      <BannerSection
+        audience="ballkid"
+        setSuccessMsg={setSuccessMsg}
+        setErrorMsg={setErrorMsg}
+      />
+    </Box>
+  );
+}
+
 function RemoveOutliers({ tournament, setSuccessMsg, setErrorMsg }) {
   const [param, setParam] = useState(tournament.rcal_ignore_outliers);
   const [disabled, setDisabled] = useState(true);
@@ -1274,25 +1303,6 @@ export default function TournamentSettings(props) {
           </section>
         ) : (
           <div className="tournament-settings-stack">
-            <section className="tournament-settings-card">
-              <h2 className="tournament-settings-section-title">Banners</h2>
-              <BannerSection
-                audience="all"
-                setSuccessMsg={setSuccessMsg}
-                setErrorMsg={setErrorMsg}
-              />
-              <BannerSection
-                audience="captains"
-                setSuccessMsg={setSuccessMsg}
-                setErrorMsg={setErrorMsg}
-              />
-              <BannerSection
-                audience="ballkid"
-                setSuccessMsg={setSuccessMsg}
-                setErrorMsg={setErrorMsg}
-              />
-            </section>
-
             <section className="tournament-settings-card">
               <h2 className="tournament-settings-section-title">
                 Team Visibility
