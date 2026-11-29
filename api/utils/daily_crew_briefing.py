@@ -232,7 +232,7 @@ def send_approved_briefing(briefing):
             )
             failed += 1
 
-    pending = briefing.deliveries.exclude(status=BriefingEmailDelivery.Status.SENT).exists()
+    # Recover stale claims after a worker crash; the SMTP boundary is inherently\n    # ambiguous, so this is deliberately a chairperson-triggered retry.\n    BriefingEmailDelivery.objects.filter(\n        briefing=briefing, status=BriefingEmailDelivery.Status.SENDING,\n        updated_at__lt=timezone.now() - timedelta(minutes=30),\n    ).update(status=BriefingEmailDelivery.Status.FAILED, last_error="Recovered stale send claim.")\n    pending = briefing.deliveries.exclude(status=BriefingEmailDelivery.Status.SENT).exists()
     if not pending:
         briefing.status = DailyCrewBriefing.Status.SENT
         briefing.sent_at = timezone.now()
