@@ -8,7 +8,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from api.models.ballkid import Ballkid
-from api.models.daily_briefing import DailyCrewBriefing, BriefingContribution
+from api.models.daily_briefing import DailyCrewBriefing, BriefingContribution, BriefingEmailDelivery
 from api.models.schedule import Tournament
 from api.permissions import is_chairperson_or_superuser
 from api.utils.daily_crew_briefing import (
@@ -89,7 +89,7 @@ def _briefing_payload(briefing, include_delivery=True):
     return data
 
 
-BriefingDeliveryChoices = tuple(DailyCrewBriefing._meta.apps.get_model("api", "BriefingEmailDelivery").Status.choices)
+BriefingDeliveryChoices = tuple(BriefingEmailDelivery.Status.choices)
 
 
 class DailyCrewBriefingView(APIView):
@@ -191,7 +191,7 @@ class DailyCrewBriefingView(APIView):
             briefing.ai_generated_at = timezone.now()
             # Regeneration refreshes the draft only when it is still empty or was
             # previously generated; hand-edited final text is intentionally preserved.
-            if not briefing.final_body.strip() or briefing.final_body.startswith(briefing.leadership_notes.strip()):
+            if not briefing.final_body.strip():
                 parts = [briefing.leadership_notes.strip()]
                 if themes.strip():
                     parts.extend(["Areas to work on", themes.strip()])
