@@ -202,15 +202,35 @@ class DailyCrewBriefingView(APIView):
             except Exception:
                 logger.exception("Gemini generation failed for briefing %s", briefing.pk)
                 return Response({"detail": "Gemini could not generate themes. You can still write the briefing manually."}, status=502)
-            briefing.improvement_themes = themes
+            previous_themes = (briefing.improvement_themes or "").strip()
             briefing.ai_generated_at = timezone.now()
-            # Regeneration refreshes the draft only when it is still empty or was
-            # previously generated; hand-edited final text is intentionally preserved.
-            if not briefing.final_body.strip():
-                parts = [briefing.leadership_notes.strip()]
-                if themes.strip():
-                    parts.extend(["Areas to work on", themes.strip()])
-                briefing.final_body = "\n\n".join(part for part in parts if part)
+
+            # Keep the generated themes in the actual email draft, not only in
+            # the separate preview. On regeneration, replace the exact prior
+            # generated section while preserving any surrounding hand-edited text.
+            theme_section = (
+                "Areas to work on\\n" + themes.strip()
+                if themes.strip()
+                else ""
+            )
+            previous_section = (
+                "Areas to work on\\n" + previous_themes
+                if previous_themes
+                else ""
+            )
+            draft = (briefing.final_body or "").strip()
+            if previous_section and previous_section in draft:
+                draft = draft.replace(previous_section, theme_section, 1).strip()
+            elif theme_section and theme_section not in draft:
+                draft = "\\n\\n".join(part for part in [draft, theme_section] if part)
+
+            # For a brand-new draft, include leadership notes ahead of themes.
+            if not draft and briefing.leadership_notes.strip():
+                draft = briefing.leadership_notes.strip()
+                if theme_section:
+                    draft = "\\n\\n".join([draft, theme_section])
+            briefing.final_body = draft
+            briefing.improvement_themes = themes
             briefing.status = DailyCrewBriefing.Status.DRAFT
             briefing.approved_at = None
             briefing.approved_by = None
