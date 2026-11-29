@@ -34,7 +34,7 @@ def current_tournament():
 
 
 def tournament_for_date(day):
-    return Tournament.objects.filter(year=day.year).first() or current_tournament()
+    return Tournament.objects.filter(year=day.year).first()
 
 
 def valid_briefing_date(value):
