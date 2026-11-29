@@ -32,6 +32,11 @@ export default function DailyCrewBriefingPage() {
   const [contribution, setContribution] = useState("");
   const [leadershipNotes, setLeadershipNotes] = useState("");
   const [finalBody, setFinalBody] = useState("");
+  const [nextDayCheckinTime, setNextDayCheckinTime] = useState("");
+  const [reportListEnabled, setReportListEnabled] = useState(false);
+  const [reportListTime, setReportListTime] = useState("");
+  const [reportListNotes, setReportListNotes] = useState("");
+  const [includePossiblyKeep, setIncludePossiblyKeep] = useState(false);
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -45,6 +50,11 @@ export default function DailyCrewBriefingPage() {
       setBriefing(data);
       setLeadershipNotes(data.leadership_notes || "");
       setFinalBody(data.final_body || "");
+      setNextDayCheckinTime(data.next_day_checkin_time || "");
+      setReportListEnabled(Boolean(data.report_list_enabled));
+      setReportListTime(data.report_list_time || "");
+      setReportListNotes(data.report_list_notes || "");
+      setIncludePossiblyKeep(Boolean(data.include_possibly_keep));
     } catch (err) {
       setError(err.message || "Could not load the daily briefing.");
     } finally {
@@ -69,10 +79,20 @@ export default function DailyCrewBriefingPage() {
         setBriefing(result.briefing);
         setLeadershipNotes(result.briefing.leadership_notes || "");
         setFinalBody(result.briefing.final_body || "");
+        setNextDayCheckinTime(result.briefing.next_day_checkin_time || "");
+        setReportListEnabled(Boolean(result.briefing.report_list_enabled));
+        setReportListTime(result.briefing.report_list_time || "");
+        setReportListNotes(result.briefing.report_list_notes || "");
+        setIncludePossiblyKeep(Boolean(result.briefing.include_possibly_keep));
       } else if (result.id) {
         setBriefing(result);
         setLeadershipNotes(result.leadership_notes || "");
         setFinalBody(result.final_body || "");
+        setNextDayCheckinTime(result.next_day_checkin_time || "");
+        setReportListEnabled(Boolean(result.report_list_enabled));
+        setReportListTime(result.report_list_time || "");
+        setReportListNotes(result.report_list_notes || "");
+        setIncludePossiblyKeep(Boolean(result.include_possibly_keep));
       } else {
         await load();
       }
@@ -204,6 +224,31 @@ export default function DailyCrewBriefingPage() {
 
       {isChair ? (
         <>
+          <Paper sx={{ p: { xs: 2, sm: 3 }, mb: 2 }}>
+            <Typography variant="h6" gutterBottom>Next-day check-in and cuts report list</Typography>
+            <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+              These details are inserted into the email as factual information. The report list pulls volunteers marked Definitely Keep on the Cuts page; optionally include Possibly Keep. Names are sorted by last name and refreshed when the email is generated.
+            </Typography>
+            <Stack direction={{ xs: "column", sm: "row" }} spacing={2} sx={{ mb: 1 }}>
+              <TextField label="Next-day check-in" type="time" size="small" value={nextDayCheckinTime} disabled={isSent} onChange={(event) => setNextDayCheckinTime(event.target.value)} InputLabelProps={{ shrink: true }} />
+              <TextField label="Report-list time (optional)" type="time" size="small" value={reportListTime} disabled={isSent || !reportListEnabled} onChange={(event) => setReportListTime(event.target.value)} InputLabelProps={{ shrink: true }} />
+            </Stack>
+            <FormControlLabel control={<Checkbox checked={reportListEnabled} disabled={isSent} onChange={(event) => setReportListEnabled(event.target.checked)} />} label="Include Ball Crew Report List" />
+            {reportListEnabled ? (
+              <>
+                <FormControlLabel control={<Checkbox checked={includePossiblyKeep} disabled={isSent} onChange={(event) => setIncludePossiblyKeep(event.target.checked)} />} label="Also include Possibly Keep" />
+                <TextField label="Report-list notes (optional)" multiline minRows={2} fullWidth value={reportListNotes} disabled={isSent} onChange={(event) => setReportListNotes(event.target.value)} helperText="For example: Matches start at 12 instead of 11." sx={{ mt: 1 }} />
+                <Typography variant="body2" sx={{ mt: 1, fontWeight: 600 }}>Current Cuts page report list ({briefing?.report_list_preview?.length || 0})</Typography>
+                <Typography variant="body2" color="text.secondary" sx={{ whiteSpace: "pre-wrap" }}>
+                  {(briefing?.report_list_preview || []).map((person) => person.first_name + " " + person.last_name).join("\n") || "No volunteers currently match the selected Keep status."}
+                </Typography>
+              </>
+            ) : null}
+            <LoadingButton loading={saving} disabled={isSent} variant="outlined" sx={{ mt: 1 }} onClick={() => perform("save_schedule", { next_day_checkin_time: nextDayCheckinTime, report_list_enabled: reportListEnabled, report_list_time: reportListTime, report_list_notes: reportListNotes, include_possibly_keep: includePossiblyKeep }, "Next-day reporting details saved.")}>
+              Save next-day details
+            </LoadingButton>
+          </Paper>
+
           <Paper sx={{ p: { xs: 2, sm: 3 }, mb: 2 }}>
             <Typography variant="h6" gutterBottom>Generate the nightly email</Typography>
             <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>

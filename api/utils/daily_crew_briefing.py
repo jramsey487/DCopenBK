@@ -185,6 +185,46 @@ def briefing_email_body(briefing):
     return body
 
 
+def _briefing_html_body(plain_text):
+    """Render the small Markdown subset used by chair-edited briefing drafts."""
+    lines = plain_text.splitlines()
+    rendered = []
+    table_rows = []
+
+    def flush_table():
+        if not table_rows:
+            return
+        rendered.append("<table style='border-collapse:collapse;margin:12px 0' border='1' cellpadding='6'>")
+        for row_index, cells in enumerate(table_rows):
+            tag = "th" if row_index == 0 else "td"
+            rendered.append("<tr>" + "".join(
+                f"<{tag} style='text-align:left'>{html.escape(cell.strip())}</{tag}>"
+                for cell in cells
+            ) + "</tr>")
+        rendered.append("</table>")
+        table_rows.clear()
+
+    for line in lines:
+        if "|" in line:
+            cells = [cell.strip().replace("**", "") for cell in line.split("|")]
+            table_rows.append(cells)
+            continue
+        flush_table()
+        if not line.strip():
+            rendered.append("<br>")
+            continue
+        safe = html.escape(line)
+        safe = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", safe)
+        safe = re.sub(
+            r"\[([^\]]+)\]\((https://[^\s)]+)\)",
+            r"<a href='\2'>\1</a>",
+            safe,
+        )
+        rendered.append(safe + "<br>")
+    flush_table()
+    return "<html><body>" + "".join(rendered) + "</body></html>"
+
+
 def send_approved_briefing(briefing):
     """Send approved content using a persisted per-recipient outbox and safe retries."""
     if briefing.sent_at or briefing.status == DailyCrewBriefing.Status.SENT:
@@ -209,7 +249,7 @@ def send_approved_briefing(briefing):
 
     subject = f"Daily Ballcrew Briefing — {briefing.briefing_date:%B %d, %Y}"
     plain = briefing_email_body(briefing)
-    html_body = "<html><body><p>" + html.escape(plain).replace("\n", "<br>") + "</p></body></html>"
+    html_body = _briefing_html_body(plain)
     sent = failed = skipped = 0
 
     # Recover stale claims after a worker crash. A chairperson must trigger
