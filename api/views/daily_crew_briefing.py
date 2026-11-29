@@ -175,12 +175,13 @@ class DailyCrewBriefingView(APIView):
                 return Response({"detail": "A sent briefing cannot be changed."}, status=409)
             briefing.leadership_notes = notes
             briefing.improvement_themes = ""
+            briefing.generated_schedule_section = ""
             briefing.ai_generated_at = None
             briefing.final_body = ""
             briefing.status = DailyCrewBriefing.Status.COLLECTING
             briefing.approved_at = None
             briefing.approved_by = None
-            briefing.save(update_fields=["leadership_notes", "improvement_themes", "ai_generated_at", "final_body", "status", "approved_at", "approved_by", "updated_at"])
+            briefing.save(update_fields=["leadership_notes", "improvement_themes", "generated_schedule_section", "ai_generated_at", "final_body", "status", "approved_at", "approved_by", "updated_at"])
             return Response(_briefing_payload(briefing, include_delivery=chair, include_chair_content=chair))
 
         if action == "toggle_contribution":
@@ -284,7 +285,7 @@ class DailyCrewBriefingView(APIView):
             next_day = briefing.briefing_date + timedelta(days=1)
             schedule_parts = []
             if briefing.next_day_checkin_time:
-                schedule_parts.append(f"**Check-In for {next_day:%A %m/%d} is at {briefing.next_day_checkin_time.strftime('%I:%M%p').lstrip('0').lower()}.**")
+                schedule_parts.append(f"**Check-In for {next_day:%A} {next_day.month}/{next_day.day} is at {briefing.next_day_checkin_time.strftime('%I:%M%p').lstrip('0').lower()}.**")
             if briefing.report_list_enabled:
                 report_time = briefing.report_list_time or briefing.next_day_checkin_time
                 if report_time:
