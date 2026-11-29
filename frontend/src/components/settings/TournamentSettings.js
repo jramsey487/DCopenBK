@@ -690,7 +690,7 @@ function TournamentDates({
 
   return (
     <section className="tournament-settings-card">
-      <h2 className="tournament-settings-section-title">Dates</h2>
+      <h2 className="tournament-settings-section-title">Tournament Dates</h2>
       <div className="tournament-settings-date-row">
         <TournamentDateField
           label="Start Date"
@@ -1335,14 +1335,7 @@ export default function TournamentSettings(props) {
               setErrorMsg={setErrorMsg}
             />
 
-            <BallcrewContactEmail
-              tournament={tournament}
-              setUpdated={setUpdated}
-              setSuccessMsg={setSuccessMsg}
-              setErrorMsg={setErrorMsg}
-            />
-
-            <OperationalAlertEmail
+            <TournamentTryouts
               tournament={tournament}
               setUpdated={setUpdated}
               setSuccessMsg={setSuccessMsg}
@@ -1356,7 +1349,14 @@ export default function TournamentSettings(props) {
               setErrorMsg={setErrorMsg}
             />
 
-            <TournamentTryouts
+            <BallcrewContactEmail
+              tournament={tournament}
+              setUpdated={setUpdated}
+              setSuccessMsg={setSuccessMsg}
+              setErrorMsg={setErrorMsg}
+            />
+
+            <OperationalAlertEmail
               tournament={tournament}
               setUpdated={setUpdated}
               setSuccessMsg={setSuccessMsg}
