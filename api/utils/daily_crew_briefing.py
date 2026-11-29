@@ -214,10 +214,10 @@ def _briefing_html_body(plain_text):
             rendered.append("<br>")
             continue
         safe = html.escape(line)
-        safe = re.sub(r"\\*\\*(.+?)\\*\\*", r"<strong>\\1</strong>", safe)
+        safe = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", safe)
         safe = re.sub(
-            r"\\[([^\\]]+)\\]\\((https://[^\\s)]+)\\)",
-            r"<a href='\\2'>\\1</a>",
+            r"\[([^\]]+)\]\((https://[^\s)]+)\)",
+            r"<a href='\2'>\1</a>",
             safe,
         )
         rendered.append(safe + "<br>")
