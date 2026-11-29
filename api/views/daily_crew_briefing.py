@@ -138,7 +138,9 @@ class DailyCrewBriefingView(APIView):
             )
             if briefing.status != DailyCrewBriefing.Status.SENT:
                 briefing.status = DailyCrewBriefing.Status.COLLECTING
-                briefing.save(update_fields=["status", "updated_at"])
+                briefing.approved_at = None
+                briefing.approved_by = None
+                briefing.save(update_fields=["status", "approved_at", "approved_by", "updated_at"])
             return Response(_briefing_payload(briefing, include_delivery=chair), status=201)
 
         if action == "save_notes":
