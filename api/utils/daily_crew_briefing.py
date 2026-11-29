@@ -25,7 +25,7 @@ from api.utils.utils import get_current_year
 logger = logging.getLogger("api.daily_briefing")
 
 GEMINI_API_BASE = "https://generativelanguage.googleapis.com/v1beta/models/"
-MAX_TEXT_CHARS = 16000
+MAX_TEXT_CHARS = 16000\nMAX_EVALUATION_CHARS = 40000
 
 
 def current_tournament():
@@ -95,12 +95,17 @@ def collect_anonymized_inputs(briefing):
         date=briefing.briefing_date,
         status__in=[RATING_STATUS.COMPLETE, RATING_STATUS.AUTO_EXCLUDED],
     ).exclude(comments="").values_list("comments", flat=True)
-    anonymized_comments = [
-        redact_personal_details(comment)[:1200]
-        for comment in evaluation_comments
-        if (comment or "").strip()
-    ]
-    return leadership_text[:MAX_TEXT_CHARS], anonymized_comments[:250]
+    anonymized_comments = []
+    evaluation_characters = 0
+    for comment in evaluation_comments.iterator():
+        if not (comment or "").strip():
+            continue
+        anonymized = redact_personal_details(comment)[:1000]
+        if evaluation_characters + len(anonymized) > MAX_EVALUATION_CHARS:
+            break
+        anonymized_comments.append(anonymized)
+        evaluation_characters += len(anonymized)
+    return leadership_text[:MAX_TEXT_CHARS], anonymized_comments
 
 
 def generate_improvement_themes(briefing):
