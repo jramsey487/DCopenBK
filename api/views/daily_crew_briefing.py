@@ -106,6 +106,7 @@ class DailyCrewBriefingView(APIView):
         if tournament is None:
             return Response({"detail": "No tournament is configured for this date."}, status=404)
         briefing = get_or_create_briefing(day, tournament)
+        chair = is_chairperson_or_superuser(request.user)
         return Response(_briefing_payload(briefing, include_delivery=chair))
 
     def post(self, request, format=None):
