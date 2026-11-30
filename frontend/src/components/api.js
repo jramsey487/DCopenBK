@@ -22,6 +22,8 @@ export function setUnauthorizedHandler(fn) {
 
 const cache = new Map(); // path -> { data, at }
 const inflight = new Map(); // path -> Promise
+const keyVersions = new Map(); // path -> generation; prevents stale requests repopulating cache
+let cacheGeneration = 0; // bumped on account changes
 const listeners = new Set();
 
 export function peek(path, ttl = Infinity) {
@@ -30,20 +32,30 @@ export function peek(path, ttl = Infinity) {
   return Date.now() - hit.at <= ttl ? hit.data : undefined;
 }
 
-/** Drop cached GETs whose path starts with `prefix` and tell mounted hooks. */
+/** Drop cached and pending GETs whose path starts with `prefix`. */
 export function invalidate(...prefixes) {
   prefixes.forEach((prefix) => {
-    [...cache.keys()]
-      .filter((key) => key.startsWith(prefix))
-      .forEach((key) => cache.delete(key));
+    const matchingKeys = new Set([
+      ...cache.keys(),
+      ...inflight.keys(),
+      ...keyVersions.keys(),
+    ]);
+    matchingKeys.forEach((key) => {
+      if (!key.startsWith(prefix)) return;
+      cache.delete(key);
+      inflight.delete(key);
+      keyVersions.set(key, (keyVersions.get(key) || 0) + 1);
+    });
     listeners.forEach((listener) => listener(prefix));
   });
 }
 
 /** Call on login/logout so one user's data never shows for the next. */
 export function clearApiCache() {
+  cacheGeneration += 1;
   cache.clear();
   inflight.clear();
+  keyVersions.clear();
 }
 
 function subscribe(listener) {
@@ -138,12 +150,25 @@ export function apiGet(path, { ttl = 0, force = false } = {}) {
   }
   if (inflight.has(path)) return inflight.get(path);
 
+  const generation = cacheGeneration;
+  const keyVersion = keyVersions.get(path) || 0;
   const promise = api(path)
     .then((data) => {
-      cache.set(path, { data, at: Date.now() });
+      // A request started before logout/account switch or invalidation must
+      // never repopulate the cache with stale data.
+      if (
+        generation === cacheGeneration &&
+        keyVersion === (keyVersions.get(path) || 0) &&
+        inflight.get(path) === promise
+      ) {
+        cache.set(path, { data, at: Date.now() });
+      }
       return data;
     })
-    .finally(() => inflight.delete(path));
+    .finally(() => {
+      // An older request must not remove a newer request for the same path.
+      if (inflight.get(path) === promise) inflight.delete(path);
+    });
   inflight.set(path, promise);
   return promise;
 }
