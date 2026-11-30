@@ -56,6 +56,8 @@ export function clearApiCache() {
   cache.clear();
   inflight.clear();
   keyVersions.clear();
+  // Mounted useApi hooks must discard their current user data as well.
+  listeners.forEach((listener) => listener(null));
 }
 
 function subscribe(listener) {
