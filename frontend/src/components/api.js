@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import { getToken } from "./authStorage";
 
@@ -189,12 +189,14 @@ export function apiGet(path, { ttl = 0, force = false } = {}) {
  */
 export function useApi(path, { ttl = 0, enabled = true } = {}) {
   const [tick, setTick] = useState(0);
+  const requestVersion = useRef(0);
   const [state, setState] = useState({ path: null, data: undefined, error: null });
   const active = enabled && Boolean(path);
 
   useEffect(() => {
     if (!active) return undefined;
     let cancelled = false;
+    const versionAtStart = requestVersion.current;
     const force = tick > 0;
 
     const cached = peek(path);
@@ -205,10 +207,12 @@ export function useApi(path, { ttl = 0, enabled = true } = {}) {
 
     apiGet(path, { force: true })
       .then((data) => {
-        if (!cancelled) setState({ path, data, error: null });
+        if (!cancelled && requestVersion.current === versionAtStart) {
+          setState({ path, data, error: null });
+        }
       })
       .catch((error) => {
-        if (!cancelled) {
+        if (!cancelled && requestVersion.current === versionAtStart) {
           setState((prev) => ({
             path,
             data: prev.path === path ? prev.data : undefined,
@@ -226,11 +230,15 @@ export function useApi(path, { ttl = 0, enabled = true } = {}) {
     () =>
       subscribe((prefix) => {
         if (prefix === null) {
+          requestVersion.current += 1;
           setState({ path, data: undefined, error: null });
           setTick((t) => t + 1);
           return;
         }
-        if (path && path.startsWith(prefix)) setTick((t) => t + 1);
+        if (path && path.startsWith(prefix)) {
+          requestVersion.current += 1;
+          setTick((t) => t + 1);
+        }
       }),
     [path]
   );
