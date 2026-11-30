@@ -178,7 +178,6 @@ class ApplicationValidationMixin:
                 "position",
                 "likelihood",
                 "veteran_sunday_or_monday",
-                "veteran_wed_thu_choice",
             ]
         else:
             required = ["has_tried_out_before", "tryout_date"]

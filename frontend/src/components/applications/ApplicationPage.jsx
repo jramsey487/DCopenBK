@@ -219,7 +219,6 @@ function validateStep(step, form, existingFiles = {}) {
         "position",
         "likelihood",
         "veteran_sunday_or_monday",
-        "veteran_wed_thu_choice",
       ].forEach((field) => need(field));
     } else if (form.is_veteran === false) {
       // A new first-time applicant must upload a headshot.
@@ -1199,8 +1198,7 @@ export default function ApplicationPage() {
               tournamentStartDate
             )}{" "}
             -- email us at {contactEmail || "the ballcrew"} if that's a
-            problem for some reason. You're only required to work
-            one of{" "}
+            problem for some reason. You're also required to work one of{" "}
             {formatDayLabel(
               DAY_SUN_1,
               tournamentStartDate
@@ -1209,18 +1207,10 @@ export default function ApplicationPage() {
             {formatDayLabel(
               DAY_MON,
               tournamentStartDate
-            )}{" "}
-            and one of{" "}
-            {formatDayLabel(
-              DAY_WED,
-              tournamentStartDate
-            )}
-            /
-            {formatDayLabel(
-              DAY_THU,
-              tournamentStartDate
-            )}
-            .
+            )}. Wednesday and Thursday are optional for veterans.
+            Indicate either or both below if you are available; leave the
+            selection blank if you are unavailable or don't want to commit.
+            These are planning preferences, not guaranteed assignments.
           </Typography>
 
           <Typography
@@ -1283,7 +1273,7 @@ export default function ApplicationPage() {
             variant="body2"
             sx={{ fontWeight: 500 }}
           >
-            Round of 16 (
+            Optional availability — Round of 16 (
             {formatDayLabel(
               DAY_WED,
               tournamentStartDate
@@ -1293,14 +1283,21 @@ export default function ApplicationPage() {
               DAY_THU,
               tournamentStartDate
             )}
-            ) -- you'll need to arrive on time for the start of the
-            day.
+            ). Select Wednesday, Thursday, or both if you can work
+            those days. Leave this unanswered if you are unavailable or
+            don't want to commit to either day.
           </Typography>
 
           <RadioGroup
             value={form.veteran_wed_thu_choice}
             onChange={set("veteran_wed_thu_choice")}
           >
+            <FormControlLabel
+              value=""
+              control={<Radio />}
+              label="Not available / not committing to either day"
+            />
+
             <FormControlLabel
               value={DAY_WED}
               control={<Radio />}
