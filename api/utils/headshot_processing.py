@@ -73,7 +73,7 @@ def _face_crop_box(image):
 
 def render_headshot(source_file, size=PROFILE_IMAGE_SIZE):
     """Read an uploaded image and return a centered square JPEG byte string."""
-    if hasattr(source_file, "open") and not hasattr(source_file, "read"):
+    if hasattr(source_file, "storage") and hasattr(source_file, "name"):
         source_file.open("rb")
     if hasattr(source_file, "seek"):
         source_file.seek(0)
