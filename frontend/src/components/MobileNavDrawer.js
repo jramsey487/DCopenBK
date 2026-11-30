@@ -136,10 +136,10 @@ function getNavSections(group, isSuperuser = false) {
     label: "Daily",
     Icon: NavIconSchedule,
     items: [
-      { label: "Nightly Notes", url: "/nightly-brief" },
       ...(group === "chairperson" || isSuperuser
         ? [{ label: "Check-In Trivia", url: "/trivia" }]
         : []),
+      { label: "Nightly Notes", url: "/nightly-brief" },
     ],
   };
   const tickets = {

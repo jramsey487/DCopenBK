@@ -79,8 +79,8 @@ const chairpersonTabs = [
     label: "Daily",
     url: "/nightly-brief",
     subtabs: [
-      { label: "Nightly Notes", url: "/nightly-brief" },
       { label: "Check-In Trivia", url: "/trivia" },
+      { label: "Nightly Notes", url: "/nightly-brief" },
     ],
   },  {
     label: "Ratings",
