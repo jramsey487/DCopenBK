@@ -373,7 +373,7 @@ export default function ApplicationsReviewPage() {
       cancelled = true;
       if (objectUrl) URL.revokeObjectURL(objectUrl);
     };
-  }, [headshotDialogApp?.id]);
+  }, [headshotDialogApp?.id, headshotDialogApp?.headshot_update]);
 
   const openHeadshotDialog = (app) => {
     setHeadshotError("");
