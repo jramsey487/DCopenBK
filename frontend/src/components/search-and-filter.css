@@ -106,3 +106,35 @@
     font-size: 1.15rem;
   }
 }
+
+/* The shared dark theme changes page surfaces but MUI ToggleButtons retain
+   their default near-black foreground. Theme the filter controls explicitly. */
+:root[data-theme="dark"] .search-and-filter__toggle-group .MuiToggleButton-root {
+  color: var(--text2);
+  border-color: var(--border);
+  background-color: transparent;
+}
+
+:root[data-theme="dark"] .search-and-filter__toggle-group .MuiToggleButton-root .MuiSvgIcon-root {
+  color: inherit;
+}
+
+:root[data-theme="dark"] .search-and-filter__toggle-group .MuiToggleButton-root:hover:not(.Mui-disabled) {
+  color: var(--text1);
+  background-color: var(--bg2);
+}
+
+:root[data-theme="dark"] .search-and-filter__toggle-group .MuiToggleButton-root.Mui-selected {
+  color: var(--blue-text);
+  background-color: var(--blue-bg);
+}
+
+:root[data-theme="dark"] .search-and-filter__toggle-group .MuiToggleButton-root.Mui-selected:hover:not(.Mui-disabled) {
+  color: var(--blue-text);
+  background-color: var(--blue-bg-hover);
+}
+
+:root[data-theme="dark"] .search-and-filter__toggle-group .MuiToggleButton-root:focus-visible {
+  outline: 2px solid var(--blue-text);
+  outline-offset: 2px;
+}
