@@ -31,6 +31,7 @@ export function LayoutButtons({ layout, setLayout }) {
     <ToggleButtonGroup
       value={layout}
       size="small"
+      className="ballkid-layout-toggle"
       exclusive
       onChange={(e, newVal) => {
         if (newVal !== null) {
@@ -40,7 +41,11 @@ export function LayoutButtons({ layout, setLayout }) {
       }}
     >
       {["grid", "list"].map((layoutStr) => (
-        <ToggleButton key={layoutStr} value={layoutStr}>
+        <ToggleButton
+          key={layoutStr}
+          value={layoutStr}
+          className="ballkid-layout-toggle__button"
+        >
           <Tooltip title={layoutStr === "grid" ? "Grid View" : "List View"}>
             {layoutStr === "grid" ? <GridView /> : <List />}
           </Tooltip>
