@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import {
   Avatar,
   Box,
@@ -11,6 +11,7 @@ import {
   Typography,
 } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
+import { getAuthHeader } from "../Utils";
 
 const STATUS_COLORS = {
   pending: "default",
@@ -127,6 +128,61 @@ function Field({ label, value }) {
 
 function days(list) {
   return (list || []).map((d) => DAY_LABELS[d] || d).join(", ");
+}
+
+function HeadshotPreview({ app, source }) {
+  const [previewUrl, setPreviewUrl] = useState("");
+
+  useEffect(() => {
+    if (!app?.id || !source) {
+      setPreviewUrl("");
+      return undefined;
+    }
+
+    let cancelled = false;
+    let objectUrl = "";
+    fetch(`/api/applications/${app.id}/headshot-preview`, {
+      headers: getAuthHeader(),
+    })
+      .then((response) => {
+        if (!response.ok) throw new Error("Preview unavailable");
+        return response.blob();
+      })
+      .then((blob) => {
+        if (cancelled) return;
+        objectUrl = URL.createObjectURL(blob);
+        setPreviewUrl(objectUrl);
+      })
+      .catch(() => {
+        if (!cancelled) setPreviewUrl("");
+      });
+
+    return () => {
+      cancelled = true;
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+    };
+  }, [app?.id, source]);
+
+  if (!source) return null;
+
+  return (
+    <Box sx={{ display: "flex", gap: 2, alignItems: "center", flexWrap: "wrap", mt: 1.5 }}>
+      <Box>
+        <Typography variant="caption" color="text.secondary">Original upload</Typography>
+        <Avatar variant="rounded" src={source} sx={{ width: 88, height: 88 }} />
+      </Box>
+      <Box>
+        <Typography variant="caption" color="text.secondary">Automatic profile crop</Typography>
+        <Avatar
+          variant="rounded"
+          src={previewUrl || undefined}
+          sx={{ width: 88, height: 88, bgcolor: "action.hover" }}
+        >
+          {previewUrl ? null : "Preview…"}
+        </Avatar>
+      </Box>
+    </Box>
+  );
 }
 
 function ReviewCard({ review }) {
@@ -312,18 +368,12 @@ export default function ApplicationDetailDrawer({
                 .join(", ")}
             />
             {app.headshot_update ? (
-              <Box sx={{ mt: 1 }}>
-                <Typography variant="caption" color="text.secondary">
-                  Updated headshot
-                </Typography>
-                <Box>
-                  <Avatar variant="rounded" src={app.headshot_update} sx={{ width: 96, height: 96 }} />
-                </Box>
-              </Box>
+              <HeadshotPreview app={app} source={app.headshot_update} />
             ) : null}
           </Section>
         ) : (
           <Section title="First-time applicant">
+            {app.headshot ? <HeadshotPreview app={app} source={app.headshot} /> : null}
             <Field label="Tried out with us before" value={app.has_tried_out_before} />
             <Field label="Prior ball crew experience" value={app.prior_experience} />
             <Field label="Tryout" value={SLOT_LABELS[app.tryout_date] || app.tryout_date} />

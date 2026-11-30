@@ -166,6 +166,7 @@ application_urls = [
     path("tryout-reviews", TryoutReviewCreateView.as_view(), name="tryout-reviews"),
     path("tryout-reviews/application/<int:application_id>", TryoutReviewListView.as_view(), name="tryout-reviews-application"),
     path("purge-unpromoted-applications", PurgeUnpromotedApplicationsView.as_view(), name="purge-unpromoted-applications"),
+    path("applications/<int:pk>/headshot-preview", ApplicationHeadshotPreviewView.as_view(), name="application-headshot-preview"),
     path("applications/<int:pk>/apply-headshot-update", ApplyHeadshotUpdateView.as_view(), name="apply-headshot-update"),
     path("application-interest", ApplicationInterestSignupView.as_view(), name="application-interest"),
     path("application-interest/summary", ApplicationInterestSummaryView.as_view(), name="application-interest-summary"),

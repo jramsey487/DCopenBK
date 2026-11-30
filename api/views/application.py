@@ -79,6 +79,7 @@ from api.utils.application_decision_email import (
     STATUS_TO_KIND,
     tryout_reminder_candidates,
 )
+from api.utils.headshot_processing import render_headshot, store_ballkid_headshot
 from api.utils.application_email import (
     INTEREST_BATCH_LIMIT,
     interest_send_in_progress,
@@ -1005,19 +1006,11 @@ class PromoteApplicationView(APIView):
 
     @staticmethod
     def _resolve_headshot_url(application):
-        """
-        Ballkid.image already works as a plain CharField holding either a
-        legacy '/static/img/...' path or a full https:// URL -- both
-        BallkidCard and ProfileAvatar on the frontend render either form
-        correctly with no extra handling. So promotion doesn't need to
-        copy or move the file at all: the applicant's headshot is already
-        sitting in R2 (or local disk in dev) with a working public URL via
-        Django's storage API, so we just hand that URL straight through.
-        """
+        """Create a square face-centered profile image from the upload."""
         source_field = application.headshot or application.headshot_update
         if not source_field:
             return None
-        return source_field.url
+        return store_ballkid_headshot(source_field, application.pk)
 
     @staticmethod
     def _resolve_last_day(application):
@@ -1243,6 +1236,32 @@ class PurgeUnpromotedApplicationsView(APIView):
         return Response({"deleted_count": count})
 
 
+class ApplicationHeadshotPreviewView(APIView):
+    """Return an authenticated, uncached preview of the automatic square crop."""
+
+    permission_classes = [IsChairperson]
+
+    def get(self, request, pk):
+        application = get_object_or_404(BallcrewApplication, pk=pk)
+        source_field = application.headshot_update or application.headshot
+        if not source_field:
+            return Response(
+                {"detail": "This application has no headshot."},
+                status=status.HTTP_404_NOT_FOUND,
+            )
+        try:
+            image_bytes = render_headshot(source_field)
+        except Exception:
+            logger.exception("Could not render headshot preview for application %s", pk)
+            return Response(
+                {"detail": "The uploaded image could not be processed."},
+                status=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            )
+        response = HttpResponse(image_bytes, content_type="image/jpeg")
+        response["Cache-Control"] = "private, no-store"
+        return response
+
+
 class ApplyHeadshotUpdateView(APIView):
     """
     Applies a veteran applicant's updated headshot (application.headshot_
@@ -1279,11 +1298,11 @@ class ApplyHeadshotUpdateView(APIView):
         except Ballkid.DoesNotExist:
             return Response(status=status.HTTP_404_NOT_FOUND)
 
-        # No file copy needed -- application.headshot_update is already in
-        # R2 (or local disk in dev) via Django's storage API, so we just
-        # point the Ballkid at the same URL, same as PromoteApplicationView
-        # does for a brand-new promotion.
-        ballkid.image = application.headshot_update.url
+        # Create a separate processed profile image; the application
+        # upload remains unchanged for the review/audit trail.
+        ballkid.image = store_ballkid_headshot(
+            application.headshot_update, application.pk
+        )
         ballkid.save(update_fields=["image"])
 
         return Response({"updated_ballkid_id": ballkid.id, "image": ballkid.image})
