@@ -1198,8 +1198,7 @@ export default function ApplicationPage() {
               tournamentStartDate
             )}{" "}
             -- email us at {contactEmail || "the ballcrew"} if that's a
-            problem for some reason. You're only required to work
-            one of{" "}
+            problem for some reason. You're also required to work one of{" "}
             {formatDayLabel(
               DAY_SUN_1,
               tournamentStartDate
@@ -1208,11 +1207,10 @@ export default function ApplicationPage() {
             {formatDayLabel(
               DAY_MON,
               tournamentStartDate
-            )}{" "}
-            . Wednesday and Thursday are optional for veterans;
-            indicate either or both below only if you are available.
-            Leaving both blank means you are not committing to either day.
-            Your selections help us plan and are not a guaranteed assignment.
+            )}. Wednesday and Thursday are optional for veterans.
+            Indicate either or both below if you are available; leave the
+            selection blank if you are unavailable or don't want to commit.
+            These are planning preferences, not guaranteed assignments.
           </Typography>
 
           <Typography
