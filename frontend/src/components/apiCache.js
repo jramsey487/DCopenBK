@@ -13,3 +13,8 @@ export function cacheSet(key, value) {
 export function cacheHas(key) {
   return store.has(key);
 }
+
+/** Remove account-specific view data when the authenticated session changes. */
+export function clearPageCache() {
+  store.clear();
+}
