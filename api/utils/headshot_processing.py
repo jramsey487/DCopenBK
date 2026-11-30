@@ -11,7 +11,7 @@ import uuid
 
 from django.core.files.base import ContentFile
 from django.core.files.storage import default_storage
-from PIL import Image, ImageOps, UnidentifiedImageError
+from PIL import Image, ImageOps
 
 logger = logging.getLogger(__name__)
 
@@ -73,13 +73,16 @@ def _face_crop_box(image):
 
 def render_headshot(source_file, size=PROFILE_IMAGE_SIZE):
     """Read an uploaded image and return a centered square JPEG byte string."""
-    if hasattr(source_file, "storage") and hasattr(source_file, "name"):
+    is_storage_file = hasattr(source_file, "storage") and hasattr(source_file, "name")
+    if is_storage_file:
         source_file.open("rb")
-    if hasattr(source_file, "seek"):
-        source_file.seek(0)
-    raw = source_file.read()
-    if hasattr(source_file, "seek"):
-        source_file.seek(0)
+    try:
+        if hasattr(source_file, "seek"):
+            source_file.seek(0)
+        raw = source_file.read()
+    finally:
+        if is_storage_file:
+            source_file.close()
 
     with Image.open(io.BytesIO(raw)) as opened:
         image = ImageOps.exif_transpose(opened).convert("RGB")
@@ -109,8 +112,7 @@ def store_ballkid_headshot(source_field, application_id):
     try:
         content = render_headshot(source_field)
         name = (
-            f"headshots/ballkids/application-{application_id}/"
-            f"profile-{uuid.uuid4().hex}.jpg"
+            f"headshots/{application_id}/{uuid.uuid4().hex}.jpg"
         )
         saved_name = default_storage.save(name, ContentFile(content))
         return default_storage.url(saved_name)
