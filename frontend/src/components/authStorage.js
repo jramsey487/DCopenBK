@@ -3,6 +3,7 @@ import { useMediaQuery } from "react-responsive";
 
 import { clearOfflineCache } from "./offlineCache";
 import { clearApiCache } from "./api";
+import { clearPageCache } from "./apiCache";
 
 export function getLocalStorage(key) {
   const valString = localStorage.getItem(key);
@@ -44,6 +45,7 @@ export function setSessionFromLogin(setToken, username, data) {
   // Never let a previous user's offline data bleed into this session.
   clearOfflineCache();
   clearApiCache();
+  clearPageCache();
   setToken(data?.token ?? "");
   const rawId = data?.ballkid_id;
   const ballkidId =
@@ -76,6 +78,14 @@ export function useToken() {
   const [token, setToken] = useState(readToken());
 
   const saveToken = (userToken) => {
+    const previousToken = getToken();
+    if (previousToken !== userToken) {
+      // Prevent account-specific cached pages or offline responses from leaking
+      // across logout, token expiry, or account changes.
+      clearApiCache();
+      clearPageCache();
+      clearOfflineCache();
+    }
     localStorage.setItem("token", JSON.stringify(userToken));
     setToken(userToken);
   };
