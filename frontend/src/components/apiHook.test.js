@@ -40,3 +40,36 @@ test("clearing session cache removes mounted hook data and reloads for the new s
   });
   expect(fetch).toHaveBeenCalledTimes(2);
 });
+
+test("an older hook response cannot overwrite the new session after cache reset", async () => {
+  let resolveOld;
+  const oldFetch = new Promise((resolve) => {
+    resolveOld = () => resolve(response("stale previous account"));
+  });
+  let resolveFresh;
+  const freshFetch = new Promise((resolve) => {
+    resolveFresh = () => resolve(response("fresh current account"));
+  });
+  fetch.mockReturnValueOnce(oldFetch).mockReturnValueOnce(freshFetch);
+
+  render(<ApiValue />);
+  await waitFor(() => expect(fetch).toHaveBeenCalledTimes(1));
+
+  act(() => {
+    clearApiCache();
+  });
+  await waitFor(() => expect(fetch).toHaveBeenCalledTimes(2));
+
+  await act(async () => {
+    resolveFresh();
+  });
+  await waitFor(() => {
+    expect(screen.getByText("fresh current account")).toBeInTheDocument();
+  });
+
+  await act(async () => {
+    resolveOld();
+  });
+  expect(screen.getByText("fresh current account")).toBeInTheDocument();
+  expect(screen.queryByText("stale previous account")).not.toBeInTheDocument();
+});
