@@ -342,6 +342,38 @@ export default function ApplicationsReviewPage() {
   const [headshotDialogApp, setHeadshotDialogApp] = useState(null);
   const [headshotDialogBallkid, setHeadshotDialogBallkid] = useState(null);
   const [headshotError, setHeadshotError] = useState("");
+  const [headshotPreviewUrl, setHeadshotPreviewUrl] = useState("");
+
+  useEffect(() => {
+    if (!headshotDialogApp?.id || !headshotDialogApp.headshot_update) {
+      setHeadshotPreviewUrl("");
+      return undefined;
+    }
+
+    let cancelled = false;
+    let objectUrl = "";
+    setHeadshotPreviewUrl("");
+    fetch(`/api/applications/${headshotDialogApp.id}/headshot-preview`, {
+      headers: getAuthHeader(),
+    })
+      .then((response) => {
+        if (!response.ok) throw new Error("Preview unavailable");
+        return response.blob();
+      })
+      .then((blob) => {
+        if (cancelled) return;
+        objectUrl = URL.createObjectURL(blob);
+        setHeadshotPreviewUrl(objectUrl);
+      })
+      .catch(() => {
+        if (!cancelled) setHeadshotPreviewUrl("");
+      });
+
+    return () => {
+      cancelled = true;
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+    };
+  }, [headshotDialogApp?.id]);
 
   const openHeadshotDialog = (app) => {
     setHeadshotError("");
@@ -851,12 +883,37 @@ export default function ApplicationsReviewPage() {
               : ""}
           </DialogContentText>
           {headshotDialogApp?.headshot_update ? (
-            <Box sx={{ display: "flex", justifyContent: "center", mb: 2 }}>
-              <Avatar
-                src={headshotDialogApp.headshot_update}
-                sx={{ width: 96, height: 96 }}
-                variant="rounded"
-              />
+            <Box
+              sx={{
+                display: "flex",
+                justifyContent: "center",
+                gap: 2,
+                flexWrap: "wrap",
+                mb: 2,
+              }}
+            >
+              <Box>
+                <Typography variant="caption" color="text.secondary">
+                  Original upload
+                </Typography>
+                <Avatar
+                  src={headshotDialogApp.headshot_update}
+                  sx={{ width: 96, height: 96 }}
+                  variant="rounded"
+                />
+              </Box>
+              <Box>
+                <Typography variant="caption" color="text.secondary">
+                  Profile crop
+                </Typography>
+                <Avatar
+                  src={headshotPreviewUrl || undefined}
+                  sx={{ width: 96, height: 96, bgcolor: "action.hover" }}
+                  variant="rounded"
+                >
+                  {headshotPreviewUrl ? null : "Preview…"}
+                </Avatar>
+              </Box>
             </Box>
           ) : null}
           <Autocomplete
