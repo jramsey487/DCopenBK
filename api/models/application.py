@@ -142,9 +142,10 @@ def derive_last_day(application):
       it's the latest Wed-Sun day they picked.
     - Veterans: the first Saturday and Tuesday are mandatory (their
       Sunday-or-Monday choice always falls before Tuesday, so it's
-      irrelevant here). If they picked no end-of-tournament day, their last
-      day is the later of their Wed/Thu choice ("both" counts as Thursday).
-      Otherwise it's the latest end-of-tournament day they picked.
+      irrelevant here). Wednesday/Thursday are optional. If they picked no
+      end-of-tournament day, use their latest selected Wed/Thu day; if they
+      selected neither, default to Tuesday. Otherwise use the latest
+      end-of-tournament day they picked.
 
     Returns one of the DAY_* constants above, or the string "END" for the
     tournament's actual final day -- mapping that onto whatever choices
@@ -158,6 +159,8 @@ def derive_last_day(application):
                 DAY_THU
                 if application.veteran_wed_thu_choice in (DAY_THU, "both")
                 else DAY_WED
+                if application.veteran_wed_thu_choice == DAY_WED
+                else DAY_TUE
             )
     else:
         latest = _latest_day(application.availability_days) or DAY_TUE
