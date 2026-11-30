@@ -181,14 +181,14 @@ function getNavSections(group, isSuperuser = false) {
   };
 
   if (isSuperuser || group === "chairperson") {
-    return [applicationsChairperson, list, teamsChairperson, schedule, ratingsChairperson, leaderboards, tickets, adminTools];
+    return [applicationsChairperson, list, teamsChairperson, schedule, daily, ratingsChairperson, leaderboards, tickets, adminTools];
   }
 
   switch (group) {
     case "chairperson":
       return [applicationsChairperson, list, teamsChairperson, schedule, ratingsChairperson, leaderboards, tickets, adminTools];
     case "captain":
-      return [listByName, teamsBallkidCaptain, schedule, tickets, tryoutReviewCaptain, ratingsCaptain];
+      return [listByName, teamsBallkidCaptain, schedule, daily, tickets, tryoutReviewCaptain, ratingsCaptain];
     case "ticketing":
       return [tickets];
     default:
