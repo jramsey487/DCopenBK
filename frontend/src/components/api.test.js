@@ -44,3 +44,58 @@ test("concurrent GETs share one request", async () => {
   await Promise.all([apiGet("/api/a"), apiGet("/api/a")]);
   expect(fetch).toHaveBeenCalledTimes(1);
 });
+
+function deferredResponse(data) {
+  let resolve;
+  const promise = new Promise((done) => {
+    resolve = () =>
+      done({
+        ok: true,
+        status: 200,
+        text: () => Promise.resolve(JSON.stringify(data)),
+      });
+  });
+  return { promise, resolve };
+}
+
+test("invalidate detaches an old in-flight GET and prevents stale cache writes", async () => {
+  const oldResponse = deferredResponse(["old"]);
+  const freshResponse = deferredResponse(["fresh"]);
+  fetch
+    .mockReturnValueOnce(oldResponse.promise)
+    .mockReturnValueOnce(freshResponse.promise);
+
+  const oldRequest = apiGet("/api/list");
+  invalidate("/api/list");
+  const freshRequest = apiGet("/api/list");
+
+  freshResponse.resolve();
+  await expect(freshRequest).resolves.toEqual(["fresh"]);
+  oldResponse.resolve();
+  await expect(oldRequest).resolves.toEqual(["old"]);
+
+  await expect(apiGet("/api/list", { ttl: 60000 })).resolves.toEqual(["fresh"]);
+  expect(fetch).toHaveBeenCalledTimes(2);
+});
+
+test("clearing the cache on account change prevents pending requests from restoring prior data", async () => {
+  const oldResponse = deferredResponse(["previous-account"]);
+  const freshResponse = deferredResponse(["current-account"]);
+  fetch
+    .mockReturnValueOnce(oldResponse.promise)
+    .mockReturnValueOnce(freshResponse.promise);
+
+  const oldRequest = apiGet("/api/private-list");
+  clearApiCache();
+  const freshRequest = apiGet("/api/private-list");
+
+  freshResponse.resolve();
+  await expect(freshRequest).resolves.toEqual(["current-account"]);
+  oldResponse.resolve();
+  await expect(oldRequest).resolves.toEqual(["previous-account"]);
+
+  await expect(apiGet("/api/private-list", { ttl: 60000 })).resolves.toEqual([
+    "current-account",
+  ]);
+  expect(fetch).toHaveBeenCalledTimes(2);
+});
