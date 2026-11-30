@@ -171,7 +171,7 @@ export default function TriviaPage() {
   return (
     <Paper sx={{ p: 3, maxWidth: 700, mx: "auto", mt: 2 }}>
       <Typography variant="h6" gutterBottom>
-        Morning Trivia
+        Check-In Trivia
       </Typography>
       <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
         Fun facts from checked-in ballcrew. People on their last day show up

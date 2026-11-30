@@ -132,6 +132,16 @@ function getNavSections(group, isSuperuser = false) {
     url: "/schedule",
     Icon: NavIconSchedule,
   };
+  const daily = {
+    label: "Daily",
+    Icon: NavIconSchedule,
+    items: [
+      { label: "Nightly Notes", url: "/nightly-brief" },
+      ...(group === "chairperson" || isSuperuser
+        ? [{ label: "Check-In Trivia", url: "/trivia" }]
+        : []),
+    ],
+  };
   const tickets = {
     label: "Tickets",
     url: "/tickets",
@@ -172,7 +182,6 @@ function getNavSections(group, isSuperuser = false) {
     label: "Admin Tools",
     Icon: () => <BugReportOutlinedIcon sx={{ fontSize: 21, strokeWidth: 1.3, transform: "scale(0.9)" }} />,
     items: [
-      { label: "Morning Trivia", url: "/trivia" },
       { label: "Banners & Alerts", url: "/announcements" },
       { label: "Tournament Settings", url: "/tournament-settings" },
       { label: "Database Query", url: "/database-query" },
@@ -181,14 +190,14 @@ function getNavSections(group, isSuperuser = false) {
   };
 
   if (isSuperuser || group === "chairperson") {
-    return [applicationsChairperson, list, teamsChairperson, schedule, ratingsChairperson, leaderboards, tickets, adminTools];
+    return [applicationsChairperson, list, teamsChairperson, schedule, daily, ratingsChairperson, leaderboards, tickets, adminTools];
   }
 
   switch (group) {
     case "chairperson":
-      return [applicationsChairperson, list, teamsChairperson, schedule, ratingsChairperson, leaderboards, tickets, adminTools];
+      return [applicationsChairperson, list, teamsChairperson, schedule, daily, ratingsChairperson, leaderboards, tickets, adminTools];
     case "captain":
-      return [listByName, teamsBallkidCaptain, schedule, tickets, tryoutReviewCaptain, ratingsCaptain];
+      return [listByName, teamsBallkidCaptain, schedule, daily, tickets, tryoutReviewCaptain, ratingsCaptain];
     case "ticketing":
       return [tickets];
     default:

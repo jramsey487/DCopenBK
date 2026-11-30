@@ -25,7 +25,7 @@ const captainTabs = [
   { label: "By Name", url: "/list" },
   { label: "Teams", url: "/teams" },
   { label: "Schedule", url: "/schedule" },
-  { label: "Nightly Notes", url: "/nightly-brief" },
+  { label: "Daily", url: "/nightly-brief", subtabs: [{ label: "Nightly Notes", url: "/nightly-brief" }] },
   { label: "Tickets", url: "/tickets" },
   { label: "Tryout Review", url: "/tryout-review" },
   { label: "Handbook", url: "/handbook" },
@@ -75,8 +75,14 @@ const chairpersonTabs = [
     ],
   },
   { label: "Schedule", url: "/schedule" },
-  { label: "Nightly Notes", url: "/nightly-brief" },
   {
+    label: "Daily",
+    url: "/nightly-brief",
+    subtabs: [
+      { label: "Nightly Notes", url: "/nightly-brief" },
+      { label: "Check-In Trivia", url: "/trivia" },
+    ],
+  },  {
     label: "Ratings",
     url: "/ratings",
     subtabs: [
@@ -102,7 +108,6 @@ const chairpersonTabs = [
     label: "Admin Tools",
     url: "/database-query",
     subtabs: [
-      { label: "Morning Trivia", url: "/trivia" },
       { label: "Banners & Alerts", url: "/announcements" },
       { label: "Tournament Settings", url: "/tournament-settings" },
       { label: "Database Query", url: "/database-query" },
