@@ -2,6 +2,11 @@ import React, { useEffect, useState } from "react";
 import { Link as RouterLink } from "react-router-dom";
 
 import Button from "@mui/material/Button";
+import Alert from "@mui/material/Alert";
+import FormControl from "@mui/material/FormControl";
+import InputLabel from "@mui/material/InputLabel";
+import MenuItem from "@mui/material/MenuItem";
+import Select from "@mui/material/Select";
 import Shortcut from "@mui/icons-material/Shortcut";
 
 import { getBallkidId } from "../Utils";
@@ -12,6 +17,7 @@ import {
 } from "./BallkidPageChairperson";
 import { CheckinHistoryChart } from "./CheckinHistoryChart";
 import { api } from "../api";
+import { CHECKOUT_OPTIONS } from "../Consts";
 import { CaptainHistoryChart } from "./CaptainHistoryChart";
 import {
   ProfilePageShell,
@@ -90,6 +96,10 @@ export default function MyProfile(props) {
   const [loadState, setLoadState] = useState("loading");
   const [cuts, setCuts] = useState([]);
   const [updated, setUpdated] = useState(false);
+  const [checkoutTime, setCheckoutTime] = useState("");
+  const [checkoutSaving, setCheckoutSaving] = useState(false);
+  const [checkoutMessage, setCheckoutMessage] = useState("");
+  const [checkoutMessageIsError, setCheckoutMessageIsError] = useState(false);
   const [tab, setTab] = useState("info");
   const { backTo, backLabel } = useProfileBackLink();
 
@@ -115,6 +125,7 @@ export default function MyProfile(props) {
           return;
         }
         setBallkid(ballkidData);
+        setCheckoutTime(ballkidData.checkout_comments ?? "");
         setCuts(cutsData);
         setShowTeams(Boolean(tournamentData.show_teams));
         setLoadState("ready");
@@ -131,6 +142,28 @@ export default function MyProfile(props) {
       cancelled = true;
     };
   }, [updated, pk]);
+
+  const saveCheckoutTime = async () => {
+    setCheckoutSaving(true);
+    setCheckoutMessage("");
+    setCheckoutMessageIsError(false);
+    try {
+      const result = await api("/api/update-my-checkout-time", {
+        method: "PATCH",
+        body: { checkout_comments: checkoutTime },
+      });
+      setBallkid((current) =>
+        current ? { ...current, checkout_comments: result.checkout_comments } : current
+      );
+      setCheckoutTime(result.checkout_comments ?? "");
+      setCheckoutMessage("Planned checkout time saved.");
+    } catch (error) {
+      setCheckoutMessage(error.message || "Could not save planned checkout time.");
+      setCheckoutMessageIsError(true);
+    } finally {
+      setCheckoutSaving(false);
+    }
+  };
 
   if (loadState === "no_id") {
     return (
@@ -197,6 +230,59 @@ export default function MyProfile(props) {
               <ProfilePositionPills value={ballkid.preferred_position} />
             </ProfileInfoRow>
           </ProfileCard>
+
+          {ballkid.is_checked_in ? (
+            <ProfileCard title="Planned checkout time">
+              <div className="ballkid-profile-card-body--padded">
+                <p>
+                  Choose when you currently plan to leave. This is only a
+                  planning preference; saving it does not check you out.
+                </p>
+                <FormControl fullWidth size="small" sx={{ mb: 2 }}>
+                  <InputLabel id="my-checkout-time-label">
+                    Planned checkout time
+                  </InputLabel>
+                  <Select
+                    labelId="my-checkout-time-label"
+                    id="my-checkout-time"
+                    label="Planned checkout time"
+                    value={checkoutTime}
+                    onChange={(event) => {
+                      setCheckoutTime(event.target.value);
+                      setCheckoutMessage("");
+                    }}
+                  >
+                    <MenuItem value="">
+                      <em>No preference</em>
+                    </MenuItem>
+                    {CHECKOUT_OPTIONS.map((option) => (
+                      <MenuItem key={option} value={option}>
+                        {option}
+                      </MenuItem>
+                    ))}
+                  </Select>
+                </FormControl>
+                <Button
+                  variant="contained"
+                  onClick={saveCheckoutTime}
+                  disabled={
+                    checkoutSaving ||
+                    checkoutTime === (ballkid.checkout_comments ?? "")
+                  }
+                >
+                  {checkoutSaving ? "Saving…" : "Save checkout time"}
+                </Button>
+                {checkoutMessage ? (
+                  <Alert
+                    severity={checkoutMessageIsError ? "error" : "success"}
+                    sx={{ mt: 2 }}
+                  >
+                    {checkoutMessage}
+                  </Alert>
+                ) : null}
+              </div>
+            </ProfileCard>
+          ) : null}
 
           {shouldShowCurrentTournament(ballkid, showTeams) ? (
             <ProfileCurrentTournamentCard ballkid={ballkid} />
