@@ -684,3 +684,81 @@ body {
 :root[data-theme="dark"] .MuiFormHelperText-root {
   color: var(--text2) !important;
 }
+
+
+/* Dark-mode text contrast audit.
+   MUI components can retain their default dark foreground even when their
+   parent surface has switched to the dark theme. Keep semantic palette
+   colors intact while giving ordinary text and form controls theme colors. */
+:root[data-theme="dark"] .MuiPaper-root {
+  color: var(--text1) !important;
+}
+
+:root[data-theme="dark"] .MuiTypography-root:not(.MuiTypography-colorTextSecondary):not(.MuiTypography-colorError):not(.MuiTypography-colorSuccess):not(.MuiTypography-colorWarning):not(.MuiTypography-colorInfo):not(.MuiTypography-colorPrimary):not(.MuiTypography-colorSecondary) {
+  color: var(--text1) !important;
+}
+
+:root[data-theme="dark"] .MuiFormControlLabel-label,
+:root[data-theme="dark"] .MuiInputBase-root,
+:root[data-theme="dark"] .MuiInputBase-input,
+:root[data-theme="dark"] .MuiSelect-select {
+  color: var(--text1) !important;
+}
+
+:root[data-theme="dark"] .MuiInputLabel-root:not(.Mui-error),
+:root[data-theme="dark"] .MuiFormLabel-root:not(.Mui-error) {
+  color: var(--text2) !important;
+}
+
+:root[data-theme="dark"] .MuiFormHelperText-root:not(.Mui-error) {
+  color: var(--text2) !important;
+}
+
+/* Apply: ensure the application form, closed/confirmation states, and
+   interest signup inherit readable text from their themed Paper surfaces. */
+:root[data-theme="dark"] .MuiPaper-root .MuiTypography-root:not(.MuiTypography-colorTextSecondary):not(.MuiTypography-colorError):not(.MuiTypography-colorSuccess):not(.MuiTypography-colorWarning):not(.MuiTypography-colorInfo):not(.MuiTypography-colorPrimary):not(.MuiTypography-colorSecondary) {
+  color: var(--text1) !important;
+}
+
+/* List -> Check-In: explicitly keep volunteer names and row identity readable
+   even when nested MUI typography styles are applied. */
+:root[data-theme="dark"] .checkin-page .checkin-list-row__identity,
+:root[data-theme="dark"] .checkin-page .checkin-list-row__name,
+:root[data-theme="dark"] .checkin-page .ballkid-list-plain-name {
+  color: var(--text1) !important;
+}
+
+/* Components that use the navigation color as a text color need the
+   foreground token in dark mode; --nav itself remains a dark surface token. */
+:root[data-theme="dark"] .confirm-dialog-title,
+:root[data-theme="dark"] .confirm-dialog-cancel.MuiButton-root:hover:not(.Mui-disabled),
+:root[data-theme="dark"] .create-teams-dialog-stepper-btn.MuiIconButton-root:not(.Mui-disabled),
+:root[data-theme="dark"] .create-teams-dialog-input .MuiOutlinedInput-input,
+:root[data-theme="dark"] .ratings-page .ratings-grid-panel a,
+:root[data-theme="dark"] .tickets-card--tone-info .tickets-state-kicker,
+:root[data-theme="dark"] .mini-calendar .cal-today-btn,
+:root[data-theme="dark"] .schedule-page .mobile-end-court-btn,
+:root[data-theme="dark"] .schedule-sheet .sheet-member-avatar {
+  color: var(--text1) !important;
+}
+
+:root[data-theme="dark"] .create-teams-dialog-stepper-btn.MuiIconButton-root:hover:not(.Mui-disabled),
+:root[data-theme="dark"] .mini-calendar .cal-today-btn:hover {
+  background-color: var(--bg2) !important;
+}
+
+/* Preserve contrast on the intentionally pale info state while using a
+   readable foreground instead of the dark navigation token. */
+:root[data-theme="dark"] .tickets-card--tone-info .tickets-state-kicker {
+  color: var(--blue-text) !important;
+}
+
+:root[data-theme="dark"] .confirm-dialog-cancel.MuiButton-root:hover:not(.Mui-disabled) {
+  background: var(--bg2) !important;
+  color: var(--text1) !important;
+}
+
+:root[data-theme="dark"] .teams-page-shell .court-note--empty:hover,
+:root[data-theme="dark"] .teams-page-shell .team-pair-card__unpair.MuiIconButton-root:hover {
+  color: var(--text1) !important;
+}
