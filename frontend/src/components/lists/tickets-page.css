@@ -787,13 +787,19 @@
 }
 
 .tickets-btn--secondary {
-  background: #fff;
-  color: var(--text1);
-  border: 1px solid var(--border);
+  background: var(--bg1, #fff);
+  color: var(--text1, #0d1b3e);
+  border: 1px solid var(--border, #cbd5e1);
 }
 
 .tickets-btn--secondary:hover:not(:disabled) {
   background: var(--bg2, #f1f5f9);
+  border-color: var(--border, #cbd5e1);
+}
+
+.tickets-btn--secondary:focus-visible {
+  outline: 2px solid var(--accent, #3b82f6);
+  outline-offset: 2px;
 }
 
 .tickets-btn--table {
