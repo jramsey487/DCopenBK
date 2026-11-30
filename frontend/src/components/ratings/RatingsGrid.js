@@ -310,7 +310,10 @@ export default function RatingsGrid({ ratings, setUpdated }) {
     {
       field: "comments",
       headerName: "Comments",
-      width: commentsColWidth,
+      // Stretch to the grid viewport so DataGrid doesn't leave a separate
+      // filler column with a misaligned row divider after Comments.
+      flex: 1,
+      minWidth: commentsColWidth,
       renderCell: (params) => (
         <GridCellExpand
           value={params.value || ""}
