@@ -1,4 +1,7 @@
+from datetime import timedelta
+
 from django.contrib.auth.models import User
+from django.utils import timezone
 from django.urls import reverse
 from rest_framework import status
 from rest_framework.test import APITestCase
@@ -19,6 +22,12 @@ class UpdateMyCheckoutTimeTests(APITestCase):
             current_team=4,
             is_cut=False,
         )
+        self.history = CheckinHistory.objects.create(
+            ballkid=self.ballkid,
+            start=timezone.now() - timedelta(hours=2),
+            duration=timedelta(hours=2),
+            is_first_checkin=True,
+        )
         self.client.force_authenticate(user=self.user)
         self.url = reverse("update-my-checkout-time")
 
@@ -36,7 +45,10 @@ class UpdateMyCheckoutTimeTests(APITestCase):
         self.assertEqual(self.ballkid.last_day, "Tuesday")
         self.assertEqual(self.ballkid.current_team, 4)
         self.assertFalse(self.ballkid.is_cut)
-        self.assertEqual(CheckinHistory.objects.filter(ballkid=self.ballkid).count(), 0)
+        self.history.refresh_from_db()
+        self.assertEqual(CheckinHistory.objects.filter(ballkid=self.ballkid).count(), 1)
+        self.assertIsNone(self.history.end)
+        self.assertEqual(self.history.duration, timedelta(hours=2))
 
     def test_unchecked_volunteer_cannot_update_checkout_time(self):
         self.ballkid.is_checked_in = False
