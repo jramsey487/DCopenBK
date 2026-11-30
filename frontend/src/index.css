@@ -762,3 +762,74 @@ body {
 :root[data-theme="dark"] .teams-page-shell .team-pair-card__unpair.MuiIconButton-root:hover {
   color: var(--text1) !important;
 }
+
+
+/* Follow-up contrast fixes from the Applications and Check-In dark-mode
+   screenshots. These controls use MUI defaults that are not covered by the
+   general text rules above. */
+
+/* Applications status filters: inactive options must not inherit MUI's
+   near-black default; keep the active filter visibly selected. */
+:root[data-theme="dark"] [aria-label="Filter applications by status"].MuiToggleButtonGroup-root .MuiToggleButton-root {
+  color: var(--text2) !important;
+  border-color: var(--border) !important;
+  background-color: transparent !important;
+}
+
+:root[data-theme="dark"] [aria-label="Filter applications by status"].MuiToggleButtonGroup-root .MuiToggleButton-root:hover:not(.Mui-disabled) {
+  color: var(--text1) !important;
+  background-color: var(--bg2) !important;
+}
+
+:root[data-theme="dark"] [aria-label="Filter applications by status"].MuiToggleButtonGroup-root .MuiToggleButton-root.Mui-selected {
+  color: var(--blue-text) !important;
+  background-color: var(--blue-bg) !important;
+  border-color: var(--blue-border) !important;
+}
+
+/* Default status chips (notably Pending) need a dark surface and light
+   foreground; semantic success/warning/error chips keep their own colors. */
+:root[data-theme="dark"] .MuiChip-root.MuiChip-colorDefault {
+  color: var(--text1) !important;
+  background-color: var(--bg2) !important;
+  border-color: var(--border) !important;
+}
+
+/* MUI TableSortLabel has its own foreground and arrow colors. */
+:root[data-theme="dark"] .MuiTableSortLabel-root,
+:root[data-theme="dark"] .MuiTableSortLabel-root:hover {
+  color: var(--text1) !important;
+}
+
+:root[data-theme="dark"] .MuiTableSortLabel-icon {
+  color: var(--text2) !important;
+  opacity: 1 !important;
+}
+
+:root[data-theme="dark"] .MuiTableSortLabel-root.Mui-active,
+:root[data-theme="dark"] .MuiTableSortLabel-root.Mui-active .MuiTableSortLabel-icon {
+  color: var(--blue-text) !important;
+}
+
+/* Check-In's Grid/List view switch is shared with other list pages, but its
+   title-row instance was not covered by the filter icon contrast fix. */
+:root[data-theme="dark"] .checkin-page .ballkid-list-title-row .MuiToggleButton-root {
+  color: var(--text2) !important;
+  border-color: var(--border) !important;
+  background-color: transparent !important;
+}
+
+:root[data-theme="dark"] .checkin-page .ballkid-list-title-row .MuiToggleButton-root .MuiSvgIcon-root {
+  color: inherit !important;
+}
+
+:root[data-theme="dark"] .checkin-page .ballkid-list-title-row .MuiToggleButton-root:hover:not(.Mui-disabled) {
+  color: var(--text1) !important;
+  background-color: var(--bg2) !important;
+}
+
+:root[data-theme="dark"] .checkin-page .ballkid-list-title-row .MuiToggleButton-root.Mui-selected {
+  color: var(--blue-text) !important;
+  background-color: var(--blue-bg) !important;
+  border-color: var(--blue-border) !important;
+}
