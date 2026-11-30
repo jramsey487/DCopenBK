@@ -752,3 +752,13 @@ body {
 :root[data-theme="dark"] .tickets-card--tone-info .tickets-state-kicker {
   color: var(--blue-text) !important;
 }
+
+:root[data-theme="dark"] .confirm-dialog-cancel.MuiButton-root:hover:not(.Mui-disabled) {
+  background: var(--bg2) !important;
+  color: var(--text1) !important;
+}
+
+:root[data-theme="dark"] .teams-page-shell .court-note--empty:hover,
+:root[data-theme="dark"] .teams-page-shell .team-pair-card__unpair.MuiIconButton-root:hover {
+  color: var(--text1) !important;
+}
