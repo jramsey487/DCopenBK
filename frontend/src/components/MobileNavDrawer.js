@@ -137,7 +137,7 @@ function getNavSections(group, isSuperuser = false) {
     Icon: NavIconSchedule,
     items: [
       ...(group === "chairperson" || isSuperuser
-        ? [{ label: "Check-In Trivia", url: "/trivia" }]
+        ? [{ label: "Morning Trivia", url: "/trivia" }]
         : []),
       { label: "Nightly Notes", url: "/nightly-brief" },
     ],
