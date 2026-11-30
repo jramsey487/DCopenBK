@@ -223,6 +223,11 @@ export function useApi(path, { ttl = 0, enabled = true } = {}) {
   useEffect(
     () =>
       subscribe((prefix) => {
+        if (prefix === null) {
+          setState({ path, data: undefined, error: null });
+          setTick((t) => t + 1);
+          return;
+        }
         if (path && path.startsWith(prefix)) setTick((t) => t + 1);
       }),
     [path]
