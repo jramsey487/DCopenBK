@@ -75,8 +75,14 @@ const chairpersonTabs = [
     ],
   },
   { label: "Schedule", url: "/schedule" },
-  {\n    label: "Daily",\n    url: "/nightly-brief",\n    subtabs: [\n      { label: "Nightly Notes", url: "/nightly-brief" },\n      { label: "Check-In Trivia", url: "/trivia" },\n    ],\n  },
   {
+    label: "Daily",
+    url: "/nightly-brief",
+    subtabs: [
+      { label: "Nightly Notes", url: "/nightly-brief" },
+      { label: "Check-In Trivia", url: "/trivia" },
+    ],
+  },  {
     label: "Ratings",
     url: "/ratings",
     subtabs: [
@@ -102,7 +108,6 @@ const chairpersonTabs = [
     label: "Admin Tools",
     url: "/database-query",
     subtabs: [
-      { label: "Morning Trivia", url: "/trivia" },
       { label: "Banners & Alerts", url: "/announcements" },
       { label: "Tournament Settings", url: "/tournament-settings" },
       { label: "Database Query", url: "/database-query" },
