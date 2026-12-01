@@ -661,7 +661,7 @@ export default function ApplicationPage() {
 
         <Typography>
           This edit link is invalid or incomplete. Open the link
-          from your confirmation email, or email
+          from your confirmation email, or email{" "}
           {contactEmail || "the ballcrew"} for help.
         </Typography>
       </Paper>
@@ -713,7 +713,8 @@ export default function ApplicationPage() {
           Applications are currently closed
         </Typography>
         <Typography sx={{ mb: 2 }}>
-          Applications usually open in March or April. Questions? Reach out to
+          Applications usually open in March or April. Returning invitations
+          are sent shortly before applications open. Questions? Reach out to{" "}
           {contactEmail || "the ballcrew"}.
         </Typography>
 
