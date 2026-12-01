@@ -661,7 +661,7 @@ export default function ApplicationPage() {
 
         <Typography>
           This edit link is invalid or incomplete. Open the link
-          from your confirmation email, or email
+          from your confirmation email, or email{" "}
           {contactEmail || "the ballcrew"} for help.
         </Typography>
       </Paper>
