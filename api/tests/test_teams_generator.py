@@ -57,7 +57,9 @@ class TestTeamsGeneratorFemaleCoverage(TestCase):
 
         return ballkid
 
-    def generate(self, num_teams, *, shift_groups=None):
+    def generate(
+        self, num_teams, *, shift_groups=None, primetime_context=(set(), set())
+    ):
         generator = TeamsGenerator(num_teams)
         with (
             patch(
@@ -67,6 +69,10 @@ class TestTeamsGeneratorFemaleCoverage(TestCase):
             patch(
                 "api.utils.teams_generator.get_previous_teammates",
                 return_value={},
+            ),
+            patch(
+                "api.utils.teams_generator.get_primetime_rotation_context",
+                return_value=primetime_context,
             ),
         ):
             return generator.create_teams(shift_groups=shift_groups)
@@ -136,3 +142,16 @@ class TestTeamsGeneratorFemaleCoverage(TestCase):
         grouped_team = self.team_for(teams, grouped_girl.id)
         self.assertIn(grouped_boy.id, grouped_team.member_ids)
         self.assertEqual(1, sum(team.has_female() for team in teams))
+
+
+class TestTeamsGeneratorPrimetimeRotation(TestTeamsGeneratorFemaleCoverage):
+    def test_ballkid_previously_on_stadium_primetime_prefers_non_primetime_team(self):
+        ballkid = self.make_ballkid("PreviousPrimetimeBallkid")
+
+        teams = self.generate(
+            2,
+            primetime_context=({ballkid.id}, {1}),
+        )
+
+        assigned_team = self.team_for(teams, ballkid.id)
+        self.assertNotEqual(1, assigned_team.number)
