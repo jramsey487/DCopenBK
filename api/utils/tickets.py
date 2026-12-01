@@ -211,7 +211,11 @@ def serialize_session(session, now=None):
 def is_ticket_admin(user):
     if not user or not user.is_authenticated:
         return False
-    return user.groups.filter(name__in=["chairperson", "ticketing"]).exists()
+    # Keep ticket-specific admin checks aligned with the endpoint permission:
+    # superusers have chairperson-level access without needing group membership.
+    return user.is_superuser or user.groups.filter(
+        name__in=["chairperson", "ticketing"]
+    ).exists()
 
 
 def round_live_email_recipients():

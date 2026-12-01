@@ -1489,6 +1489,28 @@ class TestTicketEmailRecipients(APITestCase):
         session = self.client.get(reverse("ticket-session"))
         self.assertFalse(session.data["ticket_emails_enabled"])
 
+    def test_superuser_can_toggle_ticket_emails_without_group_membership(self):
+        from api.models.schedule import Tournament
+        from api.utils.utils import get_current_year
+
+        superuser = User.objects.create_superuser(
+            username="ticket.email.superuser",
+            email="ticket.email.superuser@example.com",
+            password="password",
+        )
+        self.assertFalse(superuser.groups.exists())
+        Tournament.objects.get_or_create(year=get_current_year())
+        self.client.force_authenticate(superuser)
+
+        response = self.client.patch(
+            reverse("ticket-session"),
+            {"ticket_emails_enabled": False},
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertFalse(response.data["ticket_emails_enabled"])
+
     def test_disabled_emails_skip_lottery_digest(self):
         from django.core import mail
         from api.models.schedule import Tournament
