@@ -57,7 +57,9 @@ class TestTeamsGeneratorFemaleCoverage(TestCase):
 
         return ballkid
 
-    def generate(self, num_teams, *, shift_groups=None):
+    def generate(
+        self, num_teams, *, shift_groups=None, primetime_context=(set(), set())
+    ):
         generator = TeamsGenerator(num_teams)
         with (
             patch(
@@ -67,6 +69,10 @@ class TestTeamsGeneratorFemaleCoverage(TestCase):
             patch(
                 "api.utils.teams_generator.get_previous_teammates",
                 return_value={},
+            ),
+            patch(
+                "api.utils.teams_generator.get_primetime_rotation_context",
+                return_value=primetime_context,
             ),
         ):
             return generator.create_teams(shift_groups=shift_groups)
@@ -136,3 +142,36 @@ class TestTeamsGeneratorFemaleCoverage(TestCase):
         grouped_team = self.team_for(teams, grouped_girl.id)
         self.assertIn(grouped_boy.id, grouped_team.member_ids)
         self.assertEqual(1, sum(team.has_female() for team in teams))
+
+
+class TestTeamsGeneratorPrimetimeRotation(TestCase):
+    def test_ballkid_previously_on_stadium_primetime_prefers_non_primetime_team(self):
+        ballkid = Ballkid.objects.create(
+            first_name="PreviousPrimetime",
+            last_name="Ballkid",
+            position=POSITION.B,
+            preferred_position=POSITION.B,
+            is_checked_in=True,
+        )
+
+        generator = TeamsGenerator(2)
+        with (
+            patch(
+                "api.utils.teams_generator.get_previous_captains",
+                return_value={},
+            ),
+            patch(
+                "api.utils.teams_generator.get_previous_teammates",
+                return_value={},
+            ),
+            patch(
+                "api.utils.teams_generator.get_primetime_rotation_context",
+                return_value=({ballkid.id}, {1}),
+            ),
+        ):
+            teams = generator.create_teams()
+
+        assigned_team = next(
+            team for team in teams if ballkid.id in team.member_ids
+        )
+        self.assertNotEqual(1, assigned_team.number)
