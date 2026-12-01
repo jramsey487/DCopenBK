@@ -345,6 +345,7 @@ class TeamsGenerator:
             preferred_teams = [
                 team for team in candidate_teams
                 if team.number not in avoid_team_numbers
+                and (max_size is None or team.size() < max_size)
             ]
             if preferred_teams:
                 candidate_teams = preferred_teams
@@ -381,16 +382,16 @@ class TeamsGenerator:
             avoid_teammate_ids=avoid_teammate_ids,
             restrict_to=restrict_to,
         )
-        if avoid_team_numbers:
-            preferred_teams = [
-                team for team in candidate_teams
-                if team.number not in avoid_team_numbers
-            ]
-            if preferred_teams:
-                candidate_teams = preferred_teams
         eligible_teams = [
             team for team in candidate_teams if not team.has_experienced(position)
         ]
+        if avoid_team_numbers:
+            preferred_teams = [
+                team for team in eligible_teams
+                if team.number not in avoid_team_numbers
+            ]
+            if preferred_teams:
+                eligible_teams = preferred_teams
         return eligible_teams[0] if len(eligible_teams) > 0 else None
 
     def create_teams(self, shift_groups=None, team_cohorts=None):
