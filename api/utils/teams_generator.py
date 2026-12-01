@@ -374,13 +374,20 @@ class TeamsGenerator:
 
     def get_team_without_experienced_position(
         self, position, avoid_captain_ids=None, avoid_teammate_ids=None,
-        restrict_to=None,
+        restrict_to=None, avoid_team_numbers=None,
     ):
         candidate_teams = self.get_eligible_teams(
             avoid_captain_ids,
             avoid_teammate_ids=avoid_teammate_ids,
             restrict_to=restrict_to,
         )
+        if avoid_team_numbers:
+            preferred_teams = [
+                team for team in candidate_teams
+                if team.number not in avoid_team_numbers
+            ]
+            if preferred_teams:
+                candidate_teams = preferred_teams
         eligible_teams = [
             team for team in candidate_teams if not team.has_experienced(position)
         ]
