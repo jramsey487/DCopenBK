@@ -5,8 +5,10 @@ from django.db.models import Prefetch, Q
 from django.utils import timezone
 
 from api.models.application import BallcrewApplication
+from api.models.schedule import Schedule
+from api.models.enums import COURT
 
-from datetime import date
+from datetime import date, time, timedelta
 import math
 import random
 
@@ -100,6 +102,54 @@ def get_previous_teammates(ballkid_ids):
             previous_teammates[bid] = teammates - {bid}
 
     return previous_teammates
+
+
+def get_primetime_rotation_context(today=None):
+    """
+    Return (ballkid_ids_on_yesterday_primetime, today's_primetime_team_numbers).
+
+    Primetime is an actual Stadium schedule slot starting between 6 PM and
+    10 PM inclusive. Only yesterday's assignments count, so non-consecutive
+    primetime days do not trigger the preference.
+    """
+    today = today or timezone.localdate()
+    yesterday = today - timedelta(days=1)
+    primetime_start = time(18, 0)
+    primetime_end = time(22, 0)
+
+    def primetime_teams(day):
+        return set(
+            Schedule.objects.filter(
+                start__date=day,
+                court=COURT.STADIUM,
+                start__time__gte=primetime_start,
+                start__time__lte=primetime_end,
+            )
+            .exclude(team=0)
+            .values_list("team", flat=True)
+        )
+
+    yesterday_primetime_teams = primetime_teams(yesterday)
+    today_primetime_teams = primetime_teams(today)
+    if not yesterday_primetime_teams or not today_primetime_teams:
+        return set(), today_primetime_teams
+
+    # Pick each ballkid's last team assignment yesterday. TeamHistory may
+    # contain multiple rows if teams were adjusted during the day.
+    previous_team_by_ballkid = {}
+    histories = TeamHistory.objects.filter(
+        start__date=yesterday
+    ).order_by("ballkid_id", "-start")
+    for history in histories:
+        previous_team_by_ballkid.setdefault(history.ballkid_id, history.team)
+
+    previous_primetime_ballkids = {
+        ballkid_id
+        for ballkid_id, team_number in previous_team_by_ballkid.items()
+        if team_number in yesterday_primetime_teams
+    }
+    return previous_primetime_ballkids, today_primetime_teams
+
 
 def is_female_ballkid(ballkid):
     """Return whether the ballkid's most recent linked application says female.
@@ -264,6 +314,7 @@ class TeamsGenerator:
         avoid_captain_ids=None,
         avoid_teammate_ids=None,
         restrict_to=None,
+        avoid_team_numbers=None,
     ):
         """
         Returns the smallest team in the list of teams.
@@ -287,6 +338,16 @@ class TeamsGenerator:
         candidate_teams = self.get_eligible_teams(
             avoid_captain_ids, avoid_teammate_ids=avoid_teammate_ids, restrict_to=restrict_to
         )
+        # Primetime avoidance is a soft preference. Keep the non-primetime
+        # candidates when any exist within the already-eligible pool; if a
+        # cohort consists only of primetime teams, preserve the cohort.
+        if avoid_team_numbers:
+            preferred_teams = [
+                team for team in candidate_teams
+                if team.number not in avoid_team_numbers
+            ]
+            if preferred_teams:
+                candidate_teams = preferred_teams
 
         smallest_size = min(team.size() for team in candidate_teams)
         smallest_team = random.choice(
@@ -390,6 +451,9 @@ class TeamsGenerator:
         max_ballkids_per_team = math.ceil(len(all) / len(self.teams))
 
         all_by_id = {b.id: b for b in all}
+        previous_primetime_ballkid_ids, today_primetime_team_numbers = (
+            get_primetime_rotation_context()
+        )
         grouped_ids = set()
 
         teams_by_number = {team.number: team for team in self.teams}
@@ -434,8 +498,15 @@ class TeamsGenerator:
                 )
 
                 for member in members:
+                    avoid_primetime = (
+                        today_primetime_team_numbers
+                        if member.id in previous_primetime_ballkid_ids
+                        else None
+                    )
                     team = self.get_smallest_team(
-                        position=member.position, restrict_to=least_loaded_cohort
+                        position=member.position,
+                        restrict_to=least_loaded_cohort,
+                        avoid_team_numbers=avoid_primetime,
                     )
                     team.add_ballkid(member)
                     grouped_ids.add(member.id)
@@ -481,6 +552,24 @@ class TeamsGenerator:
             # For each captain, assign them to a team
             for captain in position_captains:
                 team = self.teams[team_counter]
+                if captain.id in previous_primetime_ballkid_ids:
+                    unassigned_captain_teams = [
+                        candidate
+                        for candidate in self.teams
+                        if not any(
+                            member.is_captain or member.is_chairperson
+                            for member in candidate.get_ballkids()
+                        )
+                    ]
+                    non_primetime_teams = [
+                        candidate
+                        for candidate in unassigned_captain_teams
+                        if candidate.number not in today_primetime_team_numbers
+                    ]
+                    if non_primetime_teams:
+                        team = non_primetime_teams[0]
+                    elif unassigned_captain_teams:
+                        team = unassigned_captain_teams[0]
                 team.add_ballkid(captain)
 
                 # Increment team counter
@@ -514,6 +603,11 @@ class TeamsGenerator:
                         avoid_captain_ids=avoid_captain_ids,
                         avoid_teammate_ids=avoid_teammate_ids,
                         restrict_to=uncovered_teams,
+                        avoid_team_numbers=(
+                            today_primetime_team_numbers
+                            if candidate.id in previous_primetime_ballkid_ids
+                            else None
+                        ),
                     )
 
                 # Otherwise use the same position/team-size balancing helper
@@ -525,6 +619,11 @@ class TeamsGenerator:
                         avoid_captain_ids=avoid_captain_ids,
                         avoid_teammate_ids=avoid_teammate_ids,
                         restrict_to=uncovered_teams,
+                        avoid_team_numbers=(
+                            today_primetime_team_numbers
+                            if candidate.id in previous_primetime_ballkid_ids
+                            else None
+                        ),
                     )
 
                 team.add_ballkid(candidate)
@@ -538,6 +637,11 @@ class TeamsGenerator:
                 supervet.position,
                 avoid_captain_ids=avoid_captain_ids,
                 avoid_teammate_ids=avoid_teammate_ids,
+                avoid_team_numbers=(
+                    today_primetime_team_numbers
+                    if supervet.id in previous_primetime_ballkid_ids
+                    else None
+                ),
             )
             if team is None:
                 team = self.get_smallest_team(
@@ -545,6 +649,11 @@ class TeamsGenerator:
                     max_size=max_ballkids_per_team,
                     avoid_captain_ids=avoid_captain_ids,
                     avoid_teammate_ids=avoid_teammate_ids,
+                    avoid_team_numbers=(
+                        today_primetime_team_numbers
+                        if supervet.id in previous_primetime_ballkid_ids
+                        else None
+                    ),
                 )
 
             team.add_ballkid(supervet)
@@ -558,6 +667,11 @@ class TeamsGenerator:
                 max_size=max_ballkids_per_team,
                 avoid_captain_ids=avoid_captain_ids,
                 avoid_teammate_ids=avoid_teammate_ids,
+                avoid_team_numbers=(
+                    today_primetime_team_numbers
+                    if ballkid.id in previous_primetime_ballkid_ids
+                    else None
+                ),
             )
             team.add_ballkid(ballkid)
 
