@@ -723,7 +723,7 @@ class BallkidsInactiveList(generics.ListAPIView):
 
     def get_queryset(self):
         return _list_ballkids_queryset(
-            Ballkid.objects.filter(Q(is_active=False) | Q(is_cut=True)).order_by(
+            Ballkid.objects.filter(Q(is_active=False) | Q(is_cut=True) | Q(is_banned=True)).order_by(
                 "last_name", "first_name"
             )
         )
