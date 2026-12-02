@@ -66,7 +66,8 @@ def _day_conflicts(roster, last_day):
     )
     for day in sorted(assignment_days):
         if day not in available_days:
-            conflicts.append(f"Assigned {{'wed': 'Wednesday', 'thu': 'Thursday'}[day]} but volunteer availability does not include it.")
+            day_label = "Wednesday" if day == "wed" else "Thursday"
+            conflicts.append(f"Assigned {day_label} but volunteer availability does not include it.")
     if last_day and last_day in DAY_INDEX and last_day != "End":
         last_index = DAY_INDEX[last_day]
         if "wed" in assignment_days and last_index < DAY_INDEX["Wednesday"]:
