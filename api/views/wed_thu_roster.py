@@ -39,14 +39,21 @@ def _application_preference(ballkid_id):
     return choice if choice in {"wed", "thu", "both"} else "unavailable"
 
 
+def _roster_year():
+    tournament, _, _ = _tournament_and_deadline()
+    return tournament.year if tournament else get_current_year()
+
+
 def _ensure_roster(ballkid):
-    """Create initial roster state once; never overwrite volunteer/chair edits."""
-    roster = WedThuRoster.objects.filter(ballkid=ballkid).first()
+    """Create initial roster state once per tournament; never overwrite edits."""
+    year = _roster_year()
+    roster = WedThuRoster.objects.filter(ballkid=ballkid, year=year).first()
     if roster:
         return roster
     preference = _application_preference(ballkid.pk)
     roster, _ = WedThuRoster.objects.get_or_create(
         ballkid=ballkid,
+        year=year,
         defaults={
             "availability": preference,
             "assignment": preference if preference in {"wed", "thu", "both"} else "unassigned",
@@ -119,8 +126,9 @@ class WedThuRosterView(APIView):
                 is_active=True, is_cut=False, is_chairperson=False
             ).order_by("last_name", "first_name", "pk")
         )
+        year = _roster_year()
         existing = set(
-            WedThuRoster.objects.filter(ballkid_id__in=[b.pk for b in ballkids])
+            WedThuRoster.objects.filter(ballkid_id__in=[b.pk for b in ballkids], year=year)
             .values_list("ballkid_id", flat=True)
         )
         apps = {
@@ -137,6 +145,7 @@ class WedThuRosterView(APIView):
             pref = pref if pref in {"wed", "thu", "both"} else "unavailable"
             missing.append(WedThuRoster(
                 ballkid=ballkid,
+                year=year,
                 availability=pref,
                 assignment=pref if pref in {"wed", "thu", "both"} else "unassigned",
             ))
@@ -146,7 +155,7 @@ class WedThuRosterView(APIView):
         roster_by_id = {
             item.ballkid_id: item
             for item in WedThuRoster.objects.filter(
-                ballkid_id__in=[b.pk for b in ballkids]
+                ballkid_id__in=[b.pk for b in ballkids], year=year
             )
         }
         rows = []
