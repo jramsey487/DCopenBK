@@ -168,6 +168,45 @@ def application_opening_blockers():
     return blockers
 
 
+def _user_is_banned_ballcrew(user):
+    """Only reveal the applicant-facing blocked state to their own signed-in account."""
+    if not user or not user.is_authenticated:
+        return False
+    return Ballkid.all_objects.filter(user_id=user.pk, is_banned=True).exists()
+
+
+def _submission_matches_banned_ballcrew(request):
+    """Match a banned Ballcrew by account, email, or exact name + date of birth."""
+    banned = Ballkid.all_objects.filter(is_banned=True)
+    user = getattr(request, "user", None)
+    if user and user.is_authenticated and banned.filter(user_id=user.pk).exists():
+        return True
+
+    email = str(request.data.get("email") or "").strip()
+    if email:
+        if banned.filter(user__email__iexact=email).exists():
+            return True
+
+        banned_ids = banned.values_list("pk", flat=True)
+        if BallcrewApplication.objects.filter(
+            promoted_ballkid_id__in=banned_ids,
+            email__iexact=email,
+        ).exists():
+            return True
+
+    first_name = str(request.data.get("first_name") or "").strip()
+    last_name = str(request.data.get("last_name") or "").strip()
+    date_of_birth = request.data.get("date_of_birth")
+    if first_name and last_name and date_of_birth:
+        return banned.filter(
+            first_name__iexact=first_name,
+            last_name__iexact=last_name,
+            date_of_birth=date_of_birth,
+        ).exists()
+
+    return False
+
+
 class ApplicationSettingsView(APIView):
     """
     GET is public (the /apply page checks this before showing the form).
@@ -185,6 +224,7 @@ class ApplicationSettingsView(APIView):
         return Response(
             {
                 "is_open": ApplicationSettings.get_solo().is_open,
+                "applicant_banned": _user_is_banned_ballcrew(request.user),
                 "contact_email": get_tournament_contact_email(),
                 "send_confirmation_emails": ApplicationSettings.get_solo().send_confirmation_emails,
                 # Lets the public form compute and display real calendar
@@ -240,6 +280,19 @@ class SubmitApplicationView(generics.CreateAPIView):
     throttle_classes = [ApplicationSubmitThrottle]
 
     def create(self, request, *args, **kwargs):
+        if _submission_matches_banned_ballcrew(request):
+            return Response(
+                {
+                    "code": "BALLCREW_BANNED",
+                    "detail": (
+                        "Application unavailable. You are currently not eligible "
+                        "to submit an application for the DC Open Ballcrew program. "
+                        "If you believe this is an error, please contact the "
+                        "ballcrew program administration."
+                    ),
+                },
+                status=status.HTTP_403_FORBIDDEN,
+            )
         if not ApplicationSettings.get_solo().is_open:
             return Response(
                 {"detail": "Applications are currently closed."},
