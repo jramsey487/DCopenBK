@@ -666,13 +666,13 @@ function renderRatingsBallkidSection(ballkid, params) {
         )}
       </Grid>
       <Grid item xs={12}>
-        <BallkidRatingsList ballkid={ballkid} />
+        <BallkidRatingsList ballkid={ballkid} totalCount={params.num_ratee_ratings} />
       </Grid>
     </>
   );
 }
 
-function BallkidRatingsList({ ballkid }) {
+function BallkidRatingsList({ ballkid, totalCount }) {
   const [mode, setMode] = useState("all");
   const [ratings, setRatings] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -763,7 +763,7 @@ function BallkidRatingsList({ ballkid }) {
           variant={mode === "all" ? "contained" : "outlined"}
           onClick={() => setMode("all")}
         >
-          All ratings ({paramsCount(ballkid.num_ratings_received)})
+          All ratings ({paramsCount(totalCount)})
         </Button>
         <Button
           size="small"
@@ -792,7 +792,7 @@ function BallkidRatingsList({ ballkid }) {
           Link a ballkid profile to your login to view your ratings for this
           ballkid.
         </Typography>
-      ) : ratings.length === 0 ? (
+      ) : error ? null : ratings.length === 0 ? (
         <Box
           sx={{
             border: 1,
