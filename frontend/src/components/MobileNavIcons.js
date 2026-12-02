@@ -89,6 +89,16 @@ export function NavIconTickets({ className }) {
   );
 }
 
+export function NavIconReference({ className }) {
+  return (
+    <svg className={className} width="20" height="20" viewBox="0 0 20 20" aria-hidden>
+      <path d="M3 3.5h5a2 2 0 0 1 2 2v11a2 2 0 0 0-2-2H3z" {...stroke} />
+      <path d="M17 3.5h-5a2 2 0 0 0-2 2v11a2 2 0 0 1 2-2h5z" {...stroke} />
+      <path d="M5.5 7h2M5.5 10h2M12.5 7h2M12.5 10h2" {...stroke} />
+    </svg>
+  );
+}
+
 export function NavIconApplications({ className }) {
   return (
     <svg className={className} width="20" height="20" viewBox="0 0 20 20" aria-hidden>
