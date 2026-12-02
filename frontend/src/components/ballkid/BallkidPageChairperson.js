@@ -1008,7 +1008,7 @@ function ActiveOverflowMenu(props) {
         transformOrigin={{ horizontal: "right", vertical: "top" }}
         anchorOrigin={{ horizontal: "right", vertical: "bottom" }}
       >
-{ballkid.is_captain ? (
+        {ballkid.is_captain ? (
           <MenuItem
             onClick={() => {
               setAnchorEl(null);
@@ -1122,7 +1122,7 @@ function InactiveOverflowMenu(props) {
         transformOrigin={{ horizontal: "right", vertical: "top" }}
         anchorOrigin={{ horizontal: "right", vertical: "bottom" }}
       >
-{String(ballkid.is_cut) === "true" ? (
+        {String(ballkid.is_cut) === "true" ? (
           <MenuItem
             onClick={() => {
               setAnchorEl(null);
