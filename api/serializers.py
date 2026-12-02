@@ -138,8 +138,12 @@ class BallkidListSerializer(serializers.ModelSerializer):
 
     def to_representation(self, instance):
         data = super().to_representation(instance)
-        if not viewer_can_see_age(self.context.get("request")):
+        request = self.context.get("request")
+        if not viewer_can_see_age(request):
             data.pop("age", None)
+        user = getattr(request, "user", None)
+        if not is_chairperson_or_superuser(user):
+            data.pop("is_banned", None)
         return data
 
 
