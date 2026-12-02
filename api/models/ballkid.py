@@ -594,6 +594,9 @@ class Ballkid(models.Model):
         elif field == "is_active":
             self.is_active = value
 
+        elif field == "is_banned":
+            self.is_banned = value
+
         elif field == "is_cut":
             self.handle_cut_history(value, self_cut=self_cut)
             self.is_cut = value
