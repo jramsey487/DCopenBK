@@ -306,8 +306,8 @@ export default function RatingDialog({
         <LoadingButton
           className={
             successAction === "draft"
-              ? "rating-dialog-action-btn rating-dialog-action-btn--success"
-              : "rating-dialog-action-btn"
+              ? "rating-dialog-action-btn rating-dialog-action-btn--success rating-dialog-save-draft-btn"
+              : "rating-dialog-action-btn rating-dialog-save-draft-btn"
           }
           loading={draftLoading}
           variant="outlined"
