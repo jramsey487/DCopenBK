@@ -211,35 +211,6 @@ export default function InactiveBallkidList(props) {
           sx={{ fontSize: 20, mr: 1, "& path": { strokeWidth: 1.2 } }}
         />
         <Typography variant="h6" sx={{ fontWeight: 600, fontSize: "1.1rem" }}>
-          Banned Ballcrew
-        </Typography>
-        &ensp;
-        <Typography variant="body1" sx={{ opacity: 0.6, fontWeight: 500 }}>
-          ({filterBallkids(banned, searchKeyword, filterGroup).length})
-        </Typography>
-      </Box>
-
-      {renderBallkids(
-        filterBallkids(banned, searchKeyword, filterGroup),
-        "banned",
-        layout,
-        setUpdated
-      )}
-
-      <Box
-        className="sxs ballkid-list-section-head"
-        sx={{
-          mt: 3,
-          alignItems: "center",
-          borderBottom: "1px solid",
-          borderColor: "divider",
-          pb: 1,
-        }}
-      >
-        <PersonRemoveOutlinedIcon
-          sx={{ fontSize: 20, mr: 1, "& path": { strokeWidth: 1.2 } }}
-        />
-        <Typography variant="h6" sx={{ fontWeight: 600, fontSize: "1.1rem" }}>
           Cut Ballkids
         </Typography>
         &ensp;
@@ -283,6 +254,36 @@ export default function InactiveBallkidList(props) {
         layout,
         setUpdated
       )}
+
+      <Box
+        className="sxs ballkid-list-section-head"
+        sx={{
+          mt: 3,
+          alignItems: "center",
+          borderBottom: "1px solid",
+          borderColor: "divider",
+          pb: 1,
+        }}
+      >
+        <PersonRemoveOutlinedIcon
+          sx={{ fontSize: 20, mr: 1, "& path": { strokeWidth: 1.2 } }}
+        />
+        <Typography variant="h6" sx={{ fontWeight: 600, fontSize: "1.1rem" }}>
+          Banned Ballcrew
+        </Typography>
+        &ensp;
+        <Typography variant="body1" sx={{ opacity: 0.6, fontWeight: 500 }}>
+          ({filterBallkids(banned, searchKeyword, filterGroup).length})
+        </Typography>
+      </Box>
+
+      {renderBallkids(
+        filterBallkids(banned, searchKeyword, filterGroup),
+        "banned",
+        layout,
+        setUpdated
+      )}
+
     </div>
   );
 }
