@@ -1024,12 +1024,19 @@ class PromoteApplicationView(APIView):
 
         # Seed the Wed/Thu roster from the application exactly once.
         # get_or_create preserves chairperson/volunteer edits on any later processing.
+        roster_year = (
+            Tournament.objects.filter(start_date__gte=timezone.localdate())
+            .order_by("start_date", "year")
+            .values_list("year", flat=True)
+            .first()
+            or get_current_year()
+        )
         initial_choice = getattr(application, "veteran_wed_thu_choice", "") or ""
         if initial_choice not in {"wed", "thu", "both"}:
             initial_choice = "unavailable"
         WedThuRoster.objects.get_or_create(
             ballkid=ballkid,
-            year=get_current_year(),
+            year=roster_year,
             defaults={
                 "availability": initial_choice,
                 "assignment": initial_choice if initial_choice in {"wed", "thu", "both"} else "unassigned",
