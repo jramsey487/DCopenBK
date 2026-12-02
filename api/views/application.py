@@ -51,6 +51,7 @@ from api.models.application import (
     TryoutReview,
 )
 from api.models.ballkid import Ballkid, SeasonParticipation
+from api.models.wed_thu_roster import WedThuRoster
 from api.utils.utils import get_current_year
 from api.utils.contact_email import get_tournament_contact_email
 from api.models.schedule import Tournament
@@ -1020,6 +1021,19 @@ class PromoteApplicationView(APIView):
                 ballkid_kwargs["image"] = image_url
 
             ballkid = Ballkid.objects.create(**ballkid_kwargs)
+
+        # Seed the Wed/Thu roster from the application exactly once.
+        # get_or_create preserves chairperson/volunteer edits on any later processing.
+        initial_choice = getattr(application, "veteran_wed_thu_choice", "") or ""
+        if initial_choice not in {"wed", "thu", "both"}:
+            initial_choice = "unavailable"
+        WedThuRoster.objects.get_or_create(
+            ballkid=ballkid,
+            defaults={
+                "availability": initial_choice,
+                "assignment": initial_choice if initial_choice in {"wed", "thu", "both"} else "unassigned",
+            },
+        )
 
         # Persist the "Additional Email Contact" (a parent, spouse, etc.)
         # onto the Ballkid so it's copied on ballcrew-wide emails year
