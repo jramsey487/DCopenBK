@@ -23,6 +23,7 @@ BALLKID_LIST_MODEL_FIELDS = (
     "is_cut",
     "cut_status",
     "is_active",
+    "is_banned",
     "is_checked_in",
     "current_team",
     "board_order",
