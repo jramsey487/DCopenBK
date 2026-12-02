@@ -87,7 +87,7 @@ class WedThuRosterTests(APITestCase):
     def test_availability_locks_after_monday_but_last_day_remains_editable(self):
         Tournament.objects.update_or_create(
             year=get_current_year(),
-            defaults={"start_date": timezone.localdate() + timedelta(days=1)},
+            defaults={"start_date": timezone.localdate() - timedelta(days=1)},
         )
         self.client.force_authenticate(user=self.volunteer_user)
         response = self.client.patch(
