@@ -59,7 +59,7 @@ export default function MyWedThuAvailabilityCard() {
       setData(result);
       setAvailability(result.availability || "unavailable");
       setLastDay(result.last_day || "");
-      setMessage("Availability saved.");
+      setMessage(result.availability_update_rejected ? "Last day saved. Wed/Thu availability is locked; contact a chairperson for changes." : "Availability saved.");
     } catch (e) {
       setMessage(e.message || "Could not save your availability.");
       setIsError(true);
