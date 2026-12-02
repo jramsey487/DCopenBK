@@ -68,3 +68,18 @@ class TestUpdateBallkidIntegrity(APITestCase):
 
         self.second.refresh_from_db()
         self.assertEqual(self.second.comments, "second record")
+    def test_unassigning_ballkid_works_without_current_year_tournament(self):
+        self.second.is_checked_in = True
+        self.second.current_team = 1
+        self.second.save()
+        Tournament.objects.filter(year=get_current_year()).delete()
+
+        response = self.client.patch(
+            self.url,
+            {"ballkid_id": self.second.id, "current_team": 0},
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.second.refresh_from_db()
+        self.assertEqual(self.second.current_team, 0)
