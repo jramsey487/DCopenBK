@@ -291,7 +291,8 @@ export default function RatingDialog({
           calibrated across reviewers, see{" "}
           <Link
             target="_blank"
-            href="https://github.com/jtiosue/rcal/blob/master/report/review_calibration.pdf"
+            rel="noopener noreferrer"
+            href="/docs/review_calibration.pdf"
           >
             here
           </Link>
