@@ -18,7 +18,7 @@ const ballkidTabs = [
   { label: "Teams", url: "/teams" },
   { label: "Schedule", url: "/schedule" },
   { label: "Tickets", url: "/tickets" },
-  { label: "Handbook", url: "/handbook" },
+  { label: "Reference", url: "/reference" },
 ];
 
 const captainTabs = [
@@ -27,8 +27,8 @@ const captainTabs = [
   { label: "Schedule", url: "/schedule" },
   { label: "Daily", url: "/nightly-brief", subtabs: [{ label: "Nightly Notes", url: "/nightly-brief" }] },
   { label: "Tickets", url: "/tickets" },
+  { label: "Reference", url: "/reference" },
   { label: "Tryout Review", url: "/tryout-review" },
-  { label: "Handbook", url: "/handbook" },
   {
     label: "Ratings",
     url: "/rate-by-name",
@@ -47,7 +47,6 @@ const chairpersonTabs = [
     url: "/applications",
     subtabs: [
       { label: "Apply", url: "/apply" },
-      { label: "Ball Crew Handbook", url: "/handbook" },
       { label: "Application Launch", url: "/application-launch" },
       { label: "Review Applications", url: "/applications" },
       { label: "Submit Tryout Review", url: "/tryout-review" },
@@ -104,6 +103,7 @@ const chairpersonTabs = [
     ],
   },
   { label: "Tickets", url: "/tickets" },
+  { label: "Reference", url: "/reference" },
   {
     label: "Admin Tools",
     url: "/database-query",

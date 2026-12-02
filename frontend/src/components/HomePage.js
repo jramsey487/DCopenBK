@@ -55,6 +55,7 @@ import ApplicationLaunchPage from "./applications/ApplicationLaunchPage";
 import TryoutReviewPage from "./applications/TryoutReviewPage";
 import ShiftGroupsPage from "./applications/ShiftGroupsPage";
 import HandbookPage from "./applications/HandbookPage";
+import ReferencePage from "./ReferencePage";
 import TriviaPage from "./applications/TriviaPage";
 
 import { useToken, getLocalStorage, getIsSuperuser, useIsMobile } from "./Utils";
@@ -117,6 +118,7 @@ function chairpersonRoutes(isMobile, setToken) {
         }
       />
       <Route path="/tickets" element={<TicketsPage />} />
+      <Route path="/reference" element={<ReferencePage />} />
       <Route
         path="/tournament-settings"
         element={<TournamentSettings />}
@@ -152,6 +154,7 @@ function captainRoutes(setToken) {
       <Route path="/settings" element={<AccountSettings />} />
       <Route path="/teams" element={<TeamsPage />} />
       <Route path="/tickets" element={<TicketsPage />} />
+      <Route path="/reference" element={<ReferencePage />} />
       <Route path="/tryout-review" element={<TryoutReviewPage />} />
       <Route path="/handbook" element={<HandbookPage />} />
       <Route path="/apply" element={<ApplicationPage />} />
@@ -173,6 +176,7 @@ function ballkidRoutes(setToken) {
       <Route path="/settings" element={<AccountSettings />} />
       <Route path="/teams" element={<TeamsPage />} />
       <Route path="/tickets" element={<TicketsPage />} />
+      <Route path="/reference" element={<ReferencePage />} />
       <Route path="/handbook" element={<HandbookPage />} />
       <Route path="/apply" element={<ApplicationPage />} />
       <Route path="*" element={<RouteNotFound />} />
@@ -186,6 +190,7 @@ function ticketingRoutes(setToken) {
       <Route exact path="/" element={<TicketsPage />} />
       <Route path="/login" element={<LoginPage setToken={setToken} />} />
       <Route path="/tickets" element={<TicketsPage />} />
+      <Route path="/reference" element={<ReferencePage />} />
       <Route path="/handbook" element={<HandbookPage />} />
       <Route path="/apply" element={<ApplicationPage />} />
       <Route path="*" element={<RouteNotFound />} />
@@ -198,6 +203,7 @@ function loggedOutRoutes(setToken) {
     <Routes>
       <Route path="/apply" element={<ApplicationPage />} />
       <Route path="/handbook" element={<HandbookPage />} />
+      <Route path="/reference" element={<ReferencePage />} />
       <Route path="/forgot-password" element={<ForgotPasswordPage />} />
       <Route path="/reset-password/:uid/:token" element={<ResetPassword />} />
       <Route path="/reset-email-sent" element={<ResetEmailSent />} />

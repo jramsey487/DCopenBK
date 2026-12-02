@@ -20,6 +20,7 @@ import {
   NavIconLogout,
   NavIconTickets,
   NavIconApplications,
+  NavIconReference,
 } from "./MobileNavIcons";
 import "./mobile-nav-drawer.css";
 
@@ -90,7 +91,6 @@ function getNavSections(group, isSuperuser = false) {
     Icon: NavIconApplications,
     items: [
       { label: "Apply", url: "/apply" },
-      { label: "Ball Crew Handbook", url: "/handbook" },
       { label: "Application Launch", url: "/application-launch" },
       { label: "Review Applications", url: "/applications" },
       { label: "Submit Tryout Review", url: "/tryout-review" },
@@ -102,10 +102,10 @@ function getNavSections(group, isSuperuser = false) {
     url: "/tryout-review",
     Icon: NavIconApplications,
   };
-  const handbook = {
-    label: "Handbook",
-    url: "/handbook",
-    Icon: NavIconApplications,
+  const reference = {
+    label: "Reference",
+    url: "/reference",
+    Icon: NavIconReference,
   };
   const teamsChairperson = {
     label: "Teams",
@@ -190,18 +190,18 @@ function getNavSections(group, isSuperuser = false) {
   };
 
   if (isSuperuser || group === "chairperson") {
-    return [applicationsChairperson, list, teamsChairperson, schedule, daily, ratingsChairperson, leaderboards, tickets, adminTools];
+    return [applicationsChairperson, list, teamsChairperson, schedule, daily, ratingsChairperson, leaderboards, tickets, reference, adminTools];
   }
 
   switch (group) {
     case "chairperson":
-      return [applicationsChairperson, list, teamsChairperson, schedule, daily, ratingsChairperson, leaderboards, tickets, adminTools];
+      return [applicationsChairperson, list, teamsChairperson, schedule, daily, ratingsChairperson, leaderboards, tickets, reference, adminTools];
     case "captain":
-      return [listByName, teamsBallkidCaptain, schedule, daily, tickets, tryoutReviewCaptain, ratingsCaptain];
+      return [listByName, teamsBallkidCaptain, schedule, daily, tickets, reference, tryoutReviewCaptain, ratingsCaptain];
     case "ticketing":
       return [tickets];
     default:
-      return [listByName, teamsBallkidCaptain, schedule, tickets];
+      return [listByName, teamsBallkidCaptain, schedule, tickets, reference];
   }
 }
 
