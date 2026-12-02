@@ -77,7 +77,12 @@ def _day_conflicts(roster, last_day):
 
 
 def _tournament_and_deadline():
-    tournament = Tournament.objects.filter(year=get_current_year()).first()
+    today = timezone.localdate()
+    tournament = (
+        Tournament.objects.filter(start_date__gte=today).order_by("start_date", "year").first()
+        or Tournament.objects.filter(year=get_current_year()).first()
+        or Tournament.objects.order_by("-year").first()
+    )
     if not tournament or not tournament.start_date:
         return tournament, None, None
     deadline = tournament.start_date - timedelta(days=1)
