@@ -76,7 +76,8 @@ class Ballkid(models.Model):
         max_length=10, choices=POSITION.choices, default=POSITION.B
     )
 
-    # Ballkid status
+    # Ballcrew status: banning is an eligibility restriction, not an evaluation result.
+    is_banned = models.BooleanField(default=False)
     is_cut = models.BooleanField(default=False)
     cut_status = models.CharField(max_length=20, choices=CUT_STATUS.choices, blank=True)
     # Archive ballkids from previous years. This refers to if the
@@ -592,6 +593,9 @@ class Ballkid(models.Model):
 
         elif field == "is_active":
             self.is_active = value
+
+        elif field == "is_banned":
+            self.is_banned = value
 
         elif field == "is_cut":
             self.handle_cut_history(value, self_cut=self_cut)

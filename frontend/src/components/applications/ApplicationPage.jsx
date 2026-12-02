@@ -362,6 +362,7 @@ export default function ApplicationPage() {
   const isEditing = Boolean(editToken);
 
   const [applicationsOpen, setApplicationsOpen] = useState(null);
+  const [applicantBanned, setApplicantBanned] = useState(false);
   const [contactEmail, setContactEmail] = useState("");
   const [tournamentStartDate, setTournamentStartDate] = useState(null);
   const [minimumAge, setMinimumAge] = useState(null);
@@ -430,6 +431,7 @@ export default function ApplicationPage() {
       .then((res) => res.json())
       .then((data) => {
         setApplicationsOpen(Boolean(data.is_open));
+        setApplicantBanned(Boolean(data.applicant_banned));
         setContactEmail(data.contact_email || "");
         setTournamentStartDate(
           data.tournament_start_date || null
@@ -605,6 +607,11 @@ export default function ApplicationPage() {
 
       if (!response.ok) {
         const data = await response.json();
+        if (data.code === "BALLCREW_BANNED") {
+          setApplicantBanned(true);
+          setErrors({});
+          return;
+        }
         setErrors(data);
         return;
       }
@@ -683,6 +690,31 @@ export default function ApplicationPage() {
         </Typography>
 
         <Typography>{editLockedReason}</Typography>
+      </Paper>
+    );
+  }
+
+  if (!isEditing && applicantBanned) {
+    return (
+      <Paper
+        sx={{
+          p: 4,
+          maxWidth: 600,
+          mx: "auto",
+          mt: 4,
+        }}
+      >
+        <Typography variant="h5" gutterBottom>
+          Application unavailable
+        </Typography>
+        <Typography sx={{ mb: 2 }}>
+          You are currently not eligible to submit an application for the DC Open
+          Ballcrew program.
+        </Typography>
+        <Typography color="text.secondary">
+          If you believe this is an error, please contact the ballcrew program
+          administration.
+        </Typography>
       </Paper>
     );
   }

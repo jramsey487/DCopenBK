@@ -583,7 +583,7 @@ class BallkidsList(generics.ListAPIView):
     def get_queryset(self):
         pk = self.kwargs.get("pk")
         ballkids = _list_ballkids_queryset(
-            Ballkid.objects.filter(is_active=True).order_by(
+            Ballkid.objects.filter(is_active=True, is_banned=False).order_by(
                 "last_name", "first_name"
             )
         )
@@ -598,7 +598,7 @@ class EmailsList(APIView):
 
     def get(self, request):
         ballkids = (
-            Ballkid.objects.filter(is_active=True, is_chairperson=False, is_cut=False)
+            Ballkid.objects.filter(is_active=True, is_chairperson=False, is_cut=False, is_banned=False)
             .select_related("user", "additional_contact")
             .order_by("last_name", "first_name")
         )
@@ -640,7 +640,7 @@ class SelfCutList(generics.ListAPIView):
             (timezone.localtime() - timedelta(hours=MATCHES_START_HOUR)), "%A"
         )
         updated = Ballkid.objects.filter(
-            is_active=True, is_cut=False, last_day=current_day
+            is_active=True, is_cut=False, is_banned=False, last_day=current_day
         ).update(cut_status=CUT_STATUS.SELF_CUT)
         if updated:
             logger.info(
@@ -653,7 +653,7 @@ class SelfCutList(generics.ListAPIView):
         # and manually indicated
         self_cuts = _list_ballkids_queryset(
             Ballkid.objects.filter(
-                is_active=True, is_cut=False, cut_status=CUT_STATUS.SELF_CUT
+                is_active=True, is_cut=False, is_banned=False, cut_status=CUT_STATUS.SELF_CUT
             ).order_by(
                 "-is_captain",
                 "last_name",
@@ -688,7 +688,7 @@ class BallkidsSortedList(generics.ListAPIView):
         )
 
         ballkids = _list_ballkids_queryset(
-            Ballkid.objects.filter(is_active=True, is_cut=False).order_by(
+            Ballkid.objects.filter(is_active=True, is_cut=False, is_banned=False).order_by(
                 "board_order",
                 "-is_chairperson",
                 "-is_captain",
@@ -723,7 +723,7 @@ class BallkidsInactiveList(generics.ListAPIView):
 
     def get_queryset(self):
         return _list_ballkids_queryset(
-            Ballkid.objects.filter(Q(is_active=False) | Q(is_cut=True)).order_by(
+            Ballkid.objects.filter(Q(is_active=False) | Q(is_cut=True) | Q(is_banned=True)).order_by(
                 "last_name", "first_name"
             )
         )
@@ -784,6 +784,7 @@ class GetBallkid(generics.RetrieveAPIView):
         "phone",
         "emergency_name",
         "emergency_phone",
+        "is_banned",
     )
     CAPTAIN_VISIBLE_FIELDS = ("age", "phone")
 
@@ -801,6 +802,10 @@ class GetBallkid(generics.RetrieveAPIView):
 
         if is_chairperson_or_superuser(user):
             return Response(data)
+
+        # Banned status is an internal eligibility flag; never expose it in
+        # regular ballcrew profile responses, including to the profile owner.
+        data.pop("is_banned", None)
 
         # Chairperson-only notes, hidden even from the ballkid they're about
         data.pop("comments", None)

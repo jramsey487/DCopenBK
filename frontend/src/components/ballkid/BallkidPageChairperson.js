@@ -100,6 +100,13 @@ const CHAIR_TABS = [
 ];
 
 function profileHeaderStatus(ballkid) {
+  if (ballkid.is_banned) {
+    return (
+      <span className="ballkid-profile-status ballkid-profile-status--cut">
+        Banned
+      </span>
+    );
+  }
   if (ballkid.is_cut) {
     return (
       <span className="ballkid-profile-status ballkid-profile-status--cut">
@@ -122,7 +129,7 @@ function profileHeaderActions(
   setErrorMsg,
   setSuccessMsg
 ) {
-  if (ballkid.is_cut || !ballkid.is_active) {
+  if (ballkid.is_banned || ballkid.is_cut || !ballkid.is_active) {
     return null;
   }
   return (
@@ -139,7 +146,7 @@ function profileOverflowMenu(ballkid, setUpdated) {
   const isCut = isBallkidCut(ballkid);
   const isActive = ballkid.is_active === true || ballkid.is_active === "true";
 
-  return isCut || !isActive ? (
+  return ballkid.is_banned || isCut || !isActive ? (
     <InactiveOverflowMenu ballkid={ballkid} setUpdated={setUpdated} />
   ) : (
     <ActiveOverflowMenu ballkid={ballkid} setUpdated={setUpdated} />
@@ -1000,6 +1007,22 @@ function ActiveOverflowMenu(props) {
         transformOrigin={{ horizontal: "right", vertical: "top" }}
         anchorOrigin={{ horizontal: "right", vertical: "bottom" }}
       >
+        <MenuItem
+          onClick={() => {
+            setAnchorEl(null);
+            updateBallkid(ballkid, { is_banned: !ballkid.is_banned })
+              .then(() => props.setUpdated(true))
+              .catch((error) => window.alert(error.message));
+          }}
+        >
+          <ListItemIcon>
+            <Dangerous fontSize="small" />
+          </ListItemIcon>
+          <ListItemText>
+            {ballkid.is_banned ? "Remove Ban" : "Ban Ballcrew"}
+          </ListItemText>
+        </MenuItem>
+
         {ballkid.is_captain ? (
           <MenuItem
             onClick={() => {
@@ -1064,6 +1087,7 @@ function ActiveOverflowMenu(props) {
 
 function InactiveOverflowMenu(props) {
   const ballkid = props.ballkid;
+  const isActive = ballkid.is_active === true || ballkid.is_active === "true";
   const [anchorEl, setAnchorEl] = useState(null);
 
   return (
@@ -1094,6 +1118,22 @@ function InactiveOverflowMenu(props) {
         transformOrigin={{ horizontal: "right", vertical: "top" }}
         anchorOrigin={{ horizontal: "right", vertical: "bottom" }}
       >
+        <MenuItem
+          onClick={() => {
+            setAnchorEl(null);
+            updateBallkid(ballkid, { is_banned: !ballkid.is_banned })
+              .then(() => props.setUpdated(true))
+              .catch((error) => window.alert(error.message));
+          }}
+        >
+          <ListItemIcon>
+            <Dangerous fontSize="small" />
+          </ListItemIcon>
+          <ListItemText>
+            {ballkid.is_banned ? "Remove Ban" : "Ban Ballcrew"}
+          </ListItemText>
+        </MenuItem>
+
         {String(ballkid.is_cut) === "true" ? (
           <MenuItem
             onClick={() => {
@@ -1107,7 +1147,7 @@ function InactiveOverflowMenu(props) {
             </ListItemIcon>
             <ListItemText>Un-cut</ListItemText>
           </MenuItem>
-        ) : (
+        ) : !isActive ? (
           <MenuItem
             onClick={() => {
               setAnchorEl(null);
@@ -1120,7 +1160,7 @@ function InactiveOverflowMenu(props) {
             </ListItemIcon>
             <ListItemText>Un-archive</ListItemText>
           </MenuItem>
-        )}
+        ) : null}
       </Menu>
     </Box>
   );
