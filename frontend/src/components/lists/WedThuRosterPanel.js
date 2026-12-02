@@ -22,7 +22,13 @@ const ASSIGNMENTS = [
   ["thu", "Thursday"],
   ["both", "Both"],
 ];
-const AVAILABILITY = [\n  ["unavailable", "Unavailable"],\n  ["wed", "Wednesday"],\n  ["thu", "Thursday"],\n  ["both", "Both days"],\n];\nconst LAST_DAYS = [
+const AVAILABILITY = [
+  ["unavailable", "Unavailable"],
+  ["wed", "Wednesday"],
+  ["thu", "Thursday"],
+  ["both", "Both days"],
+];
+const LAST_DAYS = [
   ["", "Not set"],
   ["Monday", "Monday"],
   ["Tuesday", "Tuesday"],
