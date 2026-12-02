@@ -54,7 +54,7 @@ export default function MyWedThuAvailabilityCard() {
     try {
       const result = await api("/api/my-wed-thu-availability", {
         method: "PATCH",
-        body: { availability, last_day: lastDay },
+        body: { ...(data?.availability_locked ? {} : { availability }), last_day: lastDay },
       });
       setData(result);
       setAvailability(result.availability || "unavailable");
