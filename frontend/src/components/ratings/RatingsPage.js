@@ -123,7 +123,7 @@ export default function RatingsPage() {
           <Link
             target="_blank"
             rel="noopener noreferrer"
-            href="https://github.com/jtiosue/rcal/blob/master/report/review_calibration.pdf"
+            href="/docs/review_calibration.pdf"
           >
             here
           </Link>
