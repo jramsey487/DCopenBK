@@ -86,7 +86,7 @@ def _tournament_and_deadline():
     )
     if not tournament or not tournament.start_date:
         return tournament, None, None
-    deadline = tournament.start_date - timedelta(days=1)
+    deadline = tournament.start_date - timedelta(days=tournament.start_date.weekday())
     zone = ZoneInfo(tournament.timezone or "America/New_York")
     local_today = timezone.now().astimezone(zone).date()
     return tournament, deadline, local_today
