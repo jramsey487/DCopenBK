@@ -66,7 +66,7 @@ def _day_conflicts(roster, last_day):
     )
     for day in sorted(assignment_days):
         if day not in available_days:
-            conflicts.append(f"Assigned {day.title()} but volunteer availability does not include it.")
+            conflicts.append(f"Assigned {{'wed': 'Wednesday', 'thu': 'Thursday'}[day]} but volunteer availability does not include it.")
     if last_day and last_day in DAY_INDEX and last_day != "End":
         last_index = DAY_INDEX[last_day]
         if "wed" in assignment_days and last_index < DAY_INDEX["Wednesday"]:
@@ -164,6 +164,10 @@ class WedThuRosterView(APIView):
                 "wednesday": wed_count,
                 "thursday": thu_count,
                 "unique": sum(1 for row in rows if row["assignment"] != "unassigned"),
+                "both": sum(1 for row in rows if row["assignment"] == "both"),
+                "wednesday_only": sum(1 for row in rows if row["assignment"] == "wed"),
+                "thursday_only": sum(1 for row in rows if row["assignment"] == "thu"),
+                "unassigned": sum(1 for row in rows if row["assignment"] == "unassigned"),
                 "capacity_per_day": DAY_CAPACITY,
                 "wednesday_remaining": DAY_CAPACITY - wed_count,
                 "thursday_remaining": DAY_CAPACITY - thu_count,
