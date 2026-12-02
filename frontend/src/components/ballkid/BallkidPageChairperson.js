@@ -20,6 +20,7 @@ import TableCell from "@mui/material/TableCell";
 import TableHead from "@mui/material/TableHead";
 import CircularProgress from "@mui/material/CircularProgress";
 import Tooltip from "@mui/material/Tooltip";
+import Rating from "@mui/material/Rating";
 import Add from "@mui/icons-material/Add";
 
 import LoadingButton from "@mui/lab/LoadingButton/LoadingButton";
@@ -58,6 +59,7 @@ import {
   DraftRatingButton,
   toPercent,
   getTimeStr,
+  getCurrentYear,
 } from "../Utils";
 import {
   ProfilePageShell,
@@ -623,65 +625,284 @@ function renderRatingsCaptainSection(ballkid, ballkidGroup, params) {
 
 function renderRatingsBallkidSection(ballkid, params) {
   return (
-    <Grid item xs={12} lg={5.5} sx={{ mx: 1 }}>
-      <Button
-        size="small"
-        variant="outlined"
-        component={RouterLink}
-        to={`/ratings?ratee=${ballkid.id}`}
-        endIcon={<Shortcut />}
-        sx={{ my: 1, mr: 1 }}
-      >
-        View all {params.num_ratee_ratings} rating(s) for this ballkid
-      </Button>
-      <Button
-        size="small"
-        variant="outlined"
-        component={RouterLink}
-        to={`/my-ratings?ratee=${ballkid.id}`}
-        endIcon={<Shortcut />}
-        sx={{ my: 1 }}
-      >
-        View my {ballkid.num_my_ratings} rating(s) for this ballkid
-      </Button>
+    <>
+      <Grid item xs={12} lg={5.5} sx={{ mx: 1 }}>
+        {params.ratee_improvement == null ? (
+          <Typography color="text.secondary" variant="body2">
+            Calibration statistics are not available yet.
+          </Typography>
+        ) : (
+          <>
+            {params.num_ratee_ratings >= NUM_RATINGS_WARNING_THRESHOLD &&
+            params.num_raters >= NUM_RATERS_WARNING_THRESHOLD ? (
+              ""
+            ) : (
+              <Alert severity="warning" sx={{ my: 1 }}>
+                Note: This ballkid only had {params.num_raters} rater(s) and
+                received a total of {params.num_ratee_ratings} rating(s).
+              </Alert>
+            )}
+            <Typography variant="body1">
+              Ballkid calibrated average:{" "}
+              {Number(params.ratee_calibrated_avg).toFixed(3)}
+            </Typography>
+            <Typography variant="body1">
+              Ballkid calibrated standard deviation:{" "}
+              {Number(params.ratee_calibrated_stdev).toFixed(3)}
+            </Typography>
+            <Typography variant="body1">
+              Ballkid improvement: {Number(params.ratee_improvement).toFixed(3)}
+            </Typography>
+            <Typography variant="body1">
+              Ballkid offset: {Number(params.ratee_offset).toFixed(3)}
+            </Typography>
 
-      {params.ratee_improvement == null ? (
-        ""
-      ) : (
-        <div>
-          {params.num_ratee_ratings >= NUM_RATINGS_WARNING_THRESHOLD &&
-          params.num_raters >= NUM_RATERS_WARNING_THRESHOLD ? (
-            ""
-          ) : (
-            <Alert severity="warning" sx={{ my: 1 }}>
-              Note: This ballkid only had {params.num_raters} rater(s) and
-              received a total of {params.num_ratee_ratings} rating(s).
-            </Alert>
-          )}
-          <Typography variant="body1">
-            Ballkid calibrated average:{" "}
-            {Number(params.ratee_calibrated_avg).toFixed(3)}
-          </Typography>
-          <Typography variant="body1">
-            Ballkid calibrated standard deviation:{" "}
-            {Number(params.ratee_calibrated_stdev).toFixed(3)}
-          </Typography>
-          <Typography variant="body1">
-            Ballkid improvement: {Number(params.ratee_improvement).toFixed(3)}
-          </Typography>
-          <Typography variant="body1">
-            Ballkid offset: {Number(params.ratee_offset).toFixed(3)}
-          </Typography>
-
-          <BallkidParamsChart
-            offset={params.ratee_offset}
-            improvement={params.ratee_improvement}
-            sx={{ mb: 2 }}
-          />
-        </div>
-      )}
-    </Grid>
+            <BallkidParamsChart
+              offset={params.ratee_offset}
+              improvement={params.ratee_improvement}
+              sx={{ mb: 2 }}
+            />
+          </>
+        )}
+      </Grid>
+      <Grid item xs={12}>
+        <BallkidRatingsList ballkid={ballkid} />
+      </Grid>
+    </>
   );
+}
+
+function BallkidRatingsList({ ballkid }) {
+  const [mode, setMode] = useState("all");
+  const [ratings, setRatings] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  const myBallkidId = getBallkidId();
+
+  useEffect(() => {
+    let cancelled = false;
+
+    if (mode === "my" && myBallkidId == null) {
+      setRatings([]);
+      setLoading(false);
+      setError("");
+      return undefined;
+    }
+
+    setLoading(true);
+    setError("");
+
+    const endpoint =
+      mode === "my"
+        ? `/api/my-ratings/${myBallkidId}`
+        : `/api/ratings/${getCurrentYear()}`;
+
+    api(endpoint)
+      .then((data) => {
+        if (cancelled) return;
+        const targetId = Number(ballkid.id);
+        const matchingRatings = (Array.isArray(data) ? data : [])
+          .filter((rating) => Number(rating.ratee) === targetId)
+          .sort((a, b) => {
+            const dateOrder = String(b.date || "").localeCompare(
+              String(a.date || "")
+            );
+            return dateOrder || Number(b.id) - Number(a.id);
+          });
+        setRatings(matchingRatings);
+      })
+      .catch((requestError) => {
+        if (!cancelled) {
+          setRatings([]);
+          setError(requestError.message || "Could not load ratings.");
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [ballkid.id, mode, myBallkidId]);
+
+  const formatDate = (date) => {
+    if (!date) return "";
+    const parsed = new Date(`${date}T12:00:00`);
+    return Number.isNaN(parsed.getTime())
+      ? date
+      : parsed.toLocaleDateString(undefined, {
+          month: "short",
+          day: "numeric",
+          year: "numeric",
+        });
+  };
+
+  const categories = [
+    ["athleticism_rating", "Athleticism"],
+    ["rolling_rating", "Rolling"],
+    ["awareness_rating", "Awareness"],
+    ["decision_rating", "Decision-making"],
+    ["effort_rating", "Effort"],
+  ];
+
+  return (
+    <Box sx={{ mt: 1, width: "100%" }}>
+      <Box
+        sx={{
+          display: "flex",
+          flexWrap: "wrap",
+          alignItems: "center",
+          gap: 1,
+          mb: 2,
+        }}
+      >
+        <Button
+          size="small"
+          variant={mode === "all" ? "contained" : "outlined"}
+          onClick={() => setMode("all")}
+        >
+          All ratings ({paramsCount(ballkid.num_ratings_received)})
+        </Button>
+        <Button
+          size="small"
+          variant={mode === "my" ? "contained" : "outlined"}
+          onClick={() => setMode("my")}
+        >
+          My ratings ({Number(ballkid.num_my_ratings) || 0})
+        </Button>
+        <Typography variant="body2" color="text.secondary" sx={{ ml: "auto" }}>
+          {loading ? "Loading…" : `${ratings.length} rating(s)`}
+        </Typography>
+      </Box>
+
+      {error ? (
+        <Alert severity="error" sx={{ mb: 2 }}>
+          {error}
+        </Alert>
+      ) : null}
+
+      {loading ? (
+        <Box sx={{ display: "flex", justifyContent: "center", py: 3 }}>
+          <CircularProgress size={28} />
+        </Box>
+      ) : mode === "my" && myBallkidId == null ? (
+        <Typography color="text.secondary" variant="body2">
+          Link a ballkid profile to your login to view your ratings for this
+          ballkid.
+        </Typography>
+      ) : ratings.length === 0 ? (
+        <Box
+          sx={{
+            border: 1,
+            borderColor: "divider",
+            borderRadius: 2,
+            px: 2,
+            py: 3,
+            textAlign: "center",
+          }}
+        >
+          <Typography color="text.secondary" variant="body2">
+            {mode === "my"
+              ? "You haven't submitted a rating for this ballkid this season."
+              : "No ratings for this ballkid this season."}
+          </Typography>
+        </Box>
+      ) : (
+        <Box sx={{ display: "grid", gap: 1.5 }}>
+          {ratings.map((rating) => (
+            <Box
+              key={rating.id}
+              sx={{
+                border: 1,
+                borderColor: "divider",
+                borderRadius: 2,
+                p: { xs: 1.5, sm: 2 },
+                backgroundColor: "background.paper",
+              }}
+            >
+              <Box
+                sx={{
+                  display: "flex",
+                  flexWrap: "wrap",
+                  alignItems: "center",
+                  gap: 1,
+                  mb: 1,
+                }}
+              >
+                <Typography variant="subtitle2" sx={{ fontWeight: 600 }}>
+                  {rating.rater_name || "Ballcrew reviewer"}
+                </Typography>
+                <Typography variant="body2" color="text.secondary">
+                  {formatDate(rating.date)}
+                </Typography>
+                {rating.status && rating.status !== "Complete" ? (
+                  <Typography variant="caption" color="text.secondary">
+                    · {rating.status}
+                  </Typography>
+                ) : null}
+                <Box sx={{ display: "flex", alignItems: "center", gap: 0.5, ml: { sm: "auto" } }}>
+                  <Rating
+                    value={rating.rating == null ? null : Number(rating.rating)}
+                    precision={0.5}
+                    size="small"
+                    readOnly
+                  />
+                  <Typography variant="body2" fontWeight={600}>
+                    {rating.rating == null ? "—" : Number(rating.rating).toFixed(1)}
+                  </Typography>
+                </Box>
+              </Box>
+
+              <Box
+                sx={{
+                  display: "flex",
+                  flexWrap: "wrap",
+                  gap: { xs: 1, sm: 2 },
+                  mb: rating.comments ? 1 : 0,
+                }}
+              >
+                {categories.map(([field, label]) =>
+                  rating[field] == null ? null : (
+                    <Box key={field} sx={{ minWidth: 105 }}>
+                      <Typography variant="caption" color="text.secondary" display="block">
+                        {label}
+                      </Typography>
+                      <Box sx={{ display: "flex", alignItems: "center", gap: 0.25 }}>
+                        <Rating
+                          value={Number(rating[field])}
+                          precision={0.5}
+                          size="small"
+                          readOnly
+                        />
+                        <Typography variant="caption">
+                          {Number(rating[field]).toFixed(1)}
+                        </Typography>
+                      </Box>
+                    </Box>
+                  )
+                )}
+              </Box>
+
+              {rating.comments ? (
+                <Typography
+                  variant="body2"
+                  sx={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}
+                >
+                  {rating.comments}
+                </Typography>
+              ) : null}
+            </Box>
+          ))}
+        </Box>
+      )}
+    </Box>
+  );
+}
+
+function paramsCount(value) {
+  return Number.isFinite(Number(value)) ? Number(value) : 0;
 }
 
 function RatingSection({ ballkid }) {
