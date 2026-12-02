@@ -91,7 +91,7 @@ export default function WedThuRosterPanel() {
             </Alert>
           ))}
           <Typography variant="body2" color="text.secondary" sx={{ gridColumn: "1 / -1" }}>
-            {counts.unique} unique ballcrew assigned • target about 80 • 60 per day
+            {counts.unique} unique assigned (target about 80) • {counts.both} both days • {counts.wednesday_only} Wednesday only • {counts.thursday_only} Thursday only • {counts.unassigned} unassigned
           </Typography>
         </Box>
       ) : null}
