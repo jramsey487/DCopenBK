@@ -46,13 +46,28 @@ BALLKID_LIST_DEFER_FIELDS = (
 )
 
 
+def viewer_is_chairperson_or_superuser(request):
+    """Return and cache the chairperson-level list permission per request."""
+    if request is None:
+        return False
+
+    cache_attribute = "_ballkid_list_is_chairperson_or_superuser"
+    if hasattr(request, cache_attribute):
+        return getattr(request, cache_attribute)
+
+    user = getattr(request, "user", None)
+    result = is_chairperson_or_superuser(user)
+    setattr(request, cache_attribute, result)
+    return result
+
+
 def viewer_can_see_age(request):
     """Captains and chairpersons may see ages; regular ballcrew may not.
 
     Cache the decision on the request because this helper is called once per
-    serialized ballkid. Without the cache, each list item repeats the same
-    Django-group membership queries. With no request in the serializer
-    context (nested/internal use), hide age.
+    serialized ballkid. The chairperson check is shared with banned-status
+    visibility so list serialization does not repeat group queries per row.
+    With no request in serializer context, hide age.
     """
     if request is None:
         return False
@@ -64,7 +79,7 @@ def viewer_can_see_age(request):
     user = getattr(request, "user", None)
     can_see_age = False
     if user is not None and user.is_authenticated:
-        can_see_age = is_chairperson_or_superuser(user)
+        can_see_age = viewer_is_chairperson_or_superuser(request)
         if not can_see_age:
             can_see_age = user.groups.filter(name="captain").exists()
 
@@ -141,8 +156,7 @@ class BallkidListSerializer(serializers.ModelSerializer):
         request = self.context.get("request")
         if not viewer_can_see_age(request):
             data.pop("age", None)
-        user = getattr(request, "user", None)
-        if not is_chairperson_or_superuser(user):
+        if not viewer_is_chairperson_or_superuser(request):
             data.pop("is_banned", None)
         return data
 
