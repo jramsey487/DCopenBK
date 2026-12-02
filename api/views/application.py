@@ -1029,6 +1029,7 @@ class PromoteApplicationView(APIView):
             initial_choice = "unavailable"
         WedThuRoster.objects.get_or_create(
             ballkid=ballkid,
+            year=get_current_year(),
             defaults={
                 "availability": initial_choice,
                 "assignment": initial_choice if initial_choice in {"wed", "thu", "both"} else "unassigned",
