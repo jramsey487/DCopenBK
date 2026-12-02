@@ -21,6 +21,7 @@ import {
   CutStatusSectionMobile,
   SelfCutCardMobile,
 } from "./CutPageMobileAssign";
+import WedThuRosterPanel from "./WedThuRosterPanel";
 import "../teams/teams-page.css";
 
 function ActiveSectionMobile({ active, sections, patchCutBallkid }) {
@@ -142,6 +143,8 @@ export default function CutPageMobile() {
           />
         }
       />
+
+      <WedThuRosterPanel />
 
       <div className="teams-page-grid teams-chairperson-teams-grid cut-page-mobile-sections">
         {sections.map((section) => (
