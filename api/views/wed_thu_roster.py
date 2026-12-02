@@ -246,22 +246,29 @@ class MyWedThuAvailabilityView(APIView):
         if not ballkid:
             return Response({"detail": "No active ballcrew profile is linked."}, status=status.HTTP_404_NOT_FOUND)
         roster = _ensure_roster(ballkid)
+        availability_update_rejected = False
         if "availability" in request.data:
             availability = request.data.get("availability")
             if availability not in AVAILABILITY_VALUES:
                 return Response({"availability": "Invalid availability."}, status=status.HTTP_400_BAD_REQUEST)
             tournament, deadline, local_today = _tournament_and_deadline()
             if deadline is not None and local_today > deadline:
-                return Response(
-                    {"detail": "Wednesday/Thursday availability is locked. Please contact a chairperson to request a change."},
-                    status=status.HTTP_403_FORBIDDEN,
-                )
-            roster.availability = availability
-            roster.save(update_fields=["availability", "updated_at"])
+                if "last_day" not in request.data:
+                    return Response(
+                        {"detail": "Wednesday/Thursday availability is locked. Please contact a chairperson to request a change."},
+                        status=status.HTTP_403_FORBIDDEN,
+                    )
+                availability_update_rejected = True
+            else:
+                roster.availability = availability
+                roster.save(update_fields=["availability", "updated_at"])
         if "last_day" in request.data:
             last_day = request.data.get("last_day") or ""
             if last_day not in LAST_DAY_VALUES and last_day != "":
                 return Response({"last_day": "Invalid last day."}, status=status.HTTP_400_BAD_REQUEST)
             ballkid.last_day = last_day or None
             ballkid.save(update_fields=["last_day"])
-        return Response(_availability_payload(ballkid, roster))
+        payload = _availability_payload(ballkid, roster)
+        if availability_update_rejected:
+            payload["availability_update_rejected"] = True
+        return Response(payload)
