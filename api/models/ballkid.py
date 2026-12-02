@@ -18,6 +18,30 @@ import logging
 logger = logging.getLogger("api.ballkid")
 
 
+def _show_finals_teams_for_current_year():
+    """
+    Return whether finals teams are public for the current year.
+
+    During season setup, a Tournament row may not exist yet. In that case,
+    treat finals teams as hidden so ordinary Ballkid validation/team changes
+    can proceed without creating finals-history records.
+    """
+    year = get_current_year()
+    show_teams = Tournament.objects.filter(
+        year=year
+    ).values_list("show_finals_teams", flat=True).first()
+
+    if show_teams is None:
+        logger.warning(
+            "[Ballkid] No Tournament row for year %s; "
+            "defaulting show_finals_teams to False",
+            year,
+        )
+        return False
+
+    return show_teams
+
+
 class BallkidQuerySet(models.QuerySet):
     def exclude_ticketing(self):
         return self.exclude(user__groups__name="ticketing")
@@ -544,9 +568,7 @@ class Ballkid(models.Model):
             self.position = value
 
         elif field == "finals_position":
-            show_teams = Tournament.objects.get(
-                year=get_current_year()
-            ).show_finals_teams
+            show_teams = _show_finals_teams_for_current_year()
             self.handle_finals_history_position(value, show_teams)
             self.finals_position = value
 
@@ -562,9 +584,7 @@ class Ballkid(models.Model):
             self.current_team = value
 
         elif field == "finals_team":
-            show_teams = Tournament.objects.get(
-                year=get_current_year()
-            ).show_finals_teams
+            show_teams = _show_finals_teams_for_current_year()
             self.handle_finals_history_team(value, show_teams)
             if self.finals_team != value:
                 self.board_order = Ballkid.next_board_order(finals_team=value)
