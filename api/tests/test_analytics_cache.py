@@ -20,8 +20,10 @@ class AnalyticsCacheTests(SimpleTestCase):
             self.assertTrue(
                 analytics_cache.ensure_fresh("checkin", lambda: ran.append(True))
             )
+            # Inspect before restoring the real clock: LocMemCache calculates
+            # finite expiration from the mocked time during cache.set().
+            self.assertEqual(cache.get(analytics_cache._k("checkin", "at")), 100)
         self.assertEqual(ran, [True])
-        self.assertEqual(cache.get(analytics_cache._k("checkin", "at")), 100)
 
     def test_recent_result_is_reused(self):
         cache.set(analytics_cache._k("court", "at"), 100, None)
@@ -81,8 +83,27 @@ class AnalyticsCacheTests(SimpleTestCase):
                     lambda: (_ for _ in ()).throw(RuntimeError("recompute failed")),
                     max_age=10,
                 )
-        self.assertEqual(cache.get(analytics_cache._k("checkin", "at")), 100)
-        self.assertTrue(cache.get(analytics_cache._k("checkin", "dirty")))
+            # The retry's finite TTL is based on the mocked clock, so assert
+            # state before the real clock is restored.
+            self.assertEqual(cache.get(analytics_cache._k("checkin", "at")), 100)
+            self.assertTrue(cache.get(analytics_cache._k("checkin", "dirty")))
+
+
+    def test_analytics_state_uses_finite_cache_expiry(self):
+        with patch.object(cache, "set", wraps=cache.set) as cache_set:
+            analytics_cache.mark_stale("court")
+            with patch("api.utils.analytics_cache.time.time", return_value=100):
+                analytics_cache.ensure_fresh("court", lambda: None)
+
+        timeout_values = [
+            call.args[2] if len(call.args) > 2 else call.kwargs.get("timeout")
+            for call in cache_set.call_args_list
+        ]
+        self.assertTrue(timeout_values)
+        self.assertTrue(all(timeout is not None for timeout in timeout_values))
+        self.assertTrue(
+            all(timeout == analytics_cache.CACHE_ENTRY_TTL for timeout in timeout_values)
+        )
 
     def test_mark_stale_sets_dirty_flag(self):
         analytics_cache.mark_stale("checkin", "court")

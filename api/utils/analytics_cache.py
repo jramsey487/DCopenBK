@@ -33,8 +33,13 @@ from django.db.models.signals import post_delete, post_save
 
 logger = logging.getLogger("api.utils")
 
-PREFIX = "analytics"
+PREFIX = "analytics-v2"
 LOCK_SECONDS = 120
+
+# Avoid Django's DB cache `timeout=None` sentinel, which is represented by a
+# year-9999 expiry and can overflow PostgreSQL's timestamp conversion.
+# Analytics state is self-invalidating and can safely expire after 30 days.
+CACHE_ENTRY_TTL = 30 * 24 * 60 * 60
 
 # How long a failed calibration for one exact set of ratings is remembered, so
 # a leaderboard that gets opened repeatedly doesn't redo a doomed 10-second
@@ -56,7 +61,7 @@ def _k(name, field):
 
 def mark_stale(*names):
     for name in names:
-        cache.set(_k(name, "dirty"), True, None)
+        cache.set(_k(name, "dirty"), True, CACHE_ENTRY_TTL)
 
 
 def ensure_fresh(name, recompute, max_age=60, min_interval=5):
@@ -86,7 +91,7 @@ def ensure_fresh(name, recompute, max_age=60, min_interval=5):
         # Clear before computing so a write during the run re-marks it stale.
         cache.delete(_k(name, "dirty"))
         recompute()
-        cache.set(_k(name, "at"), time.time(), None)
+        cache.set(_k(name, "at"), time.time(), CACHE_ENTRY_TTL)
         return True
     except Exception:
         if dirty:
