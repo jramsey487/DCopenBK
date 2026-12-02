@@ -27,6 +27,7 @@ import LoadingButton from "@mui/lab/LoadingButton/LoadingButton";
 
 import MoreVert from "@mui/icons-material/MoreVert";
 import Dangerous from "@mui/icons-material/Dangerous";
+import PriorityHigh from "@mui/icons-material/PriorityHigh";
 import ArrowCircleUp from "@mui/icons-material/ArrowCircleUp";
 import ArrowCircleDown from "@mui/icons-material/ArrowCircleDown";
 import Archive from "@mui/icons-material/Archive";
@@ -1007,23 +1008,7 @@ function ActiveOverflowMenu(props) {
         transformOrigin={{ horizontal: "right", vertical: "top" }}
         anchorOrigin={{ horizontal: "right", vertical: "bottom" }}
       >
-        <MenuItem
-          onClick={() => {
-            setAnchorEl(null);
-            updateBallkid(ballkid, { is_banned: !ballkid.is_banned })
-              .then(() => props.setUpdated(true))
-              .catch((error) => window.alert(error.message));
-          }}
-        >
-          <ListItemIcon>
-            <Dangerous fontSize="small" />
-          </ListItemIcon>
-          <ListItemText>
-            {ballkid.is_banned ? "Remove Ban" : "Ban Ballcrew"}
-          </ListItemText>
-        </MenuItem>
-
-        {ballkid.is_captain ? (
+{ballkid.is_captain ? (
           <MenuItem
             onClick={() => {
               setAnchorEl(null);
@@ -1080,6 +1065,25 @@ function ActiveOverflowMenu(props) {
           </ListItemIcon>
           <ListItemText>Cut</ListItemText>
         </MenuItem>
+        <MenuItem
+          sx={{
+            color: "error.main",
+            "&:hover": { backgroundColor: "error.lighter" },
+          }}
+          onClick={() => {
+            setAnchorEl(null);
+            updateBallkid(ballkid, { is_banned: !ballkid.is_banned })
+              .then(() => props.setUpdated(true))
+              .catch((error) => window.alert(error.message));
+          }}
+        >
+          <ListItemIcon sx={{ color: "error.main !important" }}>
+            <PriorityHigh fontSize="small" />
+          </ListItemIcon>
+          <ListItemText>
+            {ballkid.is_banned ? "Remove Ban" : "Ban Ballcrew"}
+          </ListItemText>
+        </MenuItem>
       </Menu>
     </Box>
   );
@@ -1118,23 +1122,7 @@ function InactiveOverflowMenu(props) {
         transformOrigin={{ horizontal: "right", vertical: "top" }}
         anchorOrigin={{ horizontal: "right", vertical: "bottom" }}
       >
-        <MenuItem
-          onClick={() => {
-            setAnchorEl(null);
-            updateBallkid(ballkid, { is_banned: !ballkid.is_banned })
-              .then(() => props.setUpdated(true))
-              .catch((error) => window.alert(error.message));
-          }}
-        >
-          <ListItemIcon>
-            <Dangerous fontSize="small" />
-          </ListItemIcon>
-          <ListItemText>
-            {ballkid.is_banned ? "Remove Ban" : "Ban Ballcrew"}
-          </ListItemText>
-        </MenuItem>
-
-        {String(ballkid.is_cut) === "true" ? (
+{String(ballkid.is_cut) === "true" ? (
           <MenuItem
             onClick={() => {
               setAnchorEl(null);
@@ -1161,6 +1149,25 @@ function InactiveOverflowMenu(props) {
             <ListItemText>Un-archive</ListItemText>
           </MenuItem>
         ) : null}
+        <MenuItem
+          sx={{
+            color: "error.main",
+            "&:hover": { backgroundColor: "error.lighter" },
+          }}
+          onClick={() => {
+            setAnchorEl(null);
+            updateBallkid(ballkid, { is_banned: !ballkid.is_banned })
+              .then(() => props.setUpdated(true))
+              .catch((error) => window.alert(error.message));
+          }}
+        >
+          <ListItemIcon sx={{ color: "error.main !important" }}>
+            <PriorityHigh fontSize="small" />
+          </ListItemIcon>
+          <ListItemText>
+            {ballkid.is_banned ? "Remove Ban" : "Ban Ballcrew"}
+          </ListItemText>
+        </MenuItem>
       </Menu>
     </Box>
   );
