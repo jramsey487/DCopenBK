@@ -17,6 +17,7 @@ from api.views.action_log import *
 from api.views.season_rollover import *
 from api.views.daily_crew_briefing import DailyCrewBriefingView
 from api.views.self_checkout import UpdateMyCheckoutTime
+from api.views.wed_thu_roster import WedThuRosterView, MyWedThuAvailabilityView
 
 
 # Ballkid URLs
@@ -33,6 +34,9 @@ ballkid_urls = [
     path("get-ballkid/<int:pk>/<int:me>", GetBallkid.as_view(), name="get-ballkid-ratings"),
     path("update-ballkid", UpdateBallkid.as_view(), name="update-ballkid"),
     path("update-my-checkout-time", UpdateMyCheckoutTime.as_view(), name="update-my-checkout-time"),
+    path("wed-thu-roster", WedThuRosterView.as_view(), name="wed-thu-roster"),
+    path("wed-thu-roster/<int:pk>", WedThuRosterView.as_view(), name="wed-thu-roster-item"),
+    path("my-wed-thu-availability", MyWedThuAvailabilityView.as_view(), name="my-wed-thu-availability"),
     path("reorder-ballkids", ReorderBallkids.as_view(), name="reorder-ballkids"),
     path("checkout-all", CheckoutAll.as_view(), name="checkout-all"),
     path("cut-all", CutAll.as_view(), name="cut-all"),

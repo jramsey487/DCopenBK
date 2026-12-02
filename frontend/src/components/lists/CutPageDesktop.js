@@ -29,6 +29,7 @@ import { cut } from "../HelpMessages";
 import { api } from "../api";
 import { DraggableBallkidRow, DraggableBallkidRowTwoColumns, sortBallkidsByBoardOrder } from "../BallkidChip";
 import { TeamsChairpersonPageHeader } from "../teams/TeamsChairpersonShared";
+import WedThuRosterPanel from "./WedThuRosterPanel";
 import "../teams/teams-page.css";
 import "../ballkid-row.css";
 
@@ -594,6 +595,8 @@ export default function CutPageDesktop(props) {
           />
         }
       />
+
+      <WedThuRosterPanel />
 
       <Grid container className="justify-top teams-chairperson-split" spacing={2}>
         <Grid
