@@ -19,6 +19,7 @@ import { CheckinHistoryChart } from "./CheckinHistoryChart";
 import { api } from "../api";
 import { CHECKOUT_OPTIONS } from "../Consts";
 import { CaptainHistoryChart } from "./CaptainHistoryChart";
+import MyWedThuAvailabilityCard from "./MyWedThuAvailabilityCard";
 import {
   ProfilePageShell,
   ProfileLoadingState,
@@ -230,6 +231,8 @@ export default function MyProfile(props) {
               <ProfilePositionPills value={ballkid.preferred_position} />
             </ProfileInfoRow>
           </ProfileCard>
+
+          {ballkid.is_active ? <MyWedThuAvailabilityCard /> : null}
 
           {ballkid.is_checked_in ? (
             <ProfileCard title="Planned checkout time">
