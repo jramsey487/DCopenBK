@@ -1087,6 +1087,7 @@ function ActiveOverflowMenu(props) {
 
 function InactiveOverflowMenu(props) {
   const ballkid = props.ballkid;
+  const isActive = ballkid.is_active === true || ballkid.is_active === "true";
   const [anchorEl, setAnchorEl] = useState(null);
 
   return (
