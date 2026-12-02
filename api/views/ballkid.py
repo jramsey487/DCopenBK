@@ -803,6 +803,10 @@ class GetBallkid(generics.RetrieveAPIView):
         if is_chairperson_or_superuser(user):
             return Response(data)
 
+        # Banned status is an internal eligibility flag; never expose it in
+        # regular ballcrew profile responses, including to the profile owner.
+        data.pop("is_banned", None)
+
         # Chairperson-only notes, hidden even from the ballkid they're about
         data.pop("comments", None)
 
