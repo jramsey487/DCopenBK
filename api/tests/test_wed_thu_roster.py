@@ -48,6 +48,14 @@ class WedThuRosterTests(APITestCase):
         self.volunteer.refresh_from_db()
         self.assertFalse(self.volunteer.is_cut)
 
+        availability_response = self.chair_client.patch(
+            reverse("wed-thu-roster-item", args=[self.volunteer.pk]),
+            {"availability": "wed"},
+            format="json",
+        )
+        self.assertEqual(availability_response.status_code, status.HTTP_200_OK)
+        self.assertIn("Thursday", availability_response.data["conflicts"][0])
+
         listing = self.chair_client.get(self.roster_url)
         self.assertEqual(listing.status_code, status.HTTP_200_OK)
         self.assertEqual(listing.data["counts"]["wednesday"], 1)
@@ -99,10 +107,13 @@ class WedThuRosterTests(APITestCase):
 
         response = self.client.patch(
             self.my_url,
-            {"last_day": "Wednesday"},
+            {"availability": "wed", "last_day": "Wednesday"},
             format="json",
         )
         self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertTrue(response.data["availability_update_rejected"])
+        roster = WedThuRoster.objects.get(ballkid=self.volunteer)
+        self.assertEqual(roster.availability, "unavailable")
         self.volunteer.refresh_from_db()
         self.assertEqual(self.volunteer.last_day, "Wednesday")
 
