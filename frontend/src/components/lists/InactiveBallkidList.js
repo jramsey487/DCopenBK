@@ -4,6 +4,7 @@ import Typography from "@mui/material/Typography";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import PersonRemoveOutlinedIcon from "@mui/icons-material/PersonRemoveOutlined";
+import PriorityHighIcon from "@mui/icons-material/PriorityHigh";
 import ArchiveOutlinedIcon from "@mui/icons-material/ArchiveOutlined";
 
 import {
@@ -265,7 +266,7 @@ export default function InactiveBallkidList(props) {
           pb: 1,
         }}
       >
-        <PersonRemoveOutlinedIcon
+        <PriorityHighIcon
           sx={{ fontSize: 20, mr: 1, "& path": { strokeWidth: 1.2 } }}
         />
         <Typography variant="h6" sx={{ fontWeight: 600, fontSize: "1.1rem" }}>
