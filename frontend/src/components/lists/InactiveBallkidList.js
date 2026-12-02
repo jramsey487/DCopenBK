@@ -68,6 +68,33 @@ function renderUncutButton(ballkid, setUpdated) {
   );
 }
 
+function renderUnbanButton(ballkid, setUpdated) {
+  return (
+    <Button
+      className="teams-chairperson-team-btn teams-chairperson-team-btn--keep ballkid-list-action-btn"
+      variant="outlined"
+      size="small"
+      onMouseDown={(e) => e.stopPropagation()}
+      onClick={(e) => {
+        e.stopPropagation();
+        e.preventDefault();
+        api("/api/update-ballkid", {
+          method: "PATCH",
+          body: {
+            ballkid_id: ballkid.id,
+            is_banned: false,
+          },
+          invalidates: ["/api/list", "/api/sorted-list", "/api/inactive-list"],
+        })
+          .then(() => setUpdated(true))
+          .catch((err) => window.alert(err.message));
+      }}
+    >
+      Unban
+    </Button>
+  );
+}
+
 function renderBallkids(ballkids, section, layout, setUpdated) {
   return ballkids.length === 0 ? (
     <div className="ballkid-list-empty ballkid-list-section-content" style={{ textAlign: "left", marginBottom: "2rem" }}>
@@ -88,9 +115,16 @@ function renderBallkids(ballkids, section, layout, setUpdated) {
             ballkid={ballkid}
             renderAdditional={
               <Box textAlign="center" sx={{ mt: layout === "grid" ? 1 : 0 }}>
-                {section === "cut"
-                  ? renderUncutButton(ballkid, setUpdated)
-                  : renderUnarchiveButton(ballkid, setUpdated)}
+                {section === "banned" ? (
+                  <Box sx={{ display: "flex", alignItems: "center", gap: 1, justifyContent: "center", flexWrap: "wrap" }}>
+                    <Typography color="error.main" variant="caption" fontWeight={700}>
+                      BANNED
+                    </Typography>
+                    {renderUnbanButton(ballkid, setUpdated)}
+                  </Box>
+                ) : section === "cut" ? (
+                  renderUncutButton(ballkid, setUpdated)
+                ) : renderUnarchiveButton(ballkid, setUpdated)}
               </Box>
             }
           />
@@ -103,6 +137,7 @@ function renderBallkids(ballkids, section, layout, setUpdated) {
 export default function InactiveBallkidList(props) {
   const [archived, setArchived] = useState([]);
   const [cut, setCut] = useState([]);
+  const [banned, setBanned] = useState([]);
 
   const [searchKeyword, setSearchKeyword] = useState("");
   const [filterGroup, setFilterGroup] = useState();
@@ -115,10 +150,18 @@ export default function InactiveBallkidList(props) {
   useEffect(() => {
     api("/api/inactive-list")
       .then((data) => {
-        setArchived(data.filter((ballkid) => ballkid.is_active === false));
+        setBanned(data.filter((ballkid) => ballkid.is_banned === true));
+        setArchived(
+          data.filter(
+            (ballkid) => ballkid.is_active === false && ballkid.is_banned !== true
+          )
+        );
         setCut(
           data.filter(
-            (ballkid) => ballkid.is_active === true && ballkid.is_cut === true
+            (ballkid) =>
+              ballkid.is_active === true &&
+              ballkid.is_cut === true &&
+              ballkid.is_banned !== true
           )
         );
       })
@@ -153,6 +196,35 @@ export default function InactiveBallkidList(props) {
           />
         </div>
       </div>
+
+      <Box
+        className="sxs ballkid-list-section-head"
+        sx={{
+          mt: 3,
+          alignItems: "center",
+          borderBottom: "1px solid",
+          borderColor: "divider",
+          pb: 1,
+        }}
+      >
+        <PersonRemoveOutlinedIcon
+          sx={{ fontSize: 20, mr: 1, "& path": { strokeWidth: 1.2 } }}
+        />
+        <Typography variant="h6" sx={{ fontWeight: 600, fontSize: "1.1rem" }}>
+          Banned Ballcrew
+        </Typography>
+        &ensp;
+        <Typography variant="body1" sx={{ opacity: 0.6, fontWeight: 500 }}>
+          ({filterBallkids(banned, searchKeyword, filterGroup).length})
+        </Typography>
+      </Box>
+
+      {renderBallkids(
+        filterBallkids(banned, searchKeyword, filterGroup),
+        "banned",
+        layout,
+        setUpdated
+      )}
 
       <Box
         className="sxs ballkid-list-section-head"
