@@ -784,6 +784,7 @@ class GetBallkid(generics.RetrieveAPIView):
         "phone",
         "emergency_name",
         "emergency_phone",
+        "is_banned",
     )
     CAPTAIN_VISIBLE_FIELDS = ("age", "phone")
 
