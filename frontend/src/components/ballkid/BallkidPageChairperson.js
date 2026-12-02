@@ -129,7 +129,7 @@ function profileHeaderActions(
   setErrorMsg,
   setSuccessMsg
 ) {
-  if (ballkid.is_cut || !ballkid.is_active) {
+  if (ballkid.is_banned || ballkid.is_cut || !ballkid.is_active) {
     return null;
   }
   return (
@@ -146,7 +146,7 @@ function profileOverflowMenu(ballkid, setUpdated) {
   const isCut = isBallkidCut(ballkid);
   const isActive = ballkid.is_active === true || ballkid.is_active === "true";
 
-  return isCut || !isActive ? (
+  return ballkid.is_banned || isCut || !isActive ? (
     <InactiveOverflowMenu ballkid={ballkid} setUpdated={setUpdated} />
   ) : (
     <ActiveOverflowMenu ballkid={ballkid} setUpdated={setUpdated} />
@@ -1146,7 +1146,7 @@ function InactiveOverflowMenu(props) {
             </ListItemIcon>
             <ListItemText>Un-cut</ListItemText>
           </MenuItem>
-        ) : (
+        ) : !isActive ? (
           <MenuItem
             onClick={() => {
               setAnchorEl(null);
@@ -1159,7 +1159,7 @@ function InactiveOverflowMenu(props) {
             </ListItemIcon>
             <ListItemText>Un-archive</ListItemText>
           </MenuItem>
-        )}
+        ) : null}
       </Menu>
     </Box>
   );
