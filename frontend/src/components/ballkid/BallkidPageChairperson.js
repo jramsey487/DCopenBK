@@ -1183,7 +1183,12 @@ export default function BallkidPageChairperson(props) {
   const loadedPkRef = useRef(null);
 
   useEffect(() => {
-    if (myBallkidId === null || !Number.isFinite(pk)) {
+    // A superuser can inspect individual ballkid profiles without having
+    // a personal Ballkid record. The /me route still requires that link.
+    if (
+      !Number.isFinite(pk) ||
+      (myBallkidId === null && !(isSuperuser && !onMeRoute))
+    ) {
       setLoadState("no_link");
       setBallkid(null);
       loadedPkRef.current = null;
@@ -1197,7 +1202,12 @@ export default function BallkidPageChairperson(props) {
       setBallkid(null);
     }
 
-    api(`/api/get-ballkid/${pk}/${myBallkidId}`)
+    const profileUrl =
+      myBallkidId == null
+        ? `/api/get-ballkid/${pk}`
+        : `/api/get-ballkid/${pk}/${myBallkidId}`;
+
+    api(profileUrl)
       .then((data) => {
         if (attempt !== loadAttempt.current) {
           return;
