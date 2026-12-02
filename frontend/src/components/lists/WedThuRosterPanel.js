@@ -22,7 +22,7 @@ const ASSIGNMENTS = [
   ["thu", "Thursday"],
   ["both", "Both"],
 ];
-const LAST_DAYS = [
+const AVAILABILITY = [\n  ["unavailable", "Unavailable"],\n  ["wed", "Wednesday"],\n  ["thu", "Thursday"],\n  ["both", "Both days"],\n];\nconst LAST_DAYS = [
   ["", "Not set"],
   ["Monday", "Monday"],
   ["Tuesday", "Tuesday"],
@@ -101,7 +101,7 @@ export default function WedThuRosterPanel() {
           <TableHead>
             <TableRow>
               <TableCell>Ballcrew</TableCell>
-              <TableCell>Application / current availability</TableCell>
+              <TableCell>Availability</TableCell>
               <TableCell>Assignment</TableCell>
               <TableCell>Last day</TableCell>
               <TableCell>Review flags</TableCell>
@@ -111,7 +111,17 @@ export default function WedThuRosterPanel() {
             {rows.map((row) => (
               <TableRow key={row.ballkid_id} hover>
                 <TableCell sx={{ whiteSpace: "nowrap" }}>{row.name}</TableCell>
-                <TableCell>{({ unavailable: "Unavailable", wed: "Wednesday", thu: "Thursday", both: "Both" })[row.availability] || row.availability}</TableCell>
+                <TableCell sx={{ minWidth: 150 }}>
+                  <FormControl size="small" fullWidth>
+                    <Select
+                      value={row.availability}
+                      onChange={(event) => update(row, { availability: event.target.value })}
+                      aria-label={`Availability for ${row.name}`}
+                    >
+                      {AVAILABILITY.map(([value, label]) => <MenuItem key={value} value={value}>{label}</MenuItem>)}
+                    </Select>
+                  </FormControl>
+                </TableCell>
                 <TableCell sx={{ minWidth: 150 }}>
                   <FormControl size="small" fullWidth>
                     <Select
