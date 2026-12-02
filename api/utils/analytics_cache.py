@@ -33,7 +33,7 @@ from django.db.models.signals import post_delete, post_save
 
 logger = logging.getLogger("api.utils")
 
-PREFIX = "analytics"
+PREFIX = "analytics-v2"
 LOCK_SECONDS = 120
 
 # Avoid Django's DB cache `timeout=None` sentinel, which is represented by a
