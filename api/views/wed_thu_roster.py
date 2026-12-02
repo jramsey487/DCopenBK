@@ -41,8 +41,11 @@ def _application_preference(ballkid_id):
 
 def _ensure_roster(ballkid):
     """Create initial roster state once; never overwrite volunteer/chair edits."""
+    roster = WedThuRoster.objects.filter(ballkid=ballkid).first()
+    if roster:
+        return roster
     preference = _application_preference(ballkid.pk)
-    roster, created = WedThuRoster.objects.get_or_create(
+    roster, _ = WedThuRoster.objects.get_or_create(
         ballkid=ballkid,
         defaults={
             "availability": preference,
@@ -92,8 +95,8 @@ def _tournament_and_deadline():
     return tournament, deadline, local_today
 
 
-def _availability_payload(ballkid, roster):
-    tournament, deadline, local_today = _tournament_and_deadline()
+def _availability_payload(ballkid, roster, deadline_info=None):
+    tournament, deadline, local_today = deadline_info or _tournament_and_deadline()
     return {
         "ballkid_id": ballkid.pk,
         "availability": roster.availability,
@@ -114,7 +117,7 @@ class WedThuRosterView(APIView):
         ballkids = list(
             Ballkid.objects.filter(
                 is_active=True, is_cut=False, is_chairperson=False
-            ).select_related("user").order_by("last_name", "first_name", "pk")
+            ).order_by("last_name", "first_name", "pk")
         )
         existing = set(
             WedThuRoster.objects.filter(ballkid_id__in=[b.pk for b in ballkids])
@@ -147,6 +150,7 @@ class WedThuRosterView(APIView):
             )
         }
         rows = []
+        deadline_info = _tournament_and_deadline()
         wed_count = thu_count = 0
         for ballkid in ballkids:
             roster = roster_by_id[ballkid.pk]
@@ -155,7 +159,7 @@ class WedThuRosterView(APIView):
             if roster.assignment in {"thu", "both"}:
                 thu_count += 1
             rows.append({
-                **_availability_payload(ballkid, roster),
+                **_availability_payload(ballkid, roster, deadline_info),
                 "name": f"{ballkid.first_name} {ballkid.last_name}".strip(),
                 "conflicts": _day_conflicts(roster, ballkid.last_day),
             })
