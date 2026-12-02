@@ -191,6 +191,12 @@ class WedThuRosterView(APIView):
             )
         roster = _ensure_roster(ballkid)
         changed = []
+        if "availability" in request.data:
+            availability = request.data.get("availability")
+            if availability not in AVAILABILITY_VALUES:
+                return Response({"availability": "Invalid availability."}, status=status.HTTP_400_BAD_REQUEST)
+            roster.availability = availability
+            changed.append("availability")
         if "assignment" in request.data:
             assignment = request.data.get("assignment")
             if assignment not in ASSIGNMENT_VALUES:
