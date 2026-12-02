@@ -100,6 +100,13 @@ const CHAIR_TABS = [
 ];
 
 function profileHeaderStatus(ballkid) {
+  if (ballkid.is_banned) {
+    return (
+      <span className="ballkid-profile-status ballkid-profile-status--cut">
+        Banned
+      </span>
+    );
+  }
   if (ballkid.is_cut) {
     return (
       <span className="ballkid-profile-status ballkid-profile-status--cut">
@@ -1000,6 +1007,22 @@ function ActiveOverflowMenu(props) {
         transformOrigin={{ horizontal: "right", vertical: "top" }}
         anchorOrigin={{ horizontal: "right", vertical: "bottom" }}
       >
+        <MenuItem
+          onClick={() => {
+            setAnchorEl(null);
+            updateBallkid(ballkid, { is_banned: !ballkid.is_banned })
+              .then(() => props.setUpdated(true))
+              .catch((error) => window.alert(error.message));
+          }}
+        >
+          <ListItemIcon>
+            <Dangerous fontSize="small" />
+          </ListItemIcon>
+          <ListItemText>
+            {ballkid.is_banned ? "Remove Ban" : "Ban Ballcrew"}
+          </ListItemText>
+        </MenuItem>
+
         {ballkid.is_captain ? (
           <MenuItem
             onClick={() => {
@@ -1094,6 +1117,22 @@ function InactiveOverflowMenu(props) {
         transformOrigin={{ horizontal: "right", vertical: "top" }}
         anchorOrigin={{ horizontal: "right", vertical: "bottom" }}
       >
+        <MenuItem
+          onClick={() => {
+            setAnchorEl(null);
+            updateBallkid(ballkid, { is_banned: !ballkid.is_banned })
+              .then(() => props.setUpdated(true))
+              .catch((error) => window.alert(error.message));
+          }}
+        >
+          <ListItemIcon>
+            <Dangerous fontSize="small" />
+          </ListItemIcon>
+          <ListItemText>
+            {ballkid.is_banned ? "Remove Ban" : "Ban Ballcrew"}
+          </ListItemText>
+        </MenuItem>
+
         {String(ballkid.is_cut) === "true" ? (
           <MenuItem
             onClick={() => {
