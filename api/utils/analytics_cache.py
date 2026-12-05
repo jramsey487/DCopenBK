@@ -191,9 +191,22 @@ def ensure_calibrated(year, ttl=3600, fail_ttl=CALIBRATION_FAIL_TTL):
 
     sig_key = _k(f"calibration:{year}", "sig")
     fail_key = _k(f"calibration:{year}", "failed")
-    if cache.get(sig_key) == signature:
+    signature_digest = hashlib.sha256(repr(signature).encode("utf-8")).hexdigest()
+
+    # The cache is an optimization, not the source of truth. In particular,
+    # older deployments may already have a matching cache signature without
+    # the persisted warning metadata needed by the calibrated-ratings API.
+    from api.models.schedule import Tournament
+
+    tournament = Tournament.objects.filter(year=year).first()
+    if tournament is None:
         return False
-    if cache.get(fail_key) == signature:
+    metadata_is_current = (
+        tournament.rcal_calibration_signature == signature_digest
+    )
+    if cache.get(sig_key) == signature and metadata_is_current:
+        return False
+    if cache.get(fail_key) == signature and metadata_is_current:
         return False  # this exact data already failed recently
 
     lock_key = _k(f"calibration:{year}", "lock")
@@ -202,25 +215,76 @@ def ensure_calibrated(year, ttl=3600, fail_ttl=CALIBRATION_FAIL_TTL):
 
     try:
         current = signature
+        last_outcome = None
         for _ in range(MAX_CALIBRATION_PASSES):
             try:
-                cp = run_calibration_and_save_params(year)[0]
-            except Exception:
+                cp, excluded, failed_categories, _year_ratings = (
+                    run_calibration_and_save_params(year)
+                )
+            except Exception as exc:
                 logger.exception("[ensure_calibrated] calibration crashed")
-                cache.set(fail_key, current, fail_ttl)
-                return True
+                last_outcome = {
+                    "status": "203",
+                    "excluded": [],
+                    "error": str(exc)[:4000],
+                }
+            else:
+                last_outcome = {
+                    "status": (
+                        "203"
+                        if cp is None
+                        else "206"
+                        if excluded
+                        else "200"
+                    ),
+                    "excluded": sorted(excluded),
+                    "error": (
+                        str(failed_categories)[:4000]
+                        if failed_categories is not None
+                        else ""
+                    ),
+                }
 
-            if cp is None:  # never remember a failed fit as "done"
-                cache.set(fail_key, current, fail_ttl)
-                return True
-
-            cache.set(sig_key, current, ttl)
-
-            # Ratings may have changed while we were calibrating.
+            # Ratings may have changed while calibration was running (for
+            # example, auto-exclusion changes rating statuses). Only publish
+            # the outcome once it describes the current rating set.
             latest = calibration_signature(year)
             if latest == current:
-                break
+                Tournament.objects.filter(year=year).update(
+                    rcal_calibration_status=last_outcome["status"],
+                    rcal_calibration_excluded=last_outcome["excluded"],
+                    rcal_calibration_error=last_outcome["error"],
+                    rcal_calibration_signature=hashlib.sha256(
+                        repr(current).encode("utf-8")
+                    ).hexdigest(),
+                )
+                if last_outcome["status"] == "203":
+                    cache.set(fail_key, current, fail_ttl)
+                    cache.delete(sig_key)
+                else:
+                    cache.set(sig_key, current, ttl)
+                    cache.delete(fail_key)
+                return True
+
             current = latest
+
+        # The rating set kept changing during every bounded pass. Do not serve
+        # a potentially stale calibration as successful; preserve a diagnostic
+        # 203 outcome until a later request can complete a stable pass.
+        unstable_error = (
+            "Ratings changed repeatedly during calibration; results need a "
+            "fresh calibration."
+        )
+        Tournament.objects.filter(year=year).update(
+            rcal_calibration_status="203",
+            rcal_calibration_excluded=[],
+            rcal_calibration_error=unstable_error,
+            rcal_calibration_signature=hashlib.sha256(
+                repr(current).encode("utf-8")
+            ).hexdigest(),
+        )
+        cache.set(fail_key, current, fail_ttl)
+        cache.delete(sig_key)
         return True
     finally:
         cache.delete(lock_key)
