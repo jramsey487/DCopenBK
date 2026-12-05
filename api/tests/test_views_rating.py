@@ -552,6 +552,29 @@ class TestCalibratedRatingsView(APITestCase):
         self.tournament.rcal_calibration_signature = signature
         self.tournament.save()
 
+    def test_calibrated_ratings_reuses_saved_calibration(self):
+        first = self.client.get(
+            reverse("calibrated-ratings", kwargs={"year": self.year})
+        )
+        self.assertIn(
+            first.status_code,
+            (
+                status.HTTP_200_OK,
+                status.HTTP_203_NON_AUTHORITATIVE_INFORMATION,
+                status.HTTP_206_PARTIAL_CONTENT,
+            ),
+        )
+
+        # A second read of an unchanged rating set must use saved reviewer
+        # scales/offsets and the persisted outcome rather than fitting RCAL.
+        with patch("api.views.rating.run_calibration_and_save_params") as recalibrate:
+            second = self.client.get(
+                reverse("calibrated-ratings", kwargs={"year": self.year})
+            )
+
+        self.assertEqual(first.status_code, second.status_code)
+        recalibrate.assert_not_called()
+
     def test_calibrated_ratings_preserves_203_and_returns_raw_values(self):
         rating = Rating.objects.filter(rater=self.rater1).first()
         CalibrationParams.objects.update_or_create(
