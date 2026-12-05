@@ -537,10 +537,27 @@ def annotate_rank(ballkids, include_num_ratings=True):
             Value(0),
         )
 
+    # Rank only ballkids with at least one completed rating. Unrated
+    # ballkids remain in the queryset but have no artificial bottom rank.
+    # Keep unrated rows after rated rows in the window ordering so they cannot
+    # affect the dense-rank sequence for rated ballkids.
+    rated_first_avg = Case(
+        When(num_ratings__gt=0, then=F("calibrated_avg")),
+        default=Value(None),
+        output_field=FloatField(),
+    )
+
     return ballkids.annotate(**annotations).annotate(
-        rank=Window(
-            expression=DenseRank(),
-            order_by=F("calibrated_avg").desc(),
+        rank=Case(
+            When(
+                num_ratings__gt=0,
+                then=Window(
+                    expression=DenseRank(),
+                    order_by=rated_first_avg.desc(nulls_last=True),
+                ),
+            ),
+            default=Value(None),
+            output_field=IntegerField(),
         ),
     )
 
