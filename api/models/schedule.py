@@ -58,5 +58,12 @@ class Tournament(models.Model):
     contact_email = models.EmailField(blank=True, default="")
     daily_briefing_ai_enabled = models.BooleanField(default=False)
 
+    # Last calibration outcome, persisted so read-only rating endpoints can
+    # reuse saved reviewer scales/offsets without losing 203/206 diagnostics.
+    rcal_calibration_status = models.CharField(max_length=3, default="203")
+    rcal_calibration_excluded = models.JSONField(default=list, blank=True)
+    rcal_calibration_error = models.TextField(blank=True, default="")
+    rcal_calibration_signature = models.CharField(max_length=64, blank=True, default="")
+
     def __str__(self):
         return f"Year {self.year} with show_teams {self.show_teams}, show_finals_teams {self.show_finals_teams}, and on_rain_delay {self.on_rain_delay}"
