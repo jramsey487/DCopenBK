@@ -113,6 +113,24 @@ class TestBallkidListView(APITestCase):
         # Chairperson sorted-list includes rank by default
         self.assertIn("rank", response.data[0])
 
+    def test_unrated_ballkids_have_no_rank(self):
+        Rating.objects.create(
+            rater=self.ballkid2,
+            ratee=self.ballkid1,
+            rating=4,
+            date=datetime.now().date(),
+        )
+
+        response = self.client.get(reverse("sorted-list"))
+
+        self.assertEqual(status.HTTP_200_OK, response.status_code)
+        by_id = {row["id"]: row for row in response.data}
+        self.assertEqual(1, by_id[self.ballkid1.id]["num_ratings"])
+        self.assertIsNotNone(by_id[self.ballkid1.id]["rank"])
+        for ballkid in (self.ballkid2, self.ballkid3, self.ballkid5):
+            self.assertEqual(0, by_id[ballkid.id]["num_ratings"])
+            self.assertIsNone(by_id[ballkid.id]["rank"])
+
     def test_sorted_list_skips_rank(self):
         response = self.client.get(reverse("sorted-list"), {"rank": "0"})
         self.assertEqual(status.HTTP_200_OK, response.status_code)
