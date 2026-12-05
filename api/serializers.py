@@ -138,7 +138,7 @@ class BallkidListSerializer(serializers.ModelSerializer):
     num_my_ratings = serializers.IntegerField(required=False)
     have_draft = serializers.BooleanField(required=False)
     self_cut = serializers.BooleanField(required=False)
-    rank = serializers.IntegerField(required=False)
+    rank = serializers.IntegerField(required=False, allow_null=True)
 
     class Meta:
         model = Ballkid
