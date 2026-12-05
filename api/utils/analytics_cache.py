@@ -204,10 +204,13 @@ def ensure_calibrated(year, ttl=3600, fail_ttl=CALIBRATION_FAIL_TTL):
     metadata_is_current = (
         tournament.rcal_calibration_signature == signature_digest
     )
-    if cache.get(sig_key) == signature and metadata_is_current:
+    if metadata_is_current and tournament.rcal_calibration_status != "203":
+        # A successful result is durable in the database. Rehydrate this
+        # worker's cache rather than fitting again after a worker restart.
+        cache.set(sig_key, signature, ttl)
         return False
     if cache.get(fail_key) == signature and metadata_is_current:
-        return False  # this exact data already failed recently
+        return False  # this exact failed fit is still inside its retry window
 
     lock_key = _k(f"calibration:{year}", "lock")
     if not cache.add(lock_key, 1, timeout=LOCK_SECONDS):
