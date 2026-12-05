@@ -597,6 +597,11 @@ class TestCalibratedRatingsView(APITestCase):
         self.assertEqual(9, len(response.data))
 
     def test_calibrated_ratee_avg(self):
+        # This test measures calibrated ratee averages, not the auto-exclusion
+        # threshold. Keep all three reviewers in the ratee aggregates.
+        self.tournament.rcal_calibration_threshold = float("inf")
+        self.tournament.save()
+
         response = self.client.get(
             reverse("calibrated-ratings", kwargs={"year": self.year})
         )
