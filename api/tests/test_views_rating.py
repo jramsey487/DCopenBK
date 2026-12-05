@@ -74,8 +74,8 @@ class TestViewsRatingHelpers(TestCase):
             rater_name=Concat("rater__first_name", Value(" "), "rater__last_name"),
         )
         rcal_dict = {
-            ("Captain Iosue", "Lacy Iosue", 0): 3.5,
-            ("Joe Iosue", "Andrea Iosue", 0): 5,
+            (self.rater1.id, self.ratee1.id, 0): 3.5,
+            (self.rater2.id, self.ratee2.id, 0): 5,
         }
 
         self.assertEqual(rcal_dict, queryset_to_rcal(ratings))
@@ -96,8 +96,8 @@ class TestViewsRatingHelpers(TestCase):
             rater_name=Concat("rater__first_name", Value(" "), "rater__last_name"),
         )
         rcal_dict = {
-            ("Captain Iosue", "Lacy Iosue", 0): 3.5,
-            ("Captain Iosue", "Andrea Iosue", 0): 5,
+            (self.rater1.id, self.ratee1.id, 0): 3.5,
+            (self.rater1.id, self.ratee2.id, 0): 5,
         }
 
         self.assertEqual(rcal_dict, queryset_to_rcal(ratings))
@@ -118,8 +118,8 @@ class TestViewsRatingHelpers(TestCase):
             rater_name=Concat("rater__first_name", Value(" "), "rater__last_name"),
         )
         rcal_dict = {
-            ("Captain Iosue", "Lacy Iosue", self.days_per_bucket): 3.5,
-            ("Captain Iosue", "Andrea Iosue", 0): 5,
+            (self.rater1.id, self.ratee1.id, self.days_per_bucket): 3.5,
+            (self.rater1.id, self.ratee2.id, 0): 5,
         }
 
         self.assertEqual(rcal_dict, queryset_to_rcal(ratings))
@@ -140,8 +140,8 @@ class TestViewsRatingHelpers(TestCase):
             rater_name=Concat("rater__first_name", Value(" "), "rater__last_name"),
         )
         rcal_dict = {
-            ("Captain Iosue", "Lacy Iosue", 0): 3.5,
-            ("Joe Iosue", "Lacy Iosue", 0): 5,
+            (self.rater1.id, self.ratee1.id, 0): 3.5,
+            (self.rater2.id, self.ratee1.id, 0): 5,
         }
 
         self.assertEqual(rcal_dict, queryset_to_rcal(ratings))
@@ -162,7 +162,7 @@ class TestViewsRatingHelpers(TestCase):
             rater_name=Concat("rater__first_name", Value(" "), "rater__last_name"),
         )
         rcal_dict = {
-            ("Captain Iosue", "Lacy Iosue", 0): 4,
+            (self.rater1.id, self.ratee1.id, 0): 4,
         }
 
         self.assertEqual(rcal_dict, queryset_to_rcal(ratings))
@@ -183,7 +183,7 @@ class TestViewsRatingHelpers(TestCase):
             rater_name=Concat("rater__first_name", Value(" "), "rater__last_name"),
         )
         rcal_dict = {
-            ("Captain Iosue", "Lacy Iosue", 0): [3, 5],
+            (self.rater1.id, self.ratee1.id, 0): [3, 5],
         }
 
         self.assertEqual(rcal_dict, queryset_to_rcal(ratings, returnAveraged=False))
@@ -206,10 +206,55 @@ class TestViewsRatingHelpers(TestCase):
             rater_name=Concat("rater__first_name", Value(" "), "rater__last_name"),
         )
         rcal_dict = {
-            ("Captain Iosue", "Lacy Iosue", 0): [5, 3],
+            (self.rater1.id, self.ratee1.id, 0): [5, 3],
         }
 
         self.assertEqual(rcal_dict, queryset_to_rcal(ratings, returnAveraged=False))
+
+    def test_queryset_to_rcal_uses_ids_for_duplicate_names(self):
+        duplicate_rater = Ballkid.objects.create(
+            first_name=self.rater1.first_name,
+            last_name=self.rater1.last_name,
+        )
+        Rating.objects.create(
+            ratee=self.ratee1,
+            rater=self.rater1,
+            date=date.today(),
+            rating=3,
+        )
+        Rating.objects.create(
+            ratee=self.ratee1,
+            rater=duplicate_rater,
+            date=date.today(),
+            rating=5,
+        )
+
+        ratings = Rating.objects.annotate(
+            ratee_name=Concat("ratee__first_name", Value(" "), "ratee__last_name"),
+            rater_name=Concat("rater__first_name", Value(" "), "rater__last_name"),
+        )
+        rcal_data = queryset_to_rcal(ratings, returnAveraged=False)
+
+        self.assertEqual(2, len(rcal_data))
+        self.assertIn((self.rater1.id, self.ratee1.id, 0), rcal_data)
+        self.assertIn((duplicate_rater.id, self.ratee1.id, 0), rcal_data)
+
+    def test_queryset_to_rcal_keeps_prior_seasons_separate(self):
+        prior_year = get_current_year() - 1
+        Rating.objects.create(
+            ratee=self.ratee1,
+            rater=self.rater1,
+            date=date(prior_year, 7, 1),
+            rating=4,
+        )
+
+        ratings = Rating.objects.annotate(
+            ratee_name=Concat("ratee__first_name", Value(" "), "ratee__last_name"),
+            rater_name=Concat("rater__first_name", Value(" "), "rater__last_name"),
+        )
+        rcal_data = queryset_to_rcal(ratings, year=get_current_year())
+
+        self.assertIn((self.rater1.id, (self.ratee1.id, prior_year), 0), rcal_data)
 
     def test_calibrate_passing(self):
         Rating.objects.create(
@@ -279,7 +324,7 @@ class TestViewsRatingHelpers(TestCase):
         self.assertIsInstance(cp, CalibrationParameters, f"Type: {type(cp)}")
 
         self.assertEqual(1, len(excluded))
-        self.assertEqual(self.rater3.get_name(), excluded.pop())
+        self.assertIn(self.rater3.id, excluded)
 
 
     def test_autoexclude_ignores_prior_year_calibration(self):
