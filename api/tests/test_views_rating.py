@@ -1,4 +1,5 @@
 from django.test import TestCase
+from django.core.cache import cache
 from unittest.mock import patch
 import hashlib
 from django.urls import reverse
@@ -552,21 +553,17 @@ class TestCalibratedRatingsView(APITestCase):
         self.tournament.rcal_calibration_signature = signature
         self.tournament.save()
 
-    def test_calibrated_ratings_reuses_saved_calibration(self):
+    def test_calibrated_ratings_reuses_saved_calibration_after_cache_loss(self):
+        # Ensure this fixture produces a successful fit, then prove that the
+        # persisted signature/outcome survives an empty per-process cache.
+        self.tournament.rcal_calibration_threshold = float("inf")
+        self.tournament.save()
         first = self.client.get(
             reverse("calibrated-ratings", kwargs={"year": self.year})
         )
-        self.assertIn(
-            first.status_code,
-            (
-                status.HTTP_200_OK,
-                status.HTTP_203_NON_AUTHORITATIVE_INFORMATION,
-                status.HTTP_206_PARTIAL_CONTENT,
-            ),
-        )
+        self.assertEqual(status.HTTP_200_OK, first.status_code)
 
-        # A second read of an unchanged rating set must use saved reviewer
-        # scales/offsets and the persisted outcome rather than fitting RCAL.
+        cache.clear()
         with patch("api.views.rating.run_calibration_and_save_params") as recalibrate:
             second = self.client.get(
                 reverse("calibrated-ratings", kwargs={"year": self.year})
