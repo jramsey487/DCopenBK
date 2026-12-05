@@ -38,8 +38,8 @@ def save_rater_params(cp, year_ratings, year):
     for row in grouped:
         rater_id = row["rater"]
         name = row["rater_name"]
-        a = scales.get(name) if cp is not None else None
-        b = offsets.get(name) if cp is not None else None
+        a = scales.get(rater_id) if cp is not None else None
+        b = offsets.get(rater_id) if cp is not None else None
 
         if a is None or b is None:
             distance = None
@@ -117,7 +117,7 @@ def save_ratee_params(cp, year_ratings_wo_excluded, year):
         if cp is not None:
             calibrated = [
                 cp.calibrate_rating(
-                    row["rater_name"],
+                    row["rater"],
                     float(row["rating"]),
                     clip_endpoints=(MIN_RATING, MAX_RATING),
                 )
@@ -132,8 +132,8 @@ def save_ratee_params(cp, year_ratings_wo_excluded, year):
                     "ratee_calibrated_stdev": (
                         statistics.stdev(calibrated) if len(calibrated) > 1 else None
                     ),
-                    "ratee_improvement": improvement_rates.get(name),
-                    "ratee_offset": person_offsets.get(name),
+                    "ratee_improvement": improvement_rates.get(ballkid_id),
+                    "ratee_offset": person_offsets.get(ballkid_id),
                 }
             )
 
