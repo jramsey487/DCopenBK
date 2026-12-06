@@ -672,6 +672,11 @@ class TestCalibratedRatingsView(APITestCase):
         self.assertGreater(excluding_avg, including_avg)
 
     def test_calibrationparams_ratee(self):
+        # Keep the deliberately extreme reviewer out so the two full-spectrum
+        # reviewers remain available for the raw ratee aggregate.
+        Rating.objects.filter(rater=self.rater3).update(
+            status=RATING_STATUS.EXCLUDED
+        )
         response = self.client.get(
             reverse("calibrated-ratings", kwargs={"year": self.year})
         )
