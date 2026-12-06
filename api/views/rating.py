@@ -41,12 +41,10 @@ def queryset_to_rcal(
     Returns the averaged rcal dict format.
 
     year: the season being calibrated (defaults to the current calendar year).
-    That season's ratees keep their plain name as the key, because the saved
-    results (improvement, offset) are later looked up by plain name. Ratings
-    from every other season are keyed "<name>_<year>" so each season's version
-    of a ballkid is treated as a separate person. Previously this was always
-    the *current* year, so calibrating a past year saved no ratee improvement
-    or offset at all.
+    Reviewers are keyed by their stable Ballkid IDs. Ratees in the requested
+    season use their Ballkid ID; ratees from other seasons use (Ballkid ID,
+    year) so each season's version remains a separate calibration person.
+    Display names are deliberately not used as calibration identities.
     """
     logger.info(f"[queryset_to_rcal] ratings {ratings}")
 
@@ -64,15 +62,12 @@ def queryset_to_rcal(
         mapped_date = bucket_size * (
             (rating.date - min_dates[rating.date.year]).days // bucket_size
         )
-        key = (
-            rating.rater_name,
-            (
-                rating.ratee_name
-                if rating.date.year == year
-                else f"{rating.ratee_name}_{rating.date.year}"
-            ),
-            mapped_date,
+        ratee_key = (
+            rating.ratee_id
+            if rating.date.year == year
+            else (rating.ratee_id, rating.date.year)
         )
+        key = (rating.rater_id, ratee_key, mapped_date)
         # Ignore empty (including zero) ratings - a rating of zero should not be possible
         # given that overall rating is required when submitting a rating
         if rating.rating:
@@ -111,7 +106,7 @@ def remove_nonoverlapping_reviewers(data):
             for j in v:
                 g.add_edge(i, j)
 
-    # largest connected component, ties broken by name
+    # Largest connected component, ties broken by stable reviewer ID.
     components = list(nx.connected_components(g))
     if not components:
         return {}, set()
@@ -442,7 +437,7 @@ class CalibratedRatings(APIView):
                 "ratee": rating.ratee,
                 "date": rating.date,
                 "rating": get_postprocessed_rating(
-                    cp, rating.rating, rating.rater_name
+                    cp, rating.rating, rating.rater_id
                 ),
                 "athleticism_rating": rating.athleticism_rating,
                 "rolling_rating": rating.rolling_rating,
