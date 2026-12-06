@@ -200,7 +200,14 @@ class TeamPairSerializer(serializers.ModelSerializer):
 class TournamentSerializer(serializers.ModelSerializer):
     class Meta:
         model = Tournament
-        fields = "__all__"
+        # Calibration internals are persisted for the chairperson-only
+        # calibrated-ratings endpoint, not exposed through tournament settings.
+        exclude = (
+            "rcal_calibration_status",
+            "rcal_calibration_excluded",
+            "rcal_calibration_error",
+            "rcal_calibration_signature",
+        )
 
 
 class CheckinAnalyticsSerializer(serializers.ModelSerializer):
