@@ -1,5 +1,6 @@
 from django.db.models import Q, Value, Avg, F
 from django.db.models.functions import Concat
+import hashlib
 from rest_framework import generics, status
 from rest_framework.views import APIView
 from rest_framework.response import Response
@@ -7,6 +8,9 @@ from rest_framework.response import Response
 from api.serializers import *
 from api.permissions import *
 from api.models.ballkid import *
+from api.models.rating import Rating, CalibrationParams
+from api.models.schedule import Tournament
+from api.utils.analytics_cache import ensure_calibrated, calibration_signature
 from api.utils.utils import *
 from api.utils.consts import *
 
@@ -425,57 +429,116 @@ class CalibratedRatings(APIView):
     permission_classes = [IsChairperson]
 
     def get(self, request, year):
-        cp, excluded, failed_categories, year_ratings = run_calibration_and_save_params(
-            year
+        # Refresh only when the rating set or calibration settings have changed.
+        # The calibration outcome is persisted on Tournament so this read path
+        # can preserve the legacy 203/206 response semantics without fitting RCAL
+        # again on every request.
+        tournament = Tournament.objects.get(year=year)
+        ensure_calibrated(year)
+        tournament.refresh_from_db()
+
+        try:
+            current_signature = hashlib.sha256(
+                repr(calibration_signature(year)).encode("utf-8")
+            ).hexdigest()
+            metadata_is_current = (
+                tournament.rcal_calibration_signature == current_signature
+            )
+        except Exception:
+            logger.exception(
+                "[CalibratedRatings] could not verify saved calibration signature"
+            )
+            metadata_is_current = False
+
+        response_status = (
+            int(tournament.rcal_calibration_status)
+            if metadata_is_current
+            and tournament.rcal_calibration_status in ("200", "203", "206")
+            else status.HTTP_203_NON_AUTHORITATIVE_INFORMATION
         )
 
-        # Calibrate each rating to put together a list of calibrated ratings to return
-        postprocessed = [
-            {
-                "id": rating.id,
-                "rater": rating.rater,
-                "ratee": rating.ratee,
-                "date": rating.date,
-                "rating": get_postprocessed_rating(
-                    cp, rating.rating, rating.rater_id
-                ),
-                "athleticism_rating": rating.athleticism_rating,
-                "rolling_rating": rating.rolling_rating,
-                "awareness_rating": rating.awareness_rating,
-                "decision_rating": rating.decision_rating,
-                "effort_rating": rating.effort_rating,
-                "comments": rating.comments,
-                # Annotated values
-                "rater_name": rating.rater_name,
-                "ratee_name": rating.ratee_name,
-                "year": rating.date.year,
-                "month": rating.date.month,
-                "day": rating.date.day,
-            }
-            for rating in year_ratings
-        ]
-
-        # If an rcal warning was thrown for the overall rating category
-        if failed_categories is not None:
-            logger.warning(
-                f"[CalibratedRatings] overall rating category threw an rcal error"
+        year_ratings = (
+            Rating.objects.filter(date__year=year)
+            .filter(
+                Q(status=RATING_STATUS.COMPLETE)
+                | Q(status=RATING_STATUS.AUTO_EXCLUDED)
             )
-            s = status.HTTP_203_NON_AUTHORITATIVE_INFORMATION
-
-        # If a non-zero number of reviewers had no overlap in the overall rating category
-        elif len(excluded) > 0:
-            logger.warning(
-                f"[CalibratedRatings] overall rating category had excluded reviewers {excluded}"
+            .annotate(
+                ratee_name=Concat("ratee__first_name", Value(" "), "ratee__last_name"),
+                rater_name=Concat("rater__first_name", Value(" "), "rater__last_name"),
             )
-            s = status.HTTP_206_PARTIAL_CONTENT
+            .order_by(
+                "ratee__last_name",
+                "ratee__first_name",
+                "-date",
+                "rater__last_name",
+                "rater__first_name",
+            )
+        )
 
-        else:
-            s = status.HTTP_200_OK
+        reviewer_params = {
+            row["ballkid_id"]: (row["rater_scale"], row["rater_offset"])
+            for row in CalibrationParams.objects.filter(year=year).values(
+                "ballkid_id", "rater_scale", "rater_offset"
+            )
+        }
+
+        postprocessed = []
+        for rating in year_ratings:
+            calibrated_rating = rating.rating
+            if rating.rating is not None and response_status != status.HTTP_203_NON_AUTHORITATIVE_INFORMATION:
+                scale, offset = reviewer_params.get(
+                    rating.rater_id, (None, None)
+                )
+                if scale is not None and offset is not None:
+                    calibrated_rating = min(
+                        MAX_RATING,
+                        max(
+                            MIN_RATING,
+                            float(scale) * float(rating.rating) + float(offset),
+                        ),
+                    )
+
+            postprocessed.append(
+                {
+                    "id": rating.id,
+                    "rater": rating.rater,
+                    "ratee": rating.ratee,
+                    "date": rating.date,
+                    "rating": calibrated_rating,
+                    "athleticism_rating": rating.athleticism_rating,
+                    "rolling_rating": rating.rolling_rating,
+                    "awareness_rating": rating.awareness_rating,
+                    "decision_rating": rating.decision_rating,
+                    "effort_rating": rating.effort_rating,
+                    "comments": rating.comments,
+                    "rater_name": rating.rater_name,
+                    "ratee_name": rating.ratee_name,
+                    "year": rating.date.year,
+                    "month": rating.date.month,
+                    "day": rating.date.day,
+                }
+            )
+
+        if response_status == status.HTTP_203_NON_AUTHORITATIVE_INFORMATION:
+            logger.warning(
+                "[CalibratedRatings] calibration failed or saved outcome is stale: %s",
+                tournament.rcal_calibration_error,
+            )
+        elif response_status == status.HTTP_206_PARTIAL_CONTENT:
+            logger.warning(
+                "[CalibratedRatings] calibration excluded reviewers %s",
+                tournament.rcal_calibration_excluded,
+            )
 
         logger.info(
-            f"[CalibratedRatings] post-processed calibrated ratings {postprocessed} "
+            "[CalibratedRatings] returned %s stored-calibration ratings",
+            len(postprocessed),
         )
-        return Response(RatingSerializer(postprocessed, many=True).data, status=s)
+        return Response(
+            RatingSerializer(postprocessed, many=True).data,
+            status=response_status,
+        )
 
 
 class GetCalibrationParamsBallkid(generics.RetrieveAPIView):

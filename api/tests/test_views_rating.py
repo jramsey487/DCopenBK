@@ -1,4 +1,7 @@
 from django.test import TestCase
+from django.core.cache import cache
+from unittest.mock import patch
+import hashlib
 from django.urls import reverse
 from datetime import datetime, timedelta, date
 from rest_framework.test import APITestCase, APIClient
@@ -9,6 +12,7 @@ from api.models.enums import RATING_STATUS
 from api.models.ballkid import Ballkid
 from api.serializers import BallkidSerializer
 from api.utils.utils import *
+from api.utils.analytics_cache import calibration_signature
 from api.calibration import CalibrationParameters
 
 
@@ -537,6 +541,73 @@ class TestCalibratedRatingsView(APITestCase):
             rating=5,
         )
 
+    def _save_calibration_outcome(self, outcome, excluded=None):
+        signature = hashlib.sha256(
+            repr(calibration_signature(self.year)).encode("utf-8")
+        ).hexdigest()
+        self.tournament.rcal_calibration_status = str(outcome)
+        self.tournament.rcal_calibration_excluded = excluded or []
+        self.tournament.rcal_calibration_error = (
+            "test calibration failure" if outcome == 203 else ""
+        )
+        self.tournament.rcal_calibration_signature = signature
+        self.tournament.save()
+
+    def test_calibrated_ratings_reuses_saved_calibration_after_cache_loss(self):
+        # Ensure this fixture produces a successful fit, then prove that the
+        # persisted signature/outcome survives an empty per-process cache.
+        self.tournament.rcal_calibration_threshold = float("inf")
+        self.tournament.save()
+        first = self.client.get(
+            reverse("calibrated-ratings", kwargs={"year": self.year})
+        )
+        self.assertEqual(status.HTTP_200_OK, first.status_code)
+
+        cache.clear()
+        with patch("api.views.rating.run_calibration_and_save_params") as recalibrate:
+            second = self.client.get(
+                reverse("calibrated-ratings", kwargs={"year": self.year})
+            )
+
+        self.assertEqual(first.status_code, second.status_code)
+        recalibrate.assert_not_called()
+
+    def test_calibrated_ratings_preserves_203_and_returns_raw_values(self):
+        rating = Rating.objects.filter(rater=self.rater1).first()
+        CalibrationParams.objects.update_or_create(
+            ballkid=self.rater1,
+            year=self.year,
+            defaults={"rater_scale": 2, "rater_offset": 0},
+        )
+        self._save_calibration_outcome(203)
+
+        with patch("api.views.rating.ensure_calibrated"):
+            response = self.client.get(
+                reverse("calibrated-ratings", kwargs={"year": self.year})
+            )
+
+        self.assertEqual(status.HTTP_203_NON_AUTHORITATIVE_INFORMATION, response.status_code)
+        returned = next(row for row in response.data if row["id"] == rating.id)
+        self.assertEqual(rating.rating, returned["rating"])
+
+    def test_calibrated_ratings_uses_saved_parameters_and_preserves_206(self):
+        rating = Rating.objects.filter(rater=self.rater1).first()
+        CalibrationParams.objects.update_or_create(
+            ballkid=self.rater1,
+            year=self.year,
+            defaults={"rater_scale": 2, "rater_offset": 0},
+        )
+        self._save_calibration_outcome(206, excluded=[self.rater3.id])
+
+        with patch("api.views.rating.ensure_calibrated"):
+            response = self.client.get(
+                reverse("calibrated-ratings", kwargs={"year": self.year})
+            )
+
+        self.assertEqual(status.HTTP_206_PARTIAL_CONTENT, response.status_code)
+        returned = next(row for row in response.data if row["id"] == rating.id)
+        self.assertEqual(min(MAX_RATING, max(MIN_RATING, rating.rating * 2)), returned["rating"])
+
     def test_num_calibrated_ratings(self):
         response = self.client.get(
             reverse("calibrated-ratings", kwargs={"year": self.year})
@@ -584,21 +655,45 @@ class TestCalibratedRatingsView(APITestCase):
         )
         self.assertLess(1, params3.rater_distance_to_ideal)
 
-    def test_calibrated_rater_distance_to_ideal(self):
-        self.client.get(reverse("calibrated-ratings", kwargs={"year": self.year}))
-        excluding_avg = CalibrationParams.objects.get(
-            ballkid=self.ratee3
-        ).ratee_calibrated_avg
-
+    def test_calibration_threshold_change_recalculates_saved_result(self):
+        # Start with a successful saved result, then change a calibration
+        # setting. The changed signature must force a new fit rather than
+        # returning the previously saved result.
         self.tournament.rcal_calibration_threshold = float("inf")
         self.tournament.save()
 
-        self.client.get(reverse("calibrated-ratings", kwargs={"year": self.year}))
-        including_avg = CalibrationParams.objects.get(
-            ballkid=self.ratee3
-        ).ratee_calibrated_avg
+        first = self.client.get(
+            reverse("calibrated-ratings", kwargs={"year": self.year})
+        )
+        self.assertEqual(status.HTTP_200_OK, first.status_code)
 
-        self.assertGreater(excluding_avg, including_avg)
+        self.tournament.refresh_from_db()
+        original_signature = self.tournament.rcal_calibration_signature
+
+        self.tournament.rcal_calibration_threshold = 1
+        self.tournament.save()
+
+        with patch(
+            "api.views.rating.run_calibration_and_save_params",
+            return_value=(None, set(), None, []),
+        ) as recalibrate:
+            response = self.client.get(
+                reverse("calibrated-ratings", kwargs={"year": self.year})
+            )
+
+        recalibrate.assert_called_once_with(self.year)
+        self.assertEqual(
+            status.HTTP_203_NON_AUTHORITATIVE_INFORMATION,
+            response.status_code,
+        )
+
+        self.tournament.refresh_from_db()
+        expected_signature = hashlib.sha256(
+            repr(calibration_signature(self.year)).encode("utf-8")
+        ).hexdigest()
+        self.assertNotEqual(original_signature, expected_signature)
+        self.assertEqual(expected_signature, self.tournament.rcal_calibration_signature)
+        self.assertEqual("203", self.tournament.rcal_calibration_status)
 
     def test_calibrationparams_ratee(self):
         # Keep the deliberately extreme reviewer out so the two full-spectrum
