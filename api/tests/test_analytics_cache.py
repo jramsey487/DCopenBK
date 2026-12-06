@@ -1,7 +1,9 @@
 from unittest.mock import patch
 
 from django.core.cache import cache
-from django.test import SimpleTestCase, override_settings
+from django.test import TestCase, SimpleTestCase, override_settings
+
+from api.models.schedule import Tournament
 
 from api.utils import analytics_cache
 
@@ -124,9 +126,10 @@ class AnalyticsCacheTests(SimpleTestCase):
 
 
 @override_settings(CACHES={"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"}})
-class CalibrationCacheTests(SimpleTestCase):
+class CalibrationCacheTests(TestCase):
     def setUp(self):
         cache.clear()
+        Tournament.objects.get_or_create(year=2026)
 
     def tearDown(self):
         cache.clear()
