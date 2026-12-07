@@ -24,7 +24,7 @@ BACKEND_DIR = BASE_DIR  # rename variable for clarity
 FRONTEND_DIR = BASE_DIR / "frontend"
 
 # Quick-start development settings - unsuitable for production
-# See https://docs.djangoproject.com/en/4.1/howto/deployment/checklist/
+# See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
 
 # SECURITY WARNING: don't run with debug turned on in production!
 # DEBUG defaults to False so an unset value is production-safe.
@@ -131,7 +131,7 @@ WSGI_APPLICATION = "citiopen.wsgi.application"
 
 
 # Database
-# https://docs.djangoproject.com/en/4.1/ref/settings/#databases
+# https://docs.djangoproject.com/en/5.2/ref/settings/#databases
 
 # Database configuration
 # GitHub Actions uses its dedicated PostgreSQL service. Local development may
@@ -174,7 +174,7 @@ else:
 
 
 # Password validation
-# https://docs.djangoproject.com/en/4.1/ref/settings/#auth-password-validators
+# https://docs.djangoproject.com/en/5.2/ref/settings/#auth-password-validators
 
 AUTH_PASSWORD_VALIDATORS = [
     # {
@@ -233,7 +233,7 @@ DEFAULT_FROM_EMAIL = env.str(
 
 
 # Internationalization
-# https://docs.djangoproject.com/en/4.1/topics/i18n/
+# https://docs.djangoproject.com/en/5.2/topics/i18n/
 
 LANGUAGE_CODE = "en-us"
 
@@ -245,7 +245,7 @@ USE_TZ = True  # Store datetimes as UTC-aware values; display them in TIME_ZONE.
 
 
 # Static files (CSS, JavaScript, Images)
-# https://docs.djangoproject.com/en/4.1/howto/static-files/
+# https://docs.djangoproject.com/en/5.2/howto/static-files/
 # Source assets live in api/static/ (and the frontend build). collectstatic
 # writes hashed/compressed output to staticfiles/ — do not commit that folder.
 
@@ -268,7 +268,7 @@ STORAGES = {
 WHITENOISE_ROOT = FRONTEND_DIR / "build/root"
 
 # User-uploaded files (e.g. ballcrew application headshots)
-# https://docs.djangoproject.com/en/4.1/topics/files/
+# https://docs.djangoproject.com/en/5.2/topics/files/
 #
 # Fly.io's container filesystem is ephemeral -- anything written to local
 # disk is lost on every redeploy or machine restart (no volume is currently
@@ -307,7 +307,7 @@ if USE_R2_STORAGE:
     AWS_S3_FILE_OVERWRITE = False
 
 # Default primary key field type
-# https://docs.djangoproject.com/en/4.1/ref/settings/#default-auto-field
+# https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
