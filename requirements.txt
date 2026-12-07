@@ -10,7 +10,7 @@ coreapi==2.3.3
 coreschema==0.0.4
 cryptography==50.0.2
 defusedxml==0.7.1
-diff-match-patch==20230430
+diff-match-patch==20241021
 dj-database-url==1.2.0
 dj-email-url==1.0.6
 Django==5.2.20
