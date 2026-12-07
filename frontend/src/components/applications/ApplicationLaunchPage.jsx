@@ -193,8 +193,12 @@ export default function ApplicationLaunchPage() {
       ]),
     ];
     const csv = rows.map((row) =>
-      row.map((value) => `"${String(value).replace(/"/g, '""')}"`).join(",")
-    ).join("\\r\\n");
+      row.map((value) => {
+        const text = String(value ?? "");
+        const safeText = /^[=+\\-@]/.test(text) ? `'${text}` : text;
+        return `"${safeText.replace(/"/g, '""')}"`;
+      }).join(",")
+    ).join("\r\n");
     const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
