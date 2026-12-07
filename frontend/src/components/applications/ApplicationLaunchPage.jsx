@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
   Alert,
   Box,
+  Collapse,
   Button,
   Dialog,
   DialogActions,
@@ -58,6 +59,10 @@ export default function ApplicationLaunchPage() {
   const [openingApplications, setOpeningApplications] = useState(false);
   const [interestPending, setInterestPending] = useState(null);
   const [notifyingInterest, setNotifyingInterest] = useState(false);
+  const [interestListOpen, setInterestListOpen] = useState(false);
+  const [interestEntries, setInterestEntries] = useState([]);
+  const [interestSearch, setInterestSearch] = useState("");
+  const [interestLoading, setInterestLoading] = useState(false);
 
   const undecidedCount = roster.filter(
     (person) => (person.decision || "undecided") === "undecided"
@@ -151,6 +156,62 @@ export default function ApplicationLaunchPage() {
   useEffect(() => {
     loadLaunchSettings();
   }, [loadLaunchSettings]);
+  const loadInterestEntries = async () => {
+    setInterestLoading(true);
+    setError("");
+    try {
+      const response = await fetch("/api/application-interest/entries", {
+        headers: getAuthHeader(),
+      });
+      const data = await response.json();
+      if (!response.ok) {
+        throw new Error(data.detail || "Unable to load the interest list.");
+      }
+      setInterestEntries(Array.isArray(data.results) ? data.results : []);
+    } catch (err) {
+      setError(err.message || "Unable to load the interest list.");
+    } finally {
+      setInterestLoading(false);
+    }
+  };
+
+  const toggleInterestList = async () => {
+    const nextOpen = !interestListOpen;
+    setInterestListOpen(nextOpen);
+    if (nextOpen) await loadInterestEntries();
+  };
+
+  const exportInterestList = () => {
+    const rows = [
+      ["First name", "Email", "Notification status", "Joined", "Last notified"],
+      ...filteredInterestEntries.map((entry) => [
+        entry.first_name || "",
+        entry.email || "",
+        entry.notification_status,
+        entry.created_at ? new Date(entry.created_at).toLocaleString() : "",
+        entry.last_notified_at ? new Date(entry.last_notified_at).toLocaleString() : "",
+      ]),
+    ];
+    const csv = rows.map((row) =>
+      row.map((value) => `"${String(value).replace(/"/g, '""')}"`).join(",")
+    ).join("\\r\\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "dcopenbk-interest-list.csv";
+    link.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const filteredInterestEntries = useMemo(() => {
+    const query = interestSearch.trim().toLowerCase();
+    if (!query) return interestEntries;
+    return interestEntries.filter((entry) =>
+      `${entry.first_name || ""} ${entry.email || ""}`.toLowerCase().includes(query)
+    );
+  }, [interestEntries, interestSearch]);
+
 
   const loadPreview = async () => {
     if (!year) return;
@@ -446,6 +507,83 @@ export default function ApplicationLaunchPage() {
         <Typography color="text.secondary" variant="body2">
           {count} checked-in {count === 1 ? "person" : "people"} in {year || "—"}
         </Typography>
+      </Box>
+
+      <Box sx={{ mb: 2 }}>
+        <Button
+          variant="text"
+          onClick={toggleInterestList}
+          aria-expanded={interestListOpen}
+          sx={{ px: 0, fontWeight: 600 }}
+        >
+          {interestListOpen ? "Hide interest list" : "View interest list"}
+          {" "}({interestEntries.length || interestPending || 0})
+        </Button>
+        <Collapse in={interestListOpen} unmountOnExit>
+          <Box sx={{ mt: 1, p: 2, border: 1, borderColor: "divider", borderRadius: 1 }}>
+            <Box sx={{ display: "flex", gap: 1, alignItems: "center", flexWrap: "wrap", mb: 2 }}>
+              <Typography variant="subtitle1" fontWeight={600}>
+                Application interest list ({interestEntries.length})
+              </Typography>
+              <Box sx={{ flex: 1 }} />
+              <Button size="small" onClick={loadInterestEntries} disabled={interestLoading}>
+                Refresh
+              </Button>
+              <Button size="small" variant="outlined" onClick={exportInterestList} disabled={!filteredInterestEntries.length}>
+                Export CSV
+              </Button>
+            </Box>
+            <TextField
+              size="small"
+              fullWidth
+              label="Search name or email"
+              value={interestSearch}
+              onChange={(event) => setInterestSearch(event.target.value)}
+              sx={{ mb: 1.5 }}
+            />
+            {interestLoading ? (
+              <Typography color="text.secondary" variant="body2">Loading interest list…</Typography>
+            ) : (
+              <Table size="small">
+                <TableHead>
+                  <TableRow>
+                    <TableCell>Name</TableCell>
+                    <TableCell>Email</TableCell>
+                    <TableCell>Notification</TableCell>
+                    <TableCell>Joined</TableCell>
+                  </TableRow>
+                </TableHead>
+                <TableBody>
+                  {filteredInterestEntries.map((entry) => (
+                    <TableRow key={entry.id}>
+                      <TableCell>{entry.first_name || "—"}</TableCell>
+                      <TableCell>{entry.email}</TableCell>
+                      <TableCell>
+                        {entry.notification_status === "notified"
+                          ? "Notified"
+                          : entry.notification_status === "already_applied"
+                            ? "Already applied"
+                            : "Not notified"}
+                      </TableCell>
+                      <TableCell>
+                        {entry.created_at ? new Date(entry.created_at).toLocaleDateString() : "—"}
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                  {!filteredInterestEntries.length ? (
+                    <TableRow>
+                      <TableCell colSpan={4}>
+                        <Typography color="text.secondary" variant="body2">
+                          {interestEntries.length ? "No entries match your search." : "No one is on the interest list yet."}
+                        </Typography>
+                      </TableCell>
+                    </TableRow>
+                  ) : null}
+                </TableBody>
+              </Table>
+            )}
+          </Box>
+        </Collapse>
       </Box>
 
       {error ? <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert> : null}
