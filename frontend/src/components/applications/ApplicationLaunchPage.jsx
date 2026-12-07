@@ -195,7 +195,7 @@ export default function ApplicationLaunchPage() {
     const csv = rows.map((row) =>
       row.map((value) => {
         const text = String(value ?? "");
-        const safeText = /^[=+\\-@]/.test(text) ? `'${text}` : text;
+        const safeText = ["=", "+", "-", "@"].includes(text[0]) ? "'" + text : text;
         return `"${safeText.replace(/"/g, '""')}"`;
       }).join(",")
     ).join("\r\n");
