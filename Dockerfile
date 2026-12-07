@@ -31,7 +31,7 @@ RUN mkdir -p build/root \
 # ============================================================
 # Stage 2: Build the Django application
 # ============================================================
-FROM python:3.10-bookworm
+FROM python:3.12-bookworm
 
 ENV PYTHONDONTWRITEBYTECODE=1
 ENV PYTHONUNBUFFERED=1
