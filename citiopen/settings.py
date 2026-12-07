@@ -244,6 +244,8 @@ USE_I18N = True
 USE_TZ = True  # Store datetimes as UTC-aware values; display them in TIME_ZONE.
 
 
+USE_R2_STORAGE = env.bool("USE_R2_STORAGE", default=not DEBUG)
+
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/5.2/howto/static-files/
 # Source assets live in api/static/ (and the frontend build). collectstatic
@@ -285,7 +287,6 @@ WHITENOISE_ROOT = FRONTEND_DIR / "build/root"
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"  # local/dev fallback only
 
-USE_R2_STORAGE = env.bool("USE_R2_STORAGE", default=not DEBUG)
 
 # Note: these are read with default=None (not required) even though
 # production always sets them as Fly secrets. That's because
