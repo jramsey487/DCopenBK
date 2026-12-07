@@ -176,6 +176,7 @@ application_urls = [
     path("applications/<int:pk>/apply-headshot-update", ApplyHeadshotUpdateView.as_view(), name="apply-headshot-update"),
     path("application-interest", ApplicationInterestSignupView.as_view(), name="application-interest"),
     path("application-interest/summary", ApplicationInterestSummaryView.as_view(), name="application-interest-summary"),
+    path("application-interest/entries", ApplicationInterestEntriesView.as_view(), name="application-interest-entries"),
     path("application-interest/import", ApplicationInterestImportView.as_view(), name="application-interest-import"),
     path("application-interest/notify", ApplicationInterestNotifyView.as_view(), name="application-interest-notify"),
 ]
