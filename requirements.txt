@@ -15,7 +15,7 @@ dj-database-url==1.2.0
 dj-email-url==1.0.6
 Django==5.2.20
 django-cache-url==3.4.4
-django-import-export==4.4.2
+django-import-export==4.4.6
 django-phonenumber-field==9.0.0
 django-phonenumbers==1.0.1
 django-storages==1.14.2
@@ -63,7 +63,7 @@ social-auth-app-django==4.0.0
 social-auth-core==4.3.0
 soupsieve==2.4.1
 sqlparse==0.4.3
-tablib==3.4.0
+tablib==3.10.0
 tomli==2.0.1
 tqdm==4.65.0
 uritemplate==4.1.1
