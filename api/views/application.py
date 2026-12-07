@@ -1448,6 +1448,50 @@ class ApplicationInterestSummaryView(APIView):
         )
 
 
+class ApplicationInterestEntriesView(APIView):
+    """Chairperson-only, searchable/exportable interest-list source data."""
+
+    permission_classes = [IsChairperson]
+
+    def get(self, request):
+        pending_ids = {
+            entry.pk for entry in pending_interest_entries()
+        }
+        applications = BallcrewApplication.objects.all()
+        tournament = Tournament.objects.order_by("-year").first()
+        if tournament:
+            applications = applications.filter(submitted_at__year=tournament.year)
+        applied_emails = {
+            email.strip().lower()
+            for email in applications.values_list("email", flat=True)
+            if email
+        }
+
+        entries = []
+        for entry in ApplicationInterest.objects.all().order_by("created_at", "pk"):
+            if entry.last_notified_at:
+                notification_status = "notified"
+            elif entry.email.lower() in applied_emails:
+                notification_status = "already_applied"
+            else:
+                notification_status = "pending"
+            entries.append(
+                {
+                    "id": entry.pk,
+                    "first_name": entry.first_name,
+                    "email": entry.email,
+                    "created_at": entry.created_at.isoformat(),
+                    "last_notified_at": (
+                        entry.last_notified_at.isoformat()
+                        if entry.last_notified_at else None
+                    ),
+                    "notification_status": notification_status,
+                    "pending_notification": entry.pk in pending_ids,
+                }
+            )
+        return Response({"count": len(entries), "results": entries})
+
+
 class ApplicationInterestImportView(APIView):
     """
     Chairperson: add many emails at once (e.g. pasted from the existing
