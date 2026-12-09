@@ -11,6 +11,7 @@ import CutPageDesktop from "./lists/CutPageDesktop";
 import Navbar from "./Navbar";
 import CheckinPage from "./lists/CheckinPage";
 import SchedulePage from "./schedule/SchedulePage";
+import PracticeSchedulePage from "./schedule/PracticeSchedulePage";
 import DebugPage from "./settings/DebugPage";
 import DatabaseQueryPage from "./settings/DatabaseQueryPage";
 import LoginPage from "./auth/LoginPage";
@@ -105,6 +106,7 @@ function chairpersonRoutes(isMobile, setToken) {
       <Route path="/rate-by-past-team" element={<RateByPastTeamPage />} />
       <Route path="/ratings" element={<RatingsPage />} />
       <Route path="/schedule" element={<SchedulePageChairperson />} />
+      <Route path="/practice-schedule" element={<PracticeSchedulePage />} />
       <Route path="/season-rollover" element={<SeasonRolloverPage />} />
       <Route path="/settings" element={<AccountSettings />} />
       <Route
@@ -151,6 +153,7 @@ function captainRoutes(setToken) {
       <Route path="/rate-by-team" element={<RateByCurrentTeamsPage />} />
       <Route path="/rate-by-past-team" element={<RateByPastTeamPage />} />
       <Route path="/schedule" element={<SchedulePage />} />
+      <Route path="/practice-schedule" element={<PracticeSchedulePage />} />
       <Route path="/settings" element={<AccountSettings />} />
       <Route path="/teams" element={<TeamsPage />} />
       <Route path="/tickets" element={<TicketsPage />} />
@@ -173,6 +176,7 @@ function ballkidRoutes(setToken) {
       <Route path="/login" element={<LoginPage setToken={setToken} />} />
       <Route path="/me" element={<MyProfile />} />
       <Route path="/schedule" element={<SchedulePage />} />
+      <Route path="/practice-schedule" element={<PracticeSchedulePage />} />
       <Route path="/settings" element={<AccountSettings />} />
       <Route path="/teams" element={<TeamsPage />} />
       <Route path="/tickets" element={<TicketsPage />} />
