@@ -11,7 +11,6 @@ import {
 import { ICON_DICT } from "../Consts";
 import { api } from "../api";
 import ScheduleDateControls from "./ScheduleDateControls";
-import PracticeScheduleEmbed from "./PracticeScheduleEmbed";
 import { TeamsChairpersonPageHeader } from "../teams/TeamsChairpersonShared";
 import { schedule, scheduleNonchairperson } from "../HelpMessages";
 import "./schedule-mobile.css";
@@ -524,8 +523,6 @@ export default function ScheduleMobileView({
           onClose={closeSheet}
         />
 
-
-        <PracticeScheduleEmbed />
       </div>
     </div>
   );
