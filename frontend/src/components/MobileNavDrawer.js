@@ -129,8 +129,11 @@ function getNavSections(group, isSuperuser = false) {
   };
   const schedule = {
     label: "Schedule",
-    url: "/schedule",
     Icon: NavIconSchedule,
+    items: [
+      { label: "Team Schedule", url: "/schedule" },
+      { label: "Practice Schedule", url: "/practice-schedule" },
+    ],
   };
   const daily = {
     label: "Daily",
