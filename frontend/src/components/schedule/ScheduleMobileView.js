@@ -525,7 +525,8 @@ export default function ScheduleMobileView({
         />
 
 
-        <PracticeScheduleEmbed />      </div>
+        <PracticeScheduleEmbed />
+      </div>
     </div>
   );
 }
