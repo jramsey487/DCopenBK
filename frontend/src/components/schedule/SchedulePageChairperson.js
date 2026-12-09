@@ -5,6 +5,7 @@ import Button from "@mui/material/Button";
 import { ScheduleTable } from "./ScheduleTable";
 import ScheduleMobileView from "./ScheduleMobileView";
 import ScheduleDateControls from "./ScheduleDateControls";
+import PracticeScheduleEmbed from "./PracticeScheduleEmbed";
 import {
   getToday,
   ConfirmDialog,
@@ -339,6 +340,7 @@ export default function SchedulePageChairperson() {
               </div>
             )}
           </div>
+          <PracticeScheduleEmbed />
         </div>
       </div>
     </>
