@@ -165,10 +165,10 @@ function getNavSections(group, isSuperuser = false) {
     label: "Ratings",
     Icon: NavIconRatings,
     items: [
-      { label: "View My Ratings", url: "/my-ratings" },
       { label: "Rate By Name", url: "/rate-by-name" },
       { label: "Rate By Current Team", url: "/rate-by-team" },
       { label: "Rate By Past Team", url: "/rate-by-past-team" },
+      { label: "View My Ratings", url: "/my-ratings" },
     ],
   };
   const leaderboards = {
@@ -208,12 +208,12 @@ function getNavSections(group, isSuperuser = false) {
   }
 }
 
-function getAccountItems(group) {
+function getAccountItems(group, isSuperuser = false) {
   const base = [
     { label: "My Profile", url: "/me", Icon: NavIconProfile },
     { label: "Account Settings", url: "/settings", Icon: NavIconSettings },
   ];
-  if (group === "chairperson") {
+  if (isSuperuser || group === "chairperson") {
     return [
       ...base,
       {
@@ -281,7 +281,10 @@ export default function MobileNavDrawer({ group, isSuperuser = false, setToken }
     () => getNavSections(group, isSuperuser),
     [group, isSuperuser]
   );
-  const accountItems = useMemo(() => getAccountItems(group), [group]);
+  const accountItems = useMemo(
+    () => getAccountItems(group, isSuperuser),
+    [group, isSuperuser]
+  );
 
   const displayName = ballkid
     ? `${ballkid.first_name} ${ballkid.last_name}`
