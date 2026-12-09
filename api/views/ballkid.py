@@ -1061,12 +1061,13 @@ class CheckoutAll(APIView):
             logger.info(
                 f"[CheckoutAll] checking out team {group} ballkids: {queryset}"
             )
+
+        # Lock the volunteer rows before schedule rows. Keeping this lock
+        # order consistent with other roster operations avoids deadlocks.
+        ballkids = list(queryset.select_for_update().order_by("pk"))
+        if group not in ("all", "unassigned", "assigned"):
             unassign_future_shifts(team)
 
-        # Lock the complete target set in a stable order before changing any
-        # records. This serializes overlapping bulk actions and individual
-        # updates that use the same Ballkid row locks.
-        ballkids = list(queryset.select_for_update().order_by("pk"))
         for ballkid in ballkids:
             ballkid.set_field("is_checked_in", False)
             ballkid.validate()
