@@ -562,6 +562,7 @@ def annotate_rank(ballkids, include_num_ratings=True):
     )
 
 
+@transaction.atomic
 def unassign_future_shifts(team, now=None):
     # Team 0 means "unassigned", not a real team, so there is nothing to clear.
     if not team:
@@ -572,9 +573,9 @@ def unassign_future_shifts(team, now=None):
     now = ensure_aware_datetime(now)
 
     # Unassign all future shifts for this team
-    remaining_shifts = Schedule.objects.filter(
+    remaining_shifts = Schedule.objects.select_for_update().filter(
         start__gte=now, start__lt=now + timedelta(hours=12), team=team
-    )
+    ).order_by("pk")
     for shift in remaining_shifts:
         logger.info(f"[unassign_future_shifts] Unassigning team from shift {shift}")
         shift.team = 0
@@ -582,9 +583,9 @@ def unassign_future_shifts(team, now=None):
 
     # End this team's current shift(s) now (previously this ended whichever
     # shift happened to be first, on any court, for any team)
-    current_shifts = Schedule.objects.filter(
+    current_shifts = Schedule.objects.select_for_update().filter(
         team=team, start__lte=now, start__gt=now - timedelta(hours=1)
-    )
+    ).order_by("pk")
     for current_shift in current_shifts:
         current_shift.end = now
         current_shift.save()
@@ -1029,6 +1030,7 @@ class ReorderBallkids(APIView):
 class CheckoutAll(APIView):
     permission_classes = [IsChairperson]
 
+    @transaction.atomic
     def patch(self, request, format=None):
         group = request.data["checkout_group"]
 
@@ -1061,7 +1063,11 @@ class CheckoutAll(APIView):
             )
             unassign_future_shifts(team)
 
-        for ballkid in queryset:
+        # Lock the complete target set in a stable order before changing any
+        # records. This serializes overlapping bulk actions and individual
+        # updates that use the same Ballkid row locks.
+        ballkids = list(queryset.select_for_update().order_by("pk"))
+        for ballkid in ballkids:
             ballkid.set_field("is_checked_in", False)
             ballkid.validate()
             ballkid.save()
@@ -1074,6 +1080,7 @@ class CheckoutAll(APIView):
 class CutAll(APIView):
     permission_classes = [IsChairperson]
 
+    @transaction.atomic
     def patch(self, request, format=None):
         should_cut = request.data["should_cut"]
         self_cut = request.data["self_cut"] if "self_cut" in request.data else False
@@ -1094,7 +1101,8 @@ class CutAll(APIView):
             f"[CutAll] setting all ballkids {queryset} to cut status {should_cut} with self_cut {self_cut}"
         )
 
-        for ballkid in queryset:
+        ballkids = list(queryset.select_for_update().order_by("pk"))
+        for ballkid in ballkids:
             ballkid.set_field("is_cut", should_cut, self_cut=self_cut)
             ballkid.set_field("cut_status", "")
             ballkid.validate()
@@ -1111,11 +1119,13 @@ class CutAll(APIView):
 class ArchiveAll(APIView):
     permission_classes = [IsChairperson]
 
+    @transaction.atomic
     def patch(self, request, format=None):
         queryset = Ballkid.objects.filter(is_active=True)
         logger.info(f"[ArchiveAll] archiving all active ballkids: {queryset}")
 
-        for ballkid in queryset:
+        ballkids = list(queryset.select_for_update().order_by("pk"))
+        for ballkid in ballkids:
             ballkid.set_field("is_active", False)
             ballkid.set_field("num_tickets", 0)
             ballkid.set_field("last_day", None)
@@ -1132,6 +1142,7 @@ class ArchiveAll(APIView):
 class ResetData(APIView):
     permission_classes = [IsChairperson]
 
+    @transaction.atomic
     def patch(self, request, format=None):
         raw_year = request.data.get("year", get_current_year())
         try:
@@ -1147,8 +1158,15 @@ class ResetData(APIView):
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
+        # Lock the roster first so concurrent check-in/profile/team updates
+        # cannot interleave with the season reset.
+        active_ballkids = list(
+            Ballkid.objects.select_for_update()
+            .filter(is_active=True)
+            .order_by("pk")
+        )
         # Check out and archive all ballkids
-        for ballkid in Ballkid.objects.filter(is_active=True):
+        for ballkid in active_ballkids:
             ballkid.set_field("is_checked_in", False)
             ballkid.set_field("is_active", False)
             ballkid.set_field("num_tickets", 0)
@@ -1253,6 +1271,7 @@ class CalcNumTeams(APIView):
 class ClearTeam(APIView):
     permission_classes = [IsChairperson]
 
+    @transaction.atomic
     def patch(self, request, format=None):
         if "current_team" in request.data:
             team_type = "current_team"
@@ -1274,8 +1293,9 @@ class ClearTeam(APIView):
 
         logger.info(f"[ClearTeam] clearing team {team} with ballkids {queryset}")
 
-        if queryset.exists():
-            for ballkid in queryset:
+        ballkids = list(queryset.select_for_update().order_by("pk"))
+        if ballkids:
+            for ballkid in ballkids:
                 ballkid.set_field(team_type, 0 if team_type == "current_team" else "")
                 ballkid.validate()
                 ballkid.save()
@@ -1290,8 +1310,19 @@ class ClearTeam(APIView):
 class CreateTeams(APIView):
     permission_classes = [IsChairperson]
 
+    @transaction.atomic
     def patch(self, request, format=None):
         num_teams = int(request.data["numTeams"])
+
+        # Team generation reads and rewrites the checked-in roster. Acquire
+        # all row locks up front, in primary-key order, so another bulk or
+        # individual roster update cannot split the operation.
+        list(
+            Ballkid.objects.select_for_update()
+            .filter(is_checked_in=True)
+            .order_by("pk")
+            .values_list("pk", flat=True)
+        )
 
         shift_groups = [
             list(group.ballkids.all())
