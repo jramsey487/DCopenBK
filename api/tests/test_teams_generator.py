@@ -179,6 +179,27 @@ class TestTeamsGeneratorPrimetimeRotation(TestCase):
 
 
 class TestTeamsGeneratorOverlappingShiftGroups(TestCase):
+    def generate(self, num_teams, *, shift_groups=None):
+        generator = TeamsGenerator(num_teams)
+        with (
+            patch(
+                "api.utils.teams_generator.get_previous_captains",
+                return_value={},
+            ),
+            patch(
+                "api.utils.teams_generator.get_previous_teammates",
+                return_value={},
+            ),
+            patch(
+                "api.utils.teams_generator.get_primetime_rotation_context",
+                return_value=(set(), set()),
+            ),
+        ):
+            return generator.create_teams(shift_groups=shift_groups)
+
+    def team_for(self, teams, ballkid_id):
+        return next(team for team in teams if ballkid_id in team.member_ids)
+
     def test_overlapping_groups_are_combined_without_duplicate_assignments(self):
         first = Ballkid.objects.create(
             first_name="First", last_name="Test", is_checked_in=True
