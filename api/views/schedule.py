@@ -1,5 +1,6 @@
 from datetime import timedelta, datetime, date
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
+from django.db import transaction
 from django.db.models import Max
 from django.utils import timezone
 from api.models.schedule import Schedule, Tournament
@@ -82,6 +83,7 @@ class GetSchedule(generics.ListAPIView):
 class CreateSchedule(APIView):
     permission_classes = [IsChairperson]
 
+    @transaction.atomic
     def post(self, request, format=None):
         start_hour = datetime.strptime(
             f"{request.data['date']} {request.data['start_hour']}",
@@ -124,10 +126,12 @@ class CreateSchedule(APIView):
 class DeleteSchedule(APIView):
     permission_classes = [IsChairperson]
 
+    @transaction.atomic
     def delete(self, request, format=None):
         param = self.request.query_params.get("date")
 
-        shifts = get_days_shifts(param)
+        shifts = get_days_shifts(param).select_for_update().order_by("pk")
+        locked_shifts = list(shifts)
         logger.info(
             f"[DeleteSchedule] for param {param}, deleting {len(shifts)} shifts {shifts}"
         )
@@ -142,12 +146,15 @@ class DeleteSchedule(APIView):
 class AddDeleteHour(APIView):
     permission_classes = [IsChairperson]
 
+    @transaction.atomic
     def post(self, request, format=None):
         date = request.data["date"]
-        shifts = get_days_shifts(date)
-        courts = list(shifts.values_list("court", flat=True).distinct())
+        shifts = list(
+            get_days_shifts(date).select_for_update().order_by("pk")
+        )
+        courts = sorted({shift.court for shift in shifts})
 
-        max_hour = shifts.aggregate(max=Max("start"))["max"]
+        max_hour = max((shift.start for shift in shifts), default=None)
         if max_hour is None:
             return Response(
                 {"detail": "No schedule exists for this date."},
@@ -168,9 +175,13 @@ class AddDeleteHour(APIView):
             {"Success": f"Added hour at {next_hour}"}, status=status.HTTP_200_OK
         )
 
+    @transaction.atomic
     def delete(self, request, format=None):
         date = request.data["date"]
-        max_hour = get_days_shifts(date).aggregate(max=Max("start"))["max"]
+        shifts = list(
+            get_days_shifts(date).select_for_update().order_by("pk")
+        )
+        max_hour = max((shift.start for shift in shifts), default=None)
         if max_hour is None:
             return Response(
                 {"detail": "No schedule exists for this date."},
@@ -179,7 +190,7 @@ class AddDeleteHour(APIView):
 
         logger.info(f"[DeleteHour] for date {date}, max_hour was {max_hour}")
 
-        for shift in Schedule.objects.filter(start=max_hour):
+        for shift in [shift for shift in shifts if shift.start == max_hour]:
             logger.info(f"[DeleteHour] deleting shift {shift}")
             shift.delete()
 
@@ -191,10 +202,13 @@ class AddDeleteHour(APIView):
 class AddCourt(APIView):
     permission_classes = [IsChairperson]
 
+    @transaction.atomic
     def post(self, request, format=None):
         param = request.data["date"]
-        shifts = get_days_shifts(param)
-        starts = shifts.values_list("start", flat=True).distinct()
+        shifts = list(
+            get_days_shifts(param).select_for_update().order_by("pk")
+        )
+        starts = sorted({shift.start for shift in shifts})
 
         logger.info(f"[AddCourt] for date {param} with starts {starts}")
 
@@ -211,6 +225,7 @@ class AddCourt(APIView):
 class UpdateSchedule(APIView):
     permission_classes = [IsChairperson]
 
+    @transaction.atomic
     def patch(self, request, format=None):
         try:
             hour = request.data["hour"]
@@ -221,7 +236,7 @@ class UpdateSchedule(APIView):
             raw_team = request.data["team"]
             team = 0 if raw_team in ("", None) else int(raw_team)
 
-            shift = Schedule.objects.get(start=start, court=court)
+            shift = Schedule.objects.select_for_update().get(start=start, court=court)
             shift.team = team
             shift.save()
 
@@ -247,12 +262,15 @@ class UpdateSchedule(APIView):
 class UpdateCourtName(APIView):
     permission_classes = [IsChairperson]
 
+    @transaction.atomic
     def patch(self, request, format=None):
         old_name = request.data["oldName"]
         new_name = request.data["newName"]
 
         shifts = get_days_shifts(request.data["date"])
-        court_shifts = shifts.filter(court=old_name)
+        court_shifts = list(
+            shifts.select_for_update().filter(court=old_name).order_by("pk")
+        )
 
         for shift in court_shifts:
             if new_name == "":
@@ -379,22 +397,28 @@ class CourtNotes(APIView):
 class EndCourt(APIView):
     permission_classes = [IsChairperson]
 
+    @transaction.atomic
     def patch(self, request, format=None):
         court = request.data["court"]
         now = timezone.now()
 
-        remaining_shifts = Schedule.objects.filter(
-            court=court, start__gte=now, start__lt=now + timedelta(hours=12)
+        locked_shifts = list(
+            Schedule.objects.select_for_update()
+            .filter(
+                court=court,
+                start__gt=now - timedelta(hours=1),
+                start__lt=now + timedelta(hours=12),
+            )
+            .order_by("pk")
         )
+        remaining_shifts = [shift for shift in locked_shifts if shift.start >= now]
 
         for shift in remaining_shifts:
             logger.info(f"[EndCourt] clearing team from shift {shift}")
             shift.team = 0
             shift.save()
 
-        current_shifts = Schedule.objects.filter(
-            court=court, start__gt=now - timedelta(hours=1), start__lt=now
-        )
+        current_shifts = [shift for shift in locked_shifts if shift.start < now]
         for shift in current_shifts:
             logger.info(f"[EndCourt] setting end to {now} for shift {shift}")
             shift.end = now
@@ -689,26 +713,33 @@ class GetTournament(APIView):
 class ShiftSchedule(APIView):
     permission_classes = [IsChairperson]
 
+    @transaction.atomic
     def patch(self, request, format=None):
         hour = request.data["hour"]
         start = datetime.strptime(f"{hour}", T_YEAR_MONTH_DAY_FORMAT_STR)
         start = timezone.make_aware(start, timezone.get_current_timezone())
         direction = request.data["direction"]
+        if direction not in ("down", "up"):
+            return Response(
+                {"detail": "direction must be 'up' or 'down'."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
         step = timedelta(minutes=30)
 
         logger.info(f"[ShiftSchedule] shifting schedule {direction} by 30m at {start}")
 
-        remaining_days_shifts = Schedule.objects.filter(
-            start__gte=start, start__lt=start + timedelta(hours=12)
+        lock_start = start - step if direction == "up" else start
+        locked_shifts = list(
+            Schedule.objects.select_for_update()
+            .filter(start__gte=lock_start, start__lt=start + timedelta(hours=12))
+            .order_by("pk")
         )
 
         # Shift schedule later by 30 minutes (insert empty gap at pivot)
         if direction == "down":
-            courts = list(
-                Schedule.objects.filter(start=start).values_list("court", flat=True)
-            )
+            courts = [shift.court for shift in locked_shifts if shift.start == start]
 
-            for shift in remaining_days_shifts:
+            for shift in [shift for shift in locked_shifts if shift.start >= start]:
                 logger.info(
                     f"[ShiftSchedule] shifting shift {shift} later by 30 minutes"
                 )
@@ -721,11 +752,11 @@ class ShiftSchedule(APIView):
 
         # Shift schedule earlier by 30 minutes
         elif direction == "up":
-            for shift in Schedule.objects.filter(start=start - step):
+            for shift in [shift for shift in locked_shifts if shift.start == start - step]:
                 logger.info(f"[ShiftSchedule] deleting shift {shift}")
                 shift.delete()
 
-            for shift in remaining_days_shifts:
+            for shift in [shift for shift in locked_shifts if shift.start >= start]:
                 logger.info(
                     f"[ShiftSchedule] shifting shift {shift} earlier by 30 minutes"
                 )
