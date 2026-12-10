@@ -20,4 +20,22 @@ class ShiftGroupSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError(
                 "A shift group needs at least 2 ballkids -- otherwise there's nothing to keep together."
             )
+
+        ballkid_ids = [ballkid.pk for ballkid in value]
+        if len(ballkid_ids) != len(set(ballkid_ids)):
+            raise serializers.ValidationError(
+                "A ballkid can only appear once in a shift group."
+            )
+
+        memberships = ShiftGroup.ballkids.through.objects.filter(
+            ballkid_id__in=ballkid_ids
+        )
+        if self.instance is not None:
+            memberships = memberships.exclude(shiftgroup_id=self.instance.pk)
+
+        if memberships.exists():
+            raise serializers.ValidationError(
+                "Each ballkid can only belong to one shift group. Remove them from their existing group first."
+            )
+
         return value
