@@ -1,7 +1,6 @@
 from datetime import timedelta, datetime, date
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 from django.db import transaction
-from django.db.models import Max
 from django.utils import timezone
 from api.models.schedule import Schedule, Tournament
 from rest_framework import generics, status
