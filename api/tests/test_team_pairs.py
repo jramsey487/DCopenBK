@@ -1,13 +1,17 @@
 from django.urls import reverse
 from django.contrib.auth.models import User, Group
+from django.db import close_old_connections
+from django.test import TransactionTestCase
+from concurrent.futures import ThreadPoolExecutor
+from threading import Barrier
 from rest_framework import status
-from rest_framework.test import APITestCase, APIClient
+from rest_framework.test import APIClient
 
 from api.models.ballkid import Ballkid, TeamPair
 from api.models.enums import POSITION
 
 
-class TestTeamPairs(APITestCase):
+class TestTeamPairs(TransactionTestCase):
     def setUp(self):
         self.url = reverse("team-pairs")
 
@@ -38,6 +42,13 @@ class TestTeamPairs(APITestCase):
         self.net_b = Ballkid.objects.create(
             first_name="Net",
             last_name="B",
+            is_checked_in=True,
+            current_team=1,
+            position=POSITION.N,
+        )
+        self.net_c = Ballkid.objects.create(
+            first_name="Net",
+            last_name="C",
             is_checked_in=True,
             current_team=1,
             position=POSITION.N,
@@ -127,3 +138,43 @@ class TestTeamPairs(APITestCase):
         response = self.client.get(self.url)
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertEqual(1, len(response.data))
+
+    def test_concurrent_requests_cannot_pair_the_same_ballkid_twice(self):
+        barrier = Barrier(2)
+        captain_user_id = self.captain_user.id
+        requests = [
+            {
+                "team": 1,
+                "position": "Net",
+                "ballkid_a": self.net_a.id,
+                "ballkid_b": self.net_b.id,
+            },
+            {
+                "team": 1,
+                "position": "Net",
+                "ballkid_a": self.net_a.id,
+                "ballkid_b": self.net_c.id,
+            },
+        ]
+
+        def create_pair(payload):
+            close_old_connections()
+            try:
+                client = APIClient()
+                client.force_authenticate(user=User.objects.get(pk=captain_user_id))
+                barrier.wait(timeout=10)
+                response = client.post(self.url, payload, format="json")
+                return response.status_code
+            finally:
+                close_old_connections()
+
+        with ThreadPoolExecutor(max_workers=2) as executor:
+            statuses = list(executor.map(create_pair, requests))
+
+        self.assertCountEqual(
+            statuses,
+            [status.HTTP_201_CREATED, status.HTTP_400_BAD_REQUEST],
+        )
+        self.assertEqual(1, TeamPair.objects.count())
+        pair = TeamPair.objects.get()
+        self.assertIn(self.net_a.id, [pair.ballkid_a_id, pair.ballkid_b_id])
