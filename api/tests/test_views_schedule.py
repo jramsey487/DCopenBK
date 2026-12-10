@@ -9,6 +9,7 @@ from api.utils.utils import setup_testing_client
 from api.utils.consts import T_YEAR_MONTH_DAY_FORMAT_STR
 
 from datetime import datetime, timedelta
+from unittest.mock import patch
 
 
 class TestShiftSchedule(APITestCase):
@@ -71,3 +72,46 @@ class TestShiftSchedule(APITestCase):
             ],
             starts,
         )
+
+
+    def test_shift_schedule_rolls_back_all_rows_if_a_save_fails(self):
+        before = list(
+            Schedule.objects.order_by("pk").values_list("pk", "start", "team")
+        )
+        original_save = Schedule.save
+        calls = {"count": 0}
+
+        def fail_on_second_save(instance, *args, **kwargs):
+            calls["count"] += 1
+            if calls["count"] == 2:
+                raise RuntimeError("simulated schedule write failure")
+            return original_save(instance, *args, **kwargs)
+
+        with patch.object(Schedule, "save", new=fail_on_second_save):
+            with self.assertRaises(RuntimeError):
+                self.client.patch(
+                    reverse("shift-schedule"),
+                    {"direction": "down", "hour": self.hour_str},
+                    format="json",
+                )
+
+        after = list(
+            Schedule.objects.order_by("pk").values_list("pk", "start", "team")
+        )
+        self.assertEqual(before, after)
+
+    def test_shift_schedule_rejects_unknown_direction_without_changes(self):
+        before = list(
+            Schedule.objects.order_by("pk").values_list("pk", "start", "team")
+        )
+        response = self.client.patch(
+            reverse("shift-schedule"),
+            {"direction": "sideways", "hour": self.hour_str},
+            format="json",
+        )
+
+        self.assertEqual(status.HTTP_400_BAD_REQUEST, response.status_code)
+        after = list(
+            Schedule.objects.order_by("pk").values_list("pk", "start", "team")
+        )
+        self.assertEqual(before, after)
