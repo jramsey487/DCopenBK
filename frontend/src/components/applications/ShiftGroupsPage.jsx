@@ -87,12 +87,20 @@ export default function ShiftGroupsPage() {
         />
         <Autocomplete
           multiple
-          options={ballkids}
+          options={ballkids.filter(
+            (ballkid) =>
+              !groups.some((group) => group.ballkids.includes(ballkid.id))
+          )}
           getOptionLabel={(b) => `${b.first_name} ${b.last_name}`}
           value={selected}
           onChange={(_, value) => setSelected(value)}
           renderInput={(params) => (
-            <TextField {...params} label="Ballkids in this group" size="small" />
+            <TextField
+              {...params}
+              label="Ballkids in this group"
+              helperText="A ballkid can only belong to one shift group."
+              size="small"
+            />
           )}
         />
         {error ? (
