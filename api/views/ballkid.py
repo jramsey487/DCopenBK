@@ -1380,6 +1380,7 @@ class TeamPairs(APIView):
                 )
         return Response(TeamPairSerializer(qs, many=True).data)
 
+    @transaction.atomic
     def post(self, request, format=None):
         try:
             team = int(request.data.get("team"))
@@ -1410,18 +1411,26 @@ class TeamPairs(APIView):
                 status=status.HTTP_403_FORBIDDEN,
             )
 
-        if ballkid_a_id > ballkid_b_id:
-            ballkid_a_id, ballkid_b_id = ballkid_b_id, ballkid_a_id
-
-        try:
-            a = Ballkid.objects.get(id=ballkid_a_id)
-            b = Ballkid.objects.get(id=ballkid_b_id)
-        except Ballkid.DoesNotExist:
+        # Every pair creation locks both volunteers in the same deterministic
+        # order. Requests that overlap on either volunteer therefore serialize
+        # before checking existing pair memberships.
+        ballkids = list(
+            Ballkid.objects.select_for_update()
+            .filter(id__in=[ballkid_a_id, ballkid_b_id])
+            .order_by("pk")
+        )
+        ballkids_by_id = {kid.id: kid for kid in ballkids}
+        if len(ballkids_by_id) != 2:
             return Response(
                 {"Error": "Ballkid not found"},
                 status=status.HTTP_404_NOT_FOUND,
             )
 
+        a = ballkids_by_id[ballkid_a_id]
+        b = ballkids_by_id[ballkid_b_id]
+
+        # Validate the locked, current database state—not objects fetched
+        # before the lock was acquired.
         for kid in (a, b):
             if kid.current_team != team:
                 return Response(
