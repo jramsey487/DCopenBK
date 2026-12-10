@@ -946,17 +946,21 @@ class ReorderBallkids(APIView):
     """
     Insert a ballkid before another (or at end) within a board list.
 
-    Body:
-      ballkid_id (int, required)
-      before_id (int|null, optional) — insert before this id; omit/null = append
-      current_team / finals_team / cut_status / position / finals_position
-        — optional assignment fields applied before reordering
-      group_by (list[str], optional) — fields that define the list group
-        (defaults from which assign fields are present)
+    The operation locks roster rows in primary-key order and commits assignment
+    changes plus all board-order updates together. This serializes concurrent
+    reorder requests and prevents a partially-written ordering.
     """
 
     permission_classes = [IsChairperson]
+    GROUP_FIELDS = {
+        "current_team",
+        "finals_team",
+        "cut_status",
+        "position",
+        "finals_position",
+    }
 
+    @transaction.atomic
     def patch(self, request, format=None):
         ballkid_id = request.data.get("ballkid_id")
         if ballkid_id is None:
@@ -965,8 +969,37 @@ class ReorderBallkids(APIView):
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
-        ballkid = get_object_or_404(Ballkid, id=ballkid_id)
-        before_id = request.data.get("before_id", None)
+        try:
+            ballkid_id = int(ballkid_id)
+        except (TypeError, ValueError):
+            return Response(
+                {"error": "ballkid_id must be an integer"},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        before_id = request.data.get("before_id")
+        if before_id is not None:
+            try:
+                before_id = int(before_id)
+            except (TypeError, ValueError):
+                return Response(
+                    {"error": "before_id must be an integer or null"},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+
+        # Reorder requests all acquire the same roster locks in the same order.
+        # This avoids deadlocks between two chairpeople moving different members
+        # of the same board at the same time.
+        locked_ballkids = list(
+            Ballkid.objects.select_for_update().order_by("pk")
+        )
+        ballkids_by_id = {kid.id: kid for kid in locked_ballkids}
+        ballkid = ballkids_by_id.get(ballkid_id)
+        if ballkid is None:
+            return Response(
+                {"error": "Ballkid not found"},
+                status=status.HTTP_404_NOT_FOUND,
+            )
 
         for field in ASSIGN_FIELDS:
             if field in request.data and request.data[field] is not None:
@@ -988,18 +1021,36 @@ class ReorderBallkids(APIView):
         if not group_by:
             group_by = ["current_team"]
 
+        if (
+            not isinstance(group_by, list)
+            or not group_by
+            or any(field not in self.GROUP_FIELDS for field in group_by)
+        ):
+            return Response(
+                {"error": "group_by must contain valid roster grouping fields"},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
         filters = {field: getattr(ballkid, field) for field in group_by}
-        siblings = list(
-            Ballkid.objects.filter(**filters)
-            .exclude(id=ballkid.id)
-            .order_by("board_order", "last_name", "first_name", "id")
+        siblings = [
+            member
+            for member in locked_ballkids
+            if member.id != ballkid.id
+            and all(getattr(member, field) == value for field, value in filters.items())
+        ]
+        siblings.sort(
+            key=lambda member: (
+                member.board_order,
+                member.last_name,
+                member.first_name,
+                member.id,
+            )
         )
 
         ordered = []
         inserted = False
         if before_id is None:
             ordered = siblings + [ballkid]
-            inserted = True
         else:
             for sibling in siblings:
                 if sibling.id == before_id:
@@ -1019,10 +1070,10 @@ class ReorderBallkids(APIView):
             ballkid_id,
             before_id,
             filters,
-            [m.id for m in ordered],
+            [member.id for member in ordered],
         )
         return Response(
-            {"Success": "Reordered", "ordered_ids": [m.id for m in ordered]},
+            {"Success": "Reordered", "ordered_ids": [member.id for member in ordered]},
             status=status.HTTP_200_OK,
         )
 
