@@ -479,12 +479,42 @@ class TeamsGenerator:
             cohorts = [[team] for team in self.teams]
 
         if shift_groups:
+            # Treat overlapping groups as one connected group. This keeps
+            # legacy/malformed memberships from assigning the same ballkid
+            # more than once or splitting linked people across cohorts.
+            components = []
+            for group in shift_groups:
+                member_ids = {
+                    member.id if hasattr(member, "id") else member
+                    for member in group
+                }
+                if not member_ids:
+                    continue
+
+                merged = set(member_ids)
+                remaining = list(components)
+                changed = True
+                while changed:
+                    changed = False
+                    next_remaining = []
+                    for component in remaining:
+                        if merged & component:
+                            merged.update(component)
+                            changed = True
+                        else:
+                            next_remaining.append(component)
+                    remaining = next_remaining
+                remaining.append(merged)
+                components = remaining
+
+            normalized_shift_groups = [sorted(group) for group in components]
+
             # Larger groups first, so they get first pick of the
             # least-loaded cohort while there's still the most room to
             # balance everyone else afterward. Shuffle first so groups of
             # the same size aren't always processed in the same (database)
             # order.
-            shuffled_groups = list(shift_groups)
+            shuffled_groups = list(normalized_shift_groups)
             random.shuffle(shuffled_groups)
             for group in sorted(shuffled_groups, key=lambda g: len(list(g)), reverse=True):
                 member_ids = [
