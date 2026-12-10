@@ -175,3 +175,60 @@ class TestTeamsGeneratorPrimetimeRotation(TestCase):
             team for team in teams if ballkid.id in team.member_ids
         )
         self.assertNotEqual(1, assigned_team.number)
+
+
+
+class TestTeamsGeneratorOverlappingShiftGroups(TestCase):
+    def generate(self, num_teams, *, shift_groups=None):
+        generator = TeamsGenerator(num_teams)
+        with (
+            patch(
+                "api.utils.teams_generator.get_previous_captains",
+                return_value={},
+            ),
+            patch(
+                "api.utils.teams_generator.get_previous_teammates",
+                return_value={},
+            ),
+            patch(
+                "api.utils.teams_generator.get_primetime_rotation_context",
+                return_value=(set(), set()),
+            ),
+        ):
+            return generator.create_teams(shift_groups=shift_groups)
+
+    def team_for(self, teams, ballkid_id):
+        return next(team for team in teams if ballkid_id in team.member_ids)
+
+    def test_overlapping_groups_are_combined_without_duplicate_assignments(self):
+        first = Ballkid.objects.create(
+            first_name="First", last_name="Test", is_checked_in=True
+        )
+        shared = Ballkid.objects.create(
+            first_name="Shared", last_name="Test", is_checked_in=True
+        )
+        third = Ballkid.objects.create(
+            first_name="Third", last_name="Test", is_checked_in=True
+        )
+
+        teams = self.generate(
+            2,
+            shift_groups=[
+                [first.id, shared.id],
+                [shared.id, third.id],
+                [first.id, first.id],
+            ],
+        )
+
+        team_numbers = {
+            self.team_for(teams, ballkid.id).number
+            for ballkid in (first, shared, third)
+        }
+        self.assertEqual(1, len(team_numbers))
+
+        assigned_ids = [
+            ballkid.id
+            for team in teams
+            for ballkid in team.get_ballkids()
+        ]
+        self.assertEqual(len(assigned_ids), len(set(assigned_ids)))
