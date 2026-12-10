@@ -25,9 +25,16 @@ class ShiftGroupLockingMixin:
 
         # Serialize overlapping membership changes by locking the selected
         # ballkid rows in a stable order before serializer validation runs.
+        valid_ids = []
+        for ballkid_id in ids:
+            try:
+                valid_ids.append(int(ballkid_id))
+            except (TypeError, ValueError):
+                continue
+
         list(
             Ballkid.objects.select_for_update()
-            .filter(pk__in=ids)
+            .filter(pk__in=valid_ids)
             .order_by("pk")
             .values_list("pk", flat=True)
         )
