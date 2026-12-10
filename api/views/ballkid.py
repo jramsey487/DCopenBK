@@ -1001,10 +1001,6 @@ class ReorderBallkids(APIView):
                 status=status.HTTP_404_NOT_FOUND,
             )
 
-        for field in ASSIGN_FIELDS:
-            if field in request.data and request.data[field] is not None:
-                ballkid.set_field(field, request.data[field])
-
         group_by = request.data.get("group_by")
         if not group_by:
             group_by = [
@@ -1030,6 +1026,10 @@ class ReorderBallkids(APIView):
                 {"error": "group_by must contain valid roster grouping fields"},
                 status=status.HTTP_400_BAD_REQUEST,
             )
+
+        for field in ASSIGN_FIELDS:
+            if field in request.data and request.data[field] is not None:
+                ballkid.set_field(field, request.data[field])
 
         filters = {field: getattr(ballkid, field) for field in group_by}
         siblings = [
