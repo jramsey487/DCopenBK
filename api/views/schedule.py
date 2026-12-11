@@ -91,6 +91,12 @@ class CreateSchedule(APIView):
         start_hour = timezone.make_aware(
             start_hour, timezone.get_current_timezone()
         )
+        if get_days_shifts(request.data["date"]).exists():
+            return Response(
+                {"detail": "A schedule already exists for this date. Delete it before creating a new one."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
         num_teams = request.data["num_teams"]
         num_hours = request.data["num_hours"]
         num_courts = request.data["num_courts"]
@@ -270,6 +276,28 @@ class UpdateCourtName(APIView):
         court_shifts = list(
             shifts.select_for_update().filter(court=old_name).order_by("pk")
         )
+
+        if new_name == old_name:
+            return Response(
+                {"Success": f"Court name is already {old_name}"},
+                status=status.HTTP_200_OK,
+            )
+
+        if new_name:
+            target_starts = set(
+                shifts.filter(court=new_name).values_list("start", flat=True)
+            )
+            conflicts = [shift.start for shift in court_shifts if shift.start in target_starts]
+            if conflicts:
+                return Response(
+                    {
+                        "detail": (
+                            f"Cannot rename {old_name} to {new_name}: "
+                            "that court already has a schedule entry at one or more of these times."
+                        )
+                    },
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
 
         for shift in court_shifts:
             if new_name == "":
@@ -738,7 +766,13 @@ class ShiftSchedule(APIView):
         if direction == "down":
             courts = [shift.court for shift in locked_shifts if shift.start == start]
 
-            for shift in [shift for shift in locked_shifts if shift.start >= start]:
+            # Moving later must happen from latest to earliest so each
+            # destination slot is vacated before the preceding row reaches it.
+            for shift in sorted(
+                (shift for shift in locked_shifts if shift.start >= start),
+                key=lambda item: (item.start, item.pk),
+                reverse=True,
+            ):
                 logger.info(
                     f"[ShiftSchedule] shifting shift {shift} later by 30 minutes"
                 )
@@ -755,7 +789,12 @@ class ShiftSchedule(APIView):
                 logger.info(f"[ShiftSchedule] deleting shift {shift}")
                 shift.delete()
 
-            for shift in [shift for shift in locked_shifts if shift.start >= start]:
+            # Moving earlier must happen from earliest to latest for the
+            # same reason: vacate each destination before moving into it.
+            for shift in sorted(
+                (shift for shift in locked_shifts if shift.start >= start),
+                key=lambda item: (item.start, item.pk),
+            ):
                 logger.info(
                     f"[ShiftSchedule] shifting shift {shift} earlier by 30 minutes"
                 )
