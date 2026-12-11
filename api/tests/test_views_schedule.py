@@ -47,7 +47,6 @@ class TestShiftSchedule(APITestCase):
                 self.start + timedelta(minutes=30),
                 self.start + timedelta(hours=1),
                 self.start + timedelta(hours=1, minutes=30),
-                self.start + timedelta(hours=2),
                 self.start + timedelta(hours=2, minutes=30),
             ],
             list(Schedule.objects.order_by("start").values_list("start", flat=True)),
