@@ -28,6 +28,62 @@ class TestShiftSchedule(APITestCase):
             team=3, court=COURT.STADIUM, start=self.start + timedelta(hours=2)
         )
 
+    def test_shift_schedule_handles_half_hour_slots_without_unique_collisions(self):
+        half_hour = Schedule.objects.create(
+            team=4,
+            court=COURT.STADIUM,
+            start=self.start + timedelta(minutes=30),
+        )
+
+        response = self.client.patch(
+            reverse("shift-schedule"),
+            {"direction": "down", "hour": self.hour_str},
+            format="json",
+        )
+        self.assertEqual(status.HTTP_200_OK, response.status_code)
+        self.assertEqual(
+            [
+                self.start,
+                self.start + timedelta(minutes=30),
+                self.start + timedelta(hours=1),
+                self.start + timedelta(hours=1, minutes=30),
+                self.start + timedelta(hours=2),
+                self.start + timedelta(hours=2, minutes=30),
+            ],
+            list(Schedule.objects.order_by("start").values_list("start", flat=True)),
+        )
+
+        response = self.client.patch(
+            reverse("shift-schedule"),
+            {
+                "direction": "up",
+                "hour": (self.start + timedelta(minutes=30)).strftime(
+                    T_YEAR_MONTH_DAY_FORMAT_STR
+                ),
+            },
+            format="json",
+        )
+        self.assertEqual(status.HTTP_200_OK, response.status_code)
+        self.assertEqual(
+            [
+                self.start,
+                self.start + timedelta(minutes=30),
+                self.start + timedelta(hours=1),
+                self.start + timedelta(hours=2),
+            ],
+            list(Schedule.objects.order_by("start").values_list("start", flat=True)),
+        )
+        self.assertTrue(Schedule.objects.filter(pk=half_hour.pk).exists())
+
+    def test_duplicate_start_and_court_are_rejected_by_database(self):
+        from django.db import IntegrityError, transaction
+
+        with self.assertRaises(IntegrityError):
+            with transaction.atomic():
+                Schedule.objects.create(
+                    team=99, court=COURT.STADIUM, start=self.start
+                )
+
     def test_down_then_up_restores_hourly_starts(self):
         response = self.client.patch(
             reverse("shift-schedule"),
