@@ -11,6 +11,13 @@ class Schedule(models.Model):
     team = models.IntegerField(default=0)
     court = models.CharField(max_length=50, blank=True)
 
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["start", "court"], name="unique_schedule_start_court"
+            )
+        ]
+
     def __str__(self):
         return f"Team {self.team} on {self.court} at {self.start}"
 
