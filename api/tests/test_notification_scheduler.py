@@ -54,7 +54,7 @@ class NotificationSchedulerTests(TestCase):
         return ballkid
 
     def make_tournament(self, *, show_teams=True, start_date=None, end_date=None):
-        tournament_date = timezone.localdate()
+        tournament_date = timezone.now().date()
         return Tournament.objects.create(
             year=tournament_date.year,
             start_date=start_date or tournament_date,
