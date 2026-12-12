@@ -1001,6 +1001,37 @@ class ReorderBallkids(APIView):
                 status=status.HTTP_404_NOT_FOUND,
             )
 
+        # A positive team assignment is only valid for an active, checked-in,
+        # non-cut ballkid. Do this before set_field(), because that method also
+        # writes TeamHistory and captain-history records.
+        if "current_team" in request.data:
+            try:
+                requested_team = int(request.data["current_team"])
+            except (TypeError, ValueError):
+                return Response(
+                    {"current_team": "Team must be a non-negative integer."},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+
+            if requested_team < 0:
+                return Response(
+                    {"current_team": "Team must be a non-negative integer."},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+
+            if requested_team > 0 and (
+                not ballkid.is_active or not ballkid.is_checked_in or ballkid.is_cut
+            ):
+                return Response(
+                    {
+                        "current_team": (
+                            "Only active, checked-in, non-cut ballkids can be "
+                            "assigned to a team."
+                        )
+                    },
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+
         group_by = request.data.get("group_by")
         if not group_by:
             group_by = [
