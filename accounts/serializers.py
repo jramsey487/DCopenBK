@@ -78,6 +78,6 @@ class CustomTokenCreateSerializer(TokenCreateSerializer):
             self.user = User.objects.filter(**params).first()
             if self.user and not self.user.check_password(password):
                 self.fail("invalid_credentials")
-        if self.user:  # and self.user.is_active:
+        if self.user and self.user.is_active:
             return attrs
         self.fail("invalid_credentials")
