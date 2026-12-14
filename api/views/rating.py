@@ -4,6 +4,8 @@ import hashlib
 from rest_framework import generics, status
 from rest_framework.views import APIView
 from rest_framework.response import Response
+from rest_framework.exceptions import PermissionDenied
+from django.shortcuts import get_object_or_404
 
 from api.serializers import *
 from api.permissions import *
@@ -33,6 +35,17 @@ import networkx as nx
 import logging
 
 logger = logging.getLogger("api.rating")
+
+
+def _effective_rater_id(request, supplied_rater_id=None):
+    """Captains may only act as their own linked ballkid; chairs retain admin access."""
+    if is_chairperson_or_superuser(request.user):
+        return supplied_rater_id
+
+    rater_id = Ballkid.objects.filter(user=request.user).values_list("id", flat=True).first()
+    if rater_id is None:
+        raise PermissionDenied("Your account is not linked to a ballkid profile.")
+    return rater_id
 
 
 def queryset_to_rcal(
@@ -318,6 +331,10 @@ class MyRatings(generics.ListAPIView):
 
     def get_queryset(self):
         pk = self.kwargs.get("pk")
+        if not is_chairperson_or_superuser(self.request.user):
+            pk = Ballkid.objects.filter(user=self.request.user).values_list("id", flat=True).first()
+            if pk is None:
+                return Rating.objects.none()
         year = get_current_year()
 
         return (
@@ -350,7 +367,7 @@ class CreateRating(APIView):
         serializer = self.serializer_class(data=data)
 
         if serializer.is_valid():
-            rater_id = serializer.data["rater"]
+            rater_id = _effective_rater_id(request, serializer.data["rater"])
             ratee_id = serializer.data["ratee"]
             rating = Rating.objects.create(
                 created_at=timezone.now(),
@@ -399,7 +416,7 @@ class SaveDraftRating(APIView):
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
-        rater_id = request.data["rater"]
+        rater_id = _effective_rater_id(request, request.data.get("rater"))
         ratee_id = request.data["ratee"]
         date = datetime.strptime(request.data["date"], SLASH_MONTH_DAY_YEAR_FORMAT_STR)
 
@@ -616,14 +633,18 @@ class GetDraftRating(generics.RetrieveAPIView):
 
     def get_object(self):
         me = self.kwargs.get("pk")
+        if not is_chairperson_or_superuser(self.request.user):
+            me = Ballkid.objects.filter(user=self.request.user).values_list("id", flat=True).first()
+            if me is None:
+                raise PermissionDenied("Your account is not linked to a ballkid profile.")
         ballkid_id = self.kwargs.get("ballkid")
 
-        queryset = Rating.objects.filter(
+        queryset = get_object_or_404(Rating.objects.filter(
             rater__id=me,
             ratee__id=ballkid_id,
             date__year=get_current_year(),
             status=RATING_STATUS.DRAFT,
-        ).first()
+        ))
         return queryset
 
 

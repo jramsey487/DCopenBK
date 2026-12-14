@@ -52,6 +52,20 @@ def _list_ballkids_queryset(queryset):
     return queryset.defer(*BALLKID_LIST_DEFER_FIELDS)
 
 
+def _rating_viewer_id(request, requested_id=None):
+    """Only chairs may choose a rater; captains are scoped to their own profile."""
+    user = request.user
+    if viewer_is_chairperson_or_superuser(request):
+        return requested_id
+
+    # No rating annotations are needed unless a rater ID was requested.
+    # This also avoids extra role/profile queries on ordinary list screens.
+    if requested_id is None or not user.groups.filter(name="captain").exists():
+        return None
+
+    return Ballkid.objects.filter(user=user).values_list("id", flat=True).first()
+
+
 def _rating_count_subquery(extra_filters=None):
     """Per-ballkid complete rating count for the current year (no JOIN fan-out)."""
     filters = {
@@ -599,7 +613,7 @@ class BallkidsList(generics.ListAPIView):
     permission_classes = [IsAuthenticated]
 
     def get_queryset(self):
-        pk = self.kwargs.get("pk")
+        pk = _rating_viewer_id(self.request, self.kwargs.get("pk"))
         ballkids = _list_ballkids_queryset(
             Ballkid.objects.filter(is_active=True, is_banned=False).order_by(
                 "last_name", "first_name"
@@ -692,14 +706,13 @@ class BallkidsSortedList(generics.ListAPIView):
     permission_classes = [IsAuthenticated]
 
     def get_queryset(self):
-        pk = self.kwargs.get("pk")
-        group_obj = self.request.user.groups.first()
-        group = group_obj.name if group_obj else ""
+        pk = _rating_viewer_id(self.request, self.kwargs.get("pk"))
+        is_chair = viewer_is_chairperson_or_superuser(self.request)
 
         # Rank annotations are expensive; skip when the client does not need them
         # (regular teams / schedule). Cut and finals pass rank=1.
         rank_param = self.request.query_params.get("rank", "1")
-        include_rank = group == "chairperson" and rank_param not in (
+        include_rank = is_chair and rank_param not in (
             "0",
             "false",
             "False",
@@ -719,7 +732,9 @@ class BallkidsSortedList(generics.ListAPIView):
         # If pk is provided, then annotate ballkids with num ratings and whether or not
         # pk user has given a rating
         rated = False
-        if (group == "captain" or group == "chairperson") and pk:
+        # _rating_viewer_id only returns a rater ID for a chairperson or
+        # an authenticated captain, so no second role/profile lookup is needed.
+        if pk:
             ballkids = annotate_ratings(ballkids, pk)
             rated = True
 
@@ -727,8 +742,7 @@ class BallkidsSortedList(generics.ListAPIView):
             ballkids = annotate_rank(ballkids, include_num_ratings=not rated)
 
         logger.info(
-            "[BallkidsSortedList] group=%s pk=%s include_rank=%s",
-            group,
+            "[BallkidsSortedList] pk=%s include_rank=%s",
             pk,
             include_rank,
         )
@@ -807,7 +821,7 @@ class GetBallkid(generics.RetrieveAPIView):
     CAPTAIN_VISIBLE_FIELDS = ("age", "phone")
 
     def get_queryset(self):
-        me = self.kwargs.get("me")
+        me = _rating_viewer_id(self.request, self.kwargs.get("me"))
         ballkids = Ballkid.objects.all()
 
         queryset = ballkids if not me else annotate_ratings(ballkids, me)
@@ -1440,7 +1454,7 @@ class TeamPairs(APIView):
         return [IsChairpersonOrCaptain()]
 
     def _can_edit_team(self, request, team):
-        if request.user.groups.filter(name="chairperson").exists():
+        if is_chairperson_or_superuser(request.user):
             return True
         return Ballkid.objects.filter(
             user=request.user,
