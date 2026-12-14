@@ -69,7 +69,8 @@ jobs:
       - name: Build production Docker image
         # Keep this after the backend and frontend test suites so a frontend
         # build failure does not prevent backend migrations and tests from running.
-        run: docker build --tag dcopenbk:ci .
+        # Pass the checked-out commit so the image metadata is traceable.
+        run: docker build --build-arg VCS_REF="${GITHUB_SHA}" --tag dcopenbk:ci .
 
   deploy:
     name: Deploy dcopenbk to Fly.io
@@ -86,6 +87,6 @@ jobs:
       - name: Set up flyctl
         uses: superfly/flyctl-actions/setup-flyctl@master
       - name: Deploy to Fly.io
-        run: flyctl deploy --remote-only --app dcopenbk
+        run: flyctl deploy --remote-only --app dcopenbk --build-arg "VCS_REF=${GITHUB_SHA}"
         env:
           FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
