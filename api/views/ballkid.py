@@ -600,6 +600,8 @@ class BallkidsList(generics.ListAPIView):
 
     def get_queryset(self):
         pk = self.kwargs.get("pk")
+        if not is_chairperson_or_superuser(self.request.user):
+            pk = Ballkid.objects.filter(user=self.request.user).values_list("id", flat=True).first()
         ballkids = _list_ballkids_queryset(
             Ballkid.objects.filter(is_active=True, is_banned=False).order_by(
                 "last_name", "first_name"
@@ -695,11 +697,14 @@ class BallkidsSortedList(generics.ListAPIView):
         pk = self.kwargs.get("pk")
         group_obj = self.request.user.groups.first()
         group = group_obj.name if group_obj else ""
+        is_chair = is_chairperson_or_superuser(self.request.user)
+        if not is_chair:
+            pk = Ballkid.objects.filter(user=self.request.user).values_list("id", flat=True).first()
 
         # Rank annotations are expensive; skip when the client does not need them
         # (regular teams / schedule). Cut and finals pass rank=1.
         rank_param = self.request.query_params.get("rank", "1")
-        include_rank = group == "chairperson" and rank_param not in (
+        include_rank = is_chair and rank_param not in (
             "0",
             "false",
             "False",
@@ -719,7 +724,10 @@ class BallkidsSortedList(generics.ListAPIView):
         # If pk is provided, then annotate ballkids with num ratings and whether or not
         # pk user has given a rating
         rated = False
-        if (group == "captain" or group == "chairperson") and pk:
+        viewer_is_captain = group == "captain" or Ballkid.objects.filter(
+            user=self.request.user, is_captain=True
+        ).exists()
+        if (viewer_is_captain or is_chair) and pk:
             ballkids = annotate_ratings(ballkids, pk)
             rated = True
 
@@ -808,6 +816,8 @@ class GetBallkid(generics.RetrieveAPIView):
 
     def get_queryset(self):
         me = self.kwargs.get("me")
+        if not is_chairperson_or_superuser(self.request.user):
+            me = Ballkid.objects.filter(user=self.request.user).values_list("id", flat=True).first()
         ballkids = Ballkid.objects.all()
 
         queryset = ballkids if not me else annotate_ratings(ballkids, me)
@@ -1440,7 +1450,7 @@ class TeamPairs(APIView):
         return [IsChairpersonOrCaptain()]
 
     def _can_edit_team(self, request, team):
-        if request.user.groups.filter(name="chairperson").exists():
+        if is_chairperson_or_superuser(request.user):
             return True
         return Ballkid.objects.filter(
             user=request.user,
