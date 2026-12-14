@@ -55,7 +55,7 @@ def _list_ballkids_queryset(queryset):
 def _rating_viewer_id(request, requested_id=None):
     """Only chairs may choose a rater; captains are scoped to their own profile."""
     user = request.user
-    if is_chairperson_or_superuser(user):
+    if viewer_is_chairperson_or_superuser(request):
         return requested_id
 
     # No rating annotations are needed unless a rater ID was requested.
@@ -707,7 +707,7 @@ class BallkidsSortedList(generics.ListAPIView):
 
     def get_queryset(self):
         pk = _rating_viewer_id(self.request, self.kwargs.get("pk"))
-        is_chair = is_chairperson_or_superuser(self.request.user)
+        is_chair = viewer_is_chairperson_or_superuser(self.request)
 
         # Rank annotations are expensive; skip when the client does not need them
         # (regular teams / schedule). Cut and finals pass rank=1.
