@@ -52,7 +52,13 @@ class CaptainIdentitySecurityTests(TestCase):
         self.assertEqual(status.HTTP_200_OK, own_response.status_code)
         self.assertEqual([own.id], [row["id"] for row in own_response.data])
         self.assertEqual(status.HTTP_200_OK, other_response.status_code)
-        self.assertEqual([], other_response.data)
+        # A forged URL ID is ignored; the endpoint still returns only the
+        # authenticated captain's own history, never the other captain's.
+        self.assertEqual([own.id], [row["id"] for row in other_response.data])
+        self.assertNotIn(
+            Rating.objects.get(rater=self.other_captain, ratee=self.ratee).id,
+            [row["id"] for row in other_response.data],
+        )
 
     def test_create_rating_uses_authenticated_captain_as_rater(self):
         response = self.client.post(
@@ -121,10 +127,13 @@ class CaptainIdentitySecurityTests(TestCase):
             )
         )
 
-        self.assertEqual(status.HTTP_404_NOT_FOUND, denied.status_code)
+        self.assertEqual(status.HTTP_200_OK, denied.status_code)
         self.assertEqual(status.HTTP_200_OK, allowed.status_code)
+        # Even when another captain's ID is supplied, the response is scoped
+        # to the authenticated captain and cannot return the other draft.
+        self.assertEqual(draft.id, denied.data["id"])
         self.assertEqual(draft.id, allowed.data["id"])
-        self.assertNotEqual(other_draft.id, allowed.data["id"])
+        self.assertNotEqual(other_draft.id, denied.data["id"])
 
     def test_rating_annotations_ignore_another_captains_id(self):
         Rating.objects.create(rater=self.other_captain, ratee=self.ratee, rating=5)
