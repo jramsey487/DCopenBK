@@ -5,6 +5,8 @@ from rest_framework import status
 from django.contrib.auth.models import User, Group
 from api.models.ballkid import Ballkid
 from api.utils.utils import setup_testing_client
+from django.conf import settings
+from accounts.serializers import CustomTokenCreateSerializer
 
 
 class AccountsTest(APITestCase):
@@ -338,3 +340,21 @@ class UpdateCaptainStatusTest(APITestCase):
 #         self.assertEqual(response.status_code, status.HTTP_204_NO_CONTENT)
 #         # the email wasnt send
 #         self.assertEqual(len(mail.outbox), 0)
+
+
+
+class AccountSecurityRegressionTests(APITestCase):
+    def test_inactive_user_cannot_obtain_token_through_custom_serializer(self):
+        user = User.objects.create_user(
+            username="inactive",
+            email="inactive@example.com",
+            password="correct-password",
+            is_active=False,
+        )
+        serializer = CustomTokenCreateSerializer(
+            data={"email": user.email, "password": "correct-password"}
+        )
+        self.assertFalse(serializer.is_valid())
+
+    def test_password_reset_does_not_disclose_unknown_email_addresses(self):
+        self.assertFalse(settings.DJOSER["PASSWORD_RESET_SHOW_EMAIL_NOT_FOUND"])
