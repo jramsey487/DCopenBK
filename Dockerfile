@@ -33,8 +33,17 @@ RUN mkdir -p build/root \
 # ============================================================
 FROM python:3.12-bookworm
 
+# Non-secret source revision supplied by CI or the deployment script.
+# "unknown" keeps ad-hoc Docker builds working, but all supported
+# deployment paths pass the actual Git commit SHA.
+ARG VCS_REF=unknown
+
 ENV PYTHONDONTWRITEBYTECODE=1
 ENV PYTHONUNBUFFERED=1
+ENV DCOPENBK_GIT_SHA=${VCS_REF}
+
+LABEL org.opencontainers.image.revision="${VCS_REF}" \
+      org.opencontainers.image.source="https://github.com/jramsey487/DCopenBK"
 
 WORKDIR /code
 
