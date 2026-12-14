@@ -639,21 +639,29 @@ class TestCalibratedRatingsView(APITestCase):
         )
 
     def test_calibrated_rater_distance_to_ideal(self):
-        response = self.client.get(
-            reverse("calibrated-ratings", kwargs={"year": self.year})
-        )
+        # Isolate the distance calculation from the numerical calibration fit.
+        # The fit is covered separately; this test verifies that reviewer
+        # scales/offsets are persisted and translated into the expected metric.
+        cp = CalibrationParameters()
+        cp.set_reviewer_scale(self.rater1.id, 1)
+        cp.set_reviewer_offset(self.rater1.id, 0)
+        cp.set_reviewer_scale(self.rater2.id, 1)
+        cp.set_reviewer_offset(self.rater2.id, 0)
+        cp.set_reviewer_scale(self.rater3.id, 0)
+        cp.set_reviewer_offset(self.rater3.id, 5)
 
-        params1 = CalibrationParams.objects.get(ballkid=self.rater1)
-        params2 = CalibrationParams.objects.get(ballkid=self.rater2)
-        params3 = CalibrationParams.objects.get(ballkid=self.rater3)
+        year_ratings = Rating.objects.filter(date__year=self.year).annotate(
+            rater_name=Concat("rater__first_name", Value(" "), "rater__last_name")
+        )
+        save_rater_params(cp, year_ratings, self.year)
 
-        self.assertLess(
-            params1.rater_distance_to_ideal, params3.rater_distance_to_ideal
-        )
-        self.assertLess(
-            params2.rater_distance_to_ideal, params3.rater_distance_to_ideal
-        )
-        self.assertLess(1, params3.rater_distance_to_ideal)
+        params1 = CalibrationParams.objects.get(ballkid=self.rater1, year=self.year)
+        params2 = CalibrationParams.objects.get(ballkid=self.rater2, year=self.year)
+        params3 = CalibrationParams.objects.get(ballkid=self.rater3, year=self.year)
+
+        self.assertEqual(0, params1.rater_distance_to_ideal)
+        self.assertEqual(0, params2.rater_distance_to_ideal)
+        self.assertEqual(6.75, params3.rater_distance_to_ideal)
 
     def test_calibration_threshold_change_recalculates_saved_result(self):
         # Start with a successful saved result, then change a calibration
