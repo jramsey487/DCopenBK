@@ -202,7 +202,8 @@ DJOSER = {
     "SET_PASSWORD_RETYPE": True,
     "PASSWORD_CHANGED_EMAIL_CONFIRMATION": True,
     "PASSWORD_RESET_CONFIRM_URL": "reset-password/{uid}/{token}",  # React route reset link
-    "PASSWORD_RESET_SHOW_EMAIL_NOT_FOUND": True,
+    # Use the same response for known and unknown addresses to prevent account enumeration.
+    "PASSWORD_RESET_SHOW_EMAIL_NOT_FOUND": False,
     "SERIALIZERS": {
         "token_create": "accounts.serializers.CustomTokenCreateSerializer",
     },
