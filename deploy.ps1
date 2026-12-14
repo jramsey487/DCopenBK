@@ -45,7 +45,7 @@ Set-Location $ProjectRoot
 
 Write-Host "Checking required commands and files..." -ForegroundColor Cyan
 
-foreach ($CommandName in @("node", "npm", "npx", "fly")) {
+foreach ($CommandName in @("node", "npm", "npx", "fly", "git")) {
     if (-not (Get-Command $CommandName -ErrorAction SilentlyContinue)) {
         Write-Host "ERROR: $CommandName was not found." -ForegroundColor Red
         exit 1
@@ -65,8 +65,37 @@ if (-not (Test-Path $PackageLock)) {
     exit 1
 }
 
-Write-Host "node, npm, npx, and fly found." -ForegroundColor Green
+Write-Host "node, npm, npx, fly, and git found." -ForegroundColor Green
 Write-Host "Using the installed npm for the frontend build." -ForegroundColor Green
+Write-Host ""
+
+# ------------------------------------------------------------
+# Identify the source revision
+# ------------------------------------------------------------
+
+Write-Host "========================================" -ForegroundColor Cyan
+Write-Host "       Identifying Git Revision" -ForegroundColor Cyan
+Write-Host "========================================" -ForegroundColor Cyan
+Write-Host ""
+
+$GitCommit = (git rev-parse HEAD).Trim()
+if ($LASTEXITCODE -ne 0 -or -not $GitCommit) {
+    Write-Host "ERROR: Could not determine the current Git commit." -ForegroundColor Red
+    exit 1
+}
+
+$GitStatus = git status --porcelain
+if ($LASTEXITCODE -ne 0) {
+    Write-Host "ERROR: Could not inspect the Git working tree." -ForegroundColor Red
+    exit 1
+}
+if ($GitStatus) {
+    Write-Host "ERROR: The Git working tree has uncommitted changes." -ForegroundColor Red
+    Write-Host "Commit or stash changes before deploying so the image SHA is accurate." -ForegroundColor Red
+    exit 1
+}
+
+Write-Host "Building image for Git commit: $GitCommit" -ForegroundColor Green
 Write-Host ""
 
 # ------------------------------------------------------------
@@ -185,10 +214,10 @@ Write-Host "       Deploying to Fly.io" -ForegroundColor Cyan
 Write-Host "========================================" -ForegroundColor Cyan
 Write-Host ""
 
-Write-Host "Running fly deploy..." -ForegroundColor Yellow
+Write-Host "Running fly deploy for Git commit $GitCommit..." -ForegroundColor Yellow
 Write-Host ""
 
-fly deploy
+fly deploy --build-arg "VCS_REF=$GitCommit"
 
 if ($LASTEXITCODE -ne 0) {
     Write-Host ""
@@ -209,4 +238,5 @@ Write-Host "       DEPLOYMENT SUCCESSFUL" -ForegroundColor Green
 Write-Host "========================================" -ForegroundColor Green
 Write-Host ""
 Write-Host "DCopenBK has been deployed to Fly.io." -ForegroundColor Green
+Write-Host "Image Git revision: $GitCommit" -ForegroundColor Green
 Write-Host ""
