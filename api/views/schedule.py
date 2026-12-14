@@ -358,7 +358,7 @@ class CourtNotes(APIView):
 
     def _may_edit_court_notes(self, user):
         """Any captain or chairperson may edit any court's note."""
-        return user.groups.filter(name__in=["chairperson", "captain"]).exists()
+        return is_chairperson_or_superuser(user) or user.groups.filter(name="captain").exists()
 
     def get(self, request, format=None):
         param = request.query_params.get("date", "")
