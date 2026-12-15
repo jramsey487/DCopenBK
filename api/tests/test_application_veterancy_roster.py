@@ -121,6 +121,28 @@ class TestApplicationVeterancyRosterView(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertTrue(response.data["is_open"])
 
+    def test_public_application_settings_hide_internal_email_toggle(self):
+        public_request = self.factory.get("/api/application-settings")
+        public_response = ApplicationSettingsView.as_view()(public_request)
+
+        self.assertEqual(public_response.status_code, 200)
+        self.assertIn("is_open", public_response.data)
+        self.assertIn("contact_email", public_response.data)
+        self.assertNotIn("send_confirmation_emails", public_response.data)
+
+        # The operational toggle remains available to chairpersons through
+        # the protected PATCH response used by the review dashboard.
+        chair_request = self.factory.patch(
+            "/api/application-settings",
+            {"send_confirmation_emails": False},
+            format="json",
+        )
+        force_authenticate(chair_request, user=self.user)
+        chair_response = ApplicationSettingsView.as_view()(chair_request)
+
+        self.assertEqual(chair_response.status_code, 200)
+        self.assertFalse(chair_response.data["send_confirmation_emails"])
+
     def test_applicant_api_no_longer_exposes_years_experience(self):
         self.assertNotIn("years_experience", BallcrewApplicationSubmitSerializer().fields)
         self.assertNotIn("years_experience", BallcrewApplicationEditSerializer().fields)
