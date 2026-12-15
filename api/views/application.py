@@ -227,7 +227,6 @@ class ApplicationSettingsView(APIView):
                 "is_open": ApplicationSettings.get_solo().is_open,
                 "applicant_banned": _user_is_banned_ballcrew(request.user),
                 "contact_email": get_tournament_contact_email(),
-                "send_confirmation_emails": ApplicationSettings.get_solo().send_confirmation_emails,
                 # Lets the public form compute and display real calendar
                 # dates (e.g. "Saturday, July 25") for each semantic day key
                 # without hardcoding a year -- see api/models/application.py
