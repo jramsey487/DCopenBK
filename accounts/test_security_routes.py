@@ -35,7 +35,7 @@ class DjoserUserCreatePermissionTests(APITestCase):
     def test_anonymous_user_cannot_register_through_djoser(self):
         response = self.client.post(self.url, self.payload, format="json")
 
-        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+        self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
         self.assertFalse(User.objects.filter(username="new-volunteer").exists())
 
     def test_regular_ballkid_cannot_register_through_djoser(self):
