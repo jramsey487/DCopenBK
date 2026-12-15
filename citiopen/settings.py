@@ -204,6 +204,12 @@ DJOSER = {
     "PASSWORD_RESET_CONFIRM_URL": "reset-password/{uid}/{token}",  # React route reset link
     # Use the same response for known and unknown addresses to prevent account enumeration.
     "PASSWORD_RESET_SHOW_EMAIL_NOT_FOUND": False,
+    # DCopenBK provisions accounts through the chairperson-only
+    # /accounts/register workflow. Restrict Djoser's parallel /accounts/users/
+    # registration route to the same role instead of its package default AllowAny.
+    "PERMISSIONS": {
+        "user_create": ["api.permissions.IsChairperson"],
+    },
     "SERIALIZERS": {
         "token_create": "accounts.serializers.CustomTokenCreateSerializer",
     },
