@@ -1373,10 +1373,19 @@ class ApplyHeadshotUpdateView(APIView):
             return Response(status=status.HTTP_404_NOT_FOUND)
 
         # Create a separate processed profile image; the application
-        # upload remains unchanged for the review/audit trail.
-        ballkid.image = store_ballkid_headshot(
+        # upload remains unchanged for the review/audit trail. Never replace
+        # an existing profile image with the original applicant upload or
+        # clear it when processing/storage fails.
+        processed_image = store_ballkid_headshot(
             application.headshot_update, application.pk
         )
+        if not processed_image:
+            return Response(
+                {"detail": "The updated headshot could not be processed and stored. The existing profile image was left unchanged."},
+                status=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            )
+
+        ballkid.image = processed_image
         ballkid.save(update_fields=["image"])
 
         return Response({"updated_ballkid_id": ballkid.id, "image": ballkid.image})
