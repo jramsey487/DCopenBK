@@ -1,5 +1,10 @@
 import React from "react";
 import { fireEvent, render, screen } from "@testing-library/react";
+
+jest.mock("../Utils", () => ({
+  getToday: () => "07/20/2026",
+}));
+
 import ScheduleDateControls from "./ScheduleDateControls";
 
 describe("ScheduleDateControls calendar accessibility", () => {
@@ -26,7 +31,7 @@ describe("ScheduleDateControls calendar accessibility", () => {
     expect(dateButton).toHaveAttribute("aria-expanded", "false");
   });
 
-  test("allows selecting a date with the keyboard", () => {
+  test("allows selecting a date and reports it to the parent", () => {
     const setDate = jest.fn();
     render(<ScheduleDateControls date="07/20/2026" setDate={setDate} />);
 
