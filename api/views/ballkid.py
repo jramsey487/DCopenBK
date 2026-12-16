@@ -150,12 +150,17 @@ def recalc_checkin_analytics(ballkid=None, now=None, year=None):
         )
         analytics = {ballkid.id: [set(), timedelta()]}
 
+    # Count separately, then stream the rows. Calling len(queryset) here
+    # would materialize every CheckinHistory model instance in memory; slicing
+    # for the log would issue another query. iterator() keeps memory bounded
+    # while preserving the exact per-history calculation below.
+    history_count = histories.count()
     logger.info(
-        f"[recalc-checkin-analytics] # histories: {len(histories)}, first 10: {histories[:10]}"
+        "[recalc-checkin-analytics] # histories: %s", history_count
     )
 
     # Add each history's duration and count to the dict of ballkid checkin analytics
-    for history in histories:
+    for history in histories.iterator(chunk_size=2000):
         if history.ballkid_id not in analytics:
             logger.warn(
                 f"[recalc-checkin-analytics] Key {history.ballkid_id} not found in analytics dict"
@@ -170,7 +175,9 @@ def recalc_checkin_analytics(ballkid=None, now=None, year=None):
         end_time = history.end if history.end else now
         analytics[history.ballkid_id][1] += end_time - history.start
     logger.info(
-        f"[recalc-checkin-analytics] Compiled analytics: {analytics}, starting bulk create"
+        "[recalc-checkin-analytics] Compiled analytics for %s ballkids; "
+        "starting bulk create",
+        len(analytics),
     )
 
     CheckinAnalytics.objects.bulk_create(
