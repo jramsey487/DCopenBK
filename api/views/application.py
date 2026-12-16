@@ -805,6 +805,32 @@ class UpdateApplicationStatusView(generics.UpdateAPIView):
             reviewed_by=self.request.user, reviewed_at=timezone.now()
         )
 
+        # Rejected applications retain their review history, but their
+        # uploaded photos are no longer needed. Keep promoted applicants'
+        # files intact because a Ballkid profile may still reference them.
+        # Clear each ImageField only after its storage deletion succeeds, so
+        # a later PATCH can retry any failed cleanup without losing the key.
+        if application.status == "rejected" and not application.promoted_ballkid_id:
+            cleared_fields = []
+            for field_name in ("headshot", "headshot_update"):
+                uploaded_file = getattr(application, field_name)
+                if not uploaded_file:
+                    continue
+                try:
+                    uploaded_file.storage.delete(uploaded_file.name)
+                except Exception:
+                    logger.exception(
+                        "Could not delete rejected application %s %s upload",
+                        application.pk,
+                        field_name,
+                    )
+                    continue
+                setattr(application, field_name, None)
+                cleared_fields.append(field_name)
+
+            if cleared_fields:
+                application.save(update_fields=cleared_fields)
+
         notify = _as_bool(self.request.data.get("notify"), default=True)
         kind = STATUS_TO_KIND.get(application.status)
         if notify and kind and application.status != previous:
