@@ -27,10 +27,12 @@
 }
 
 .mobile-shift-btn {
-  padding: 1px;
+  min-width: 24px;
+  min-height: 24px;
+  padding: 4px;
   border: none;
   background: transparent;
-  color: #0d1b3e;
+  color: var(--sched-text2, #64748b);
   cursor: pointer;
   display: inline-flex;
   align-items: center;
