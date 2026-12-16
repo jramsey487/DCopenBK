@@ -104,22 +104,21 @@ def render_headshot(source_file, size=PROFILE_IMAGE_SIZE):
 def store_ballkid_headshot(source_field, application_id):
     """Save a distinct processed profile image and return its public URL.
 
-    If image processing or storage fails, return the original upload URL so
-    promoting an applicant is not blocked by the optional crop enhancement.
+    Fail closed if processing or storage fails. Returning the original
+    applicant-upload URL here could expose an unprocessed original photo
+    through the public Ballkid profile-image field.
     """
     if not source_field:
         return None
     try:
         content = render_headshot(source_field)
-        name = (
-            f"headshots/{application_id}/{uuid.uuid4().hex}.jpg"
-        )
+        name = f"headshots/{application_id}/{uuid.uuid4().hex}.jpg"
         saved_name = default_storage.save(name, ContentFile(content))
         return default_storage.url(saved_name)
     except Exception:
         logger.exception(
             "Could not create processed headshot for application %s; "
-            "using the original upload.",
+            "leaving the Ballkid profile image unchanged.",
             application_id,
         )
-        return source_field.url
+        return None
