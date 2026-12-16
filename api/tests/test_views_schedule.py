@@ -170,3 +170,66 @@ class TestShiftSchedule(APITestCase):
             Schedule.objects.order_by("pk").values_list("pk", "start", "team")
         )
         self.assertEqual(before, after)
+
+
+class TestGetNextShifts(APITestCase):
+    def setUp(self):
+        self.client = setup_testing_client()
+        self.now = timezone.make_aware(datetime(2026, 8, 5, 10, 30, 0))
+        self.threshold = self.now - timedelta(hours=1)
+
+    @patch("api.views.schedule.timezone.now")
+    def test_returns_only_earliest_upcoming_shift_per_assigned_team(self, mock_now):
+        mock_now.return_value = self.now
+        first_team_one = Schedule.objects.create(
+            team=1,
+            court=COURT.STADIUM,
+            start=self.threshold + timedelta(minutes=1),
+        )
+        Schedule.objects.create(
+            team=1,
+            court=COURT.HARRIS,
+            start=self.threshold + timedelta(minutes=31),
+        )
+        team_two = Schedule.objects.create(
+            team=2,
+            court=COURT.GRANDSTAND,
+            start=self.threshold + timedelta(minutes=16),
+        )
+        Schedule.objects.create(
+            team=0,
+            court=COURT.FOUR,
+            start=self.threshold + timedelta(minutes=2),
+        )
+
+        response = self.client.get(reverse("get-next-shifts"))
+
+        self.assertEqual(status.HTTP_200_OK, response.status_code)
+        self.assertEqual(
+            [first_team_one.id, team_two.id],
+            [shift["id"] for shift in response.data],
+        )
+        self.assertEqual([1, 2], [shift["team"] for shift in response.data])
+        self.assertEqual(
+            [first_team_one.start.isoformat(), team_two.start.isoformat()],
+            [shift["start"] for shift in response.data],
+        )
+
+    @patch("api.views.schedule.timezone.now")
+    def test_ignores_shifts_before_one_hour_lookback(self, mock_now):
+        mock_now.return_value = self.now
+        Schedule.objects.create(
+            team=1,
+            court=COURT.STADIUM,
+            start=self.threshold,
+        )
+        future = Schedule.objects.create(
+            team=1,
+            court=COURT.HARRIS,
+            start=self.threshold + timedelta(seconds=1),
+        )
+
+        response = self.client.get(reverse("get-next-shifts"))
+
+        self.assertEqual(status.HTTP_200_OK, response.status_code)
+        self.assertEqual([future.id], [shift["id"] for shift in response.data])

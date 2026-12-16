@@ -1,6 +1,7 @@
 from datetime import timedelta, datetime, date
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 from django.db import transaction
+from django.db.models import OuterRef, Subquery
 from django.utils import timezone
 from api.models.schedule import Schedule, Tournament
 from rest_framework import generics, status
@@ -466,14 +467,27 @@ class GetNextShifts(APIView):
         E.g. if it is currently 10:30am, then all shifts starting at or after
         10am are returned
         """
-        # TODO: maybe change this to filter to unique teams
         threshold = timezone.now() - timedelta(hours=1)
+
+        # The team cards only display each team's next assignment. Returning
+        # every later shift repeats the same team many times without adding
+        # information to these consumers. Keep the earliest upcoming shift
+        # for each assigned team, then order those rows chronologically.
+        earliest_shift_for_team = (
+            Schedule.objects.filter(
+                team=OuterRef("team"),
+                start__gt=threshold,
+            )
+            .exclude(team=0)
+            .order_by("start", "pk")
+            .values("pk")[:1]
+        )
         shifts = (
             Schedule.objects.exclude(team=0)
             .filter(start__gt=threshold)
-            .order_by("start")
+            .filter(pk=Subquery(earliest_shift_for_team))
+            .order_by("start", "pk")
         )
-        logger.info(f"[GetNextShifts] next shifts {shifts}")
 
         return Response(ScheduleSerializer(shifts, many=True).data)
 
