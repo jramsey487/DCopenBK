@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { Typography } from "@mui/material";
 import {
   Chart as ChartJS,
@@ -10,65 +10,151 @@ import {
 } from "chart.js";
 import { Bar } from "react-chartjs-2";
 import { api } from "../api";
-import { getTimeFloat, useTournamentDays } from "../dateTime";
+import { getTimeStr, useTournamentDays } from "../dateTime";
 import { CHART_COLORS } from "../Consts";
 
 ChartJS.register(CategoryScale, LinearScale, BarElement, Title, Tooltip);
 
-function isSameDay(checkin, date) {
-  const date_month = date.getMonth() + 1;
-  const date_day = date.getDate();
-  const date_year = date.getFullYear();
+const CHART_START_HOUR = 6;
+const MIN_CHART_END_HOUR = 30; // 6am the following calendar day.
 
-  const checkin_date = checkin.split("T")[0];
-  const checkin_year = parseInt(checkin_date.split("-")[0]);
-  const checkin_month = parseInt(checkin_date.split("-")[1]);
-  const checkin_day = parseInt(checkin_date.split("-")[2]);
-
-  return (
-    checkin_day === date_day &&
-    checkin_month === date_month &&
-    checkin_year === date_year
-  );
+function localDateKey(date) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
 }
 
-function getCheckinTime(history, date) {
-  for (const shift of history) {
-    if (isSameDay(shift["start"], date)) {
-      return getTimeFloat(shift["start"].toString().split("T")[1]);
-    }
+function parseDurationHours(value) {
+  if (typeof value !== "string" || !value) {
+    return 0;
   }
-  return 0;
+
+  const parts = value.trim().split(/\s+/);
+  const clock = parts[parts.length - 1].split(":").map(Number);
+  if (clock.length < 2 || clock.some((part) => Number.isNaN(part))) {
+    return 0;
+  }
+
+  const days = parts.length > 1 ? Number(parts[0]) : 0;
+  return days * 24 + clock[0] + clock[1] / 60 + (clock[2] || 0) / 3600;
 }
 
-function getCheckinDuration(history, date) {
-  for (const shift of history) {
-    if (isSameDay(shift["start"], date)) {
-      if (shift["duration"] !== "00:00:00") {
-        return getTimeFloat(shift["duration"]);
+/**
+ * Convert check-in history into one independently stacked bar per session.
+ * The chart's day runs from 6am through 6am the next day, so after-midnight
+ * check-ins are represented as hours 24–30 instead of disappearing.
+ */
+export function buildCheckinDatasets(histories, days, now = new Date()) {
+  const dayIndexes = new Map(days.map((day, index) => [localDateKey(day), index]));
+  const datasets = [];
+  let maxHour = MIN_CHART_END_HOUR;
+  let sessionIndex = 0;
+
+  for (const history of histories || []) {
+    if (!history?.start) {
+      continue;
+    }
+
+    const start = new Date(history.start);
+    if (Number.isNaN(start.getTime())) {
+      continue;
+    }
+
+    const dayIndex = dayIndexes.get(localDateKey(start));
+    if (dayIndex === undefined) {
+      continue;
+    }
+
+    let durationHours;
+    if (history.end) {
+      const end = new Date(history.end);
+      durationHours = Number.isNaN(end.getTime())
+        ? 0
+        : (end.getTime() - start.getTime()) / 3600000;
+    } else {
+      durationHours = parseDurationHours(history.duration);
+      if (durationHours <= 0) {
+        durationHours = (now.getTime() - start.getTime()) / 3600000;
       }
     }
+
+    if (!Number.isFinite(durationHours) || durationHours <= 0) {
+      continue;
+    }
+
+    let startHour =
+      start.getHours() + start.getMinutes() / 60 + start.getSeconds() / 3600;
+    if (startHour < CHART_START_HOUR) {
+      startHour += 24;
+    }
+
+    const endHour = startHour + durationHours;
+    maxHour = Math.max(maxHour, Math.ceil(endHour / 2) * 2);
+
+    const offsetData = days.map((_, index) =>
+      index === dayIndex ? startHour : null
+    );
+    const durationData = days.map((_, index) =>
+      index === dayIndex ? durationHours : null
+    );
+    const stack = `checkin-session-${sessionIndex}`;
+    const color =
+      CHART_COLORS[(sessionIndex + 10) % CHART_COLORS.length] ||
+      CHART_COLORS[10];
+
+    datasets.push({
+      label: `Session ${sessionIndex + 1} start`,
+      data: offsetData,
+      stack,
+      backgroundColor: "rgba(0, 0, 0, 0)",
+      borderWidth: 0,
+      isOffset: true,
+    });
+    datasets.push({
+      label: `Session ${sessionIndex + 1} · ${getTimeStr(startHour)}`,
+      data: durationData,
+      stack,
+      backgroundColor: color,
+      borderColor: color,
+      borderWidth: 1,
+      borderRadius: 3,
+    });
+
+    sessionIndex += 1;
   }
-  return 0.1;
+
+  return { datasets, maxHour };
 }
 
 export function CheckinHistoryChart({ pk }) {
-  // Note that this only plots the first shift a ballkid is checked in for the day.
-  // TODO: modify to capture if ballkid checks in, then out, then in, then out
-  //
-  // Also note that this only plots if the ballkid checks in before midnight.
-  // TODO: modify to capture if ballkid checks in after midnight
-
   const [histories, setHistories] = useState([]);
   const days = useTournamentDays();
 
   useEffect(() => {
+    let cancelled = false;
     api(`/api/get-checkins/${pk}`)
-      .then((data) => setHistories(data))
-      .catch((error) => window.alert(error.message));
+      .then((data) => {
+        if (!cancelled) {
+          setHistories(data);
+        }
+      })
+      .catch((error) => {
+        if (!cancelled) {
+          window.alert(error.message);
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
   }, [pk]);
 
   const labels = days.map((day) => day.toDateString());
+  const chartData = useMemo(
+    () => buildCheckinDatasets(histories, days),
+    [histories, days]
+  );
 
   const options = {
     plugins: {
@@ -79,6 +165,13 @@ export function CheckinHistoryChart({ pk }) {
       legend: {
         display: false,
       },
+      tooltip: {
+        filter: (context) => !context.dataset.isOffset,
+        callbacks: {
+          label: (context) =>
+            `${context.dataset.label}: ${context.parsed.y.toFixed(2)} hours`,
+        },
+      },
     },
     responsive: true,
     scales: {
@@ -88,44 +181,25 @@ export function CheckinHistoryChart({ pk }) {
       y: {
         stacked: true,
         reverse: true,
-        min: 6,
-        max: 26,
+        min: CHART_START_HOUR,
+        max: chartData.maxHour,
         ticks: {
-          callback: function (label) {
-            return (
-              (label % 12 || 12) + (label >= 12 && label < 24 ? "pm" : "am")
-            );
+          callback: (value) => {
+            const hour = Math.floor(value) % 24;
+            return `${(hour % 12) || 12}${hour >= 12 ? "pm" : "am"}`;
           },
         },
       },
     },
   };
 
-  const data = {
-    labels,
-    datasets: [
-      {
-        label: "Check-in Time",
-        data: days.map((day) => getCheckinTime(histories, day)),
-        backgroundColor: "rgb(0, 0, 0, 0)",
-      },
-
-      {
-        label: "Hours Checked In",
-        data: days.map((day) => getCheckinDuration(histories, day)),
-        backgroundColor: CHART_COLORS[10],
-      },
-    ],
-  };
-
   return (
     <div>
-      <Bar options={options} data={data} />
+      <Bar options={options} data={{ labels, datasets: chartData.datasets }} />
       <Typography variant="body2">
-        Note: The check-in history chart only displays a ballkid's first
-        segment, in the event of a ballkid checking in and out multiples times
-        in a day. The total time checked in statistic is fully accurate
-        (incorporates all segments).
+        Each bar represents a separate check-in session. The timeline runs
+        from 6am through the following morning, so sessions after midnight and
+        sessions that cross midnight remain visible.
       </Typography>
     </div>
   );
