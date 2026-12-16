@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 
 const MONTH_NAMES = [
   "January",
@@ -15,7 +15,15 @@ const MONTH_NAMES = [
   "December",
 ];
 
-const WEEKDAY_LABELS = ["S", "M", "T", "W", "T", "F", "S"];
+const WEEKDAY_LABELS = [
+  ["S", "Sunday"],
+  ["M", "Monday"],
+  ["T", "Tuesday"],
+  ["W", "Wednesday"],
+  ["T", "Thursday"],
+  ["F", "Friday"],
+  ["S", "Saturday"],
+];
 
 function daysInMonth(year, month) {
   return new Date(year, month + 1, 0).getDate();
@@ -69,6 +77,23 @@ export default function ScheduleCalendar({ date, today, onSelect, onClose }) {
 
   const [viewYear, setViewYear] = useState(selected.getFullYear());
   const [viewMonth, setViewMonth] = useState(selected.getMonth());
+  const selectedDayRef = useRef(null);
+
+  useEffect(() => {
+    selectedDayRef.current?.focus();
+  }, []);
+
+  useEffect(() => {
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        onClose();
+      }
+    };
+
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [onClose]);
 
   const numDays = daysInMonth(viewYear, viewMonth);
   const offset = firstWeekdayOffset(viewYear, viewMonth);
@@ -119,8 +144,6 @@ export default function ScheduleCalendar({ date, today, onSelect, onClose }) {
   const jumpToToday = (event) => {
     event.preventDefault();
     event.stopPropagation();
-    setViewYear(todayDate.getFullYear());
-    setViewMonth(todayDate.getMonth());
     onSelect(today);
     onClose();
   };
@@ -128,9 +151,14 @@ export default function ScheduleCalendar({ date, today, onSelect, onClose }) {
   return (
     <>
       <div className="cal-backdrop" onClick={onClose} role="presentation" />
-      <div className="mini-calendar" role="dialog" aria-label="Choose date">
+      <div
+        className="mini-calendar"
+        role="dialog"
+        aria-label="Choose date"
+        aria-modal="false"
+      >
         <div className="cal-header">
-          <span className="cal-month-label">
+          <span className="cal-month-label" aria-live="polite">
             {MONTH_NAMES[viewMonth]} {viewYear}
           </span>
           <div className="cal-nav">
@@ -153,23 +181,32 @@ export default function ScheduleCalendar({ date, today, onSelect, onClose }) {
           </div>
         </div>
 
-        <div className="cal-weekdays">
-          {WEEKDAY_LABELS.map((label, i) => (
-            <span key={i}>{label}</span>
+        <div className="cal-weekdays" aria-hidden="true">
+          {WEEKDAY_LABELS.map(([label, fullLabel]) => (
+            <span key={fullLabel} title={fullLabel}>
+              {label}
+            </span>
           ))}
         </div>
 
-        <div className="cal-grid">
+        <div className="cal-grid" role="group" aria-label="Calendar days">
           {cells.map((d, i) =>
             d === null ? (
-              <span key={i} className="cal-cell cal-cell-empty" />
+              <span key={i} className="cal-cell cal-cell-empty" aria-hidden="true" />
             ) : (
               <button
                 key={i}
+                ref={isSelected(d) ? selectedDayRef : null}
                 type="button"
                 className={`cal-cell${isSelected(d) ? " selected" : ""}${
                   isToday(d) && !isSelected(d) ? " is-today" : ""
                 }`}
+                aria-label={new Date(viewYear, viewMonth, d).toLocaleDateString(
+                  "en-US",
+                  { weekday: "long", month: "long", day: "numeric", year: "numeric" }
+                )}
+                aria-pressed={isSelected(d)}
+                aria-current={isToday(d) ? "date" : undefined}
                 onMouseDown={(event) => pickFromPointer(event, d)}
                 onClick={(event) => pickFromPointer(event, d)}
               >
