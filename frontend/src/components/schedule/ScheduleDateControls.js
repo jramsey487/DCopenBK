@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 
 import { getToday } from "../Utils";
 import ScheduleCalendar, {
@@ -8,6 +8,12 @@ import ScheduleCalendar, {
 
 export default function ScheduleDateControls({ date, setDate }) {
   const [calendarOpen, setCalendarOpen] = useState(false);
+  const dateButtonRef = useRef(null);
+
+  const closeCalendar = () => {
+    setCalendarOpen(false);
+    dateButtonRef.current?.focus();
+  };
 
   return (
     <div className="date-picker-wrap">
@@ -21,9 +27,12 @@ export default function ScheduleDateControls({ date, setDate }) {
           ‹
         </button>
         <button
+          ref={dateButtonRef}
           type="button"
           className="date-center"
-          aria-label="Choose date"
+          aria-label={`Choose date, ${formatShortDate(date)}`}
+          aria-haspopup="dialog"
+          aria-expanded={calendarOpen}
           onClick={() => setCalendarOpen(true)}
         >
           {formatShortDate(date)}
@@ -42,7 +51,7 @@ export default function ScheduleDateControls({ date, setDate }) {
           date={date}
           today={getToday()}
           onSelect={setDate}
-          onClose={() => setCalendarOpen(false)}
+          onClose={closeCalendar}
         />
       ) : null}
     </div>
