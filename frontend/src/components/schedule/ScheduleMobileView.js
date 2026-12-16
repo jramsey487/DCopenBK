@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect, useMemo, useRef, useCallback } from "react";
 
 import {
   getLocalStorage,
@@ -98,14 +98,46 @@ function TeamSheet({ team, members, open, onClose }) {
   const roster = members || [];
   const nets = roster.filter((m) => m.pos === "Net");
   const backs = roster.filter((m) => m.pos !== "Net");
+  const dialogRef = useRef(null);
+  const closeButtonRef = useRef(null);
 
   useEffect(() => {
     if (!open) {
       return undefined;
     }
+
+    const previouslyFocused = document.activeElement;
+    closeButtonRef.current?.focus();
+
     const onKeyDown = (e) => {
       if (e.key === "Escape") {
+        e.preventDefault();
         onClose();
+        return;
+      }
+
+      if (e.key !== "Tab") {
+        return;
+      }
+
+      // Keep keyboard focus inside the modal team roster.
+      const focusable = dialogRef.current?.querySelectorAll(
+        'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+      );
+      const items = Array.from(focusable || []);
+      if (items.length === 0) {
+        e.preventDefault();
+        return;
+      }
+
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (e.shiftKey && (document.activeElement === first || !dialogRef.current.contains(document.activeElement))) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && (document.activeElement === last || !dialogRef.current.contains(document.activeElement))) {
+        e.preventDefault();
+        first.focus();
       }
     };
     window.addEventListener("keydown", onKeyDown);
@@ -131,6 +163,9 @@ function TeamSheet({ team, members, open, onClose }) {
       body.style.top = prev.top;
       body.style.width = prev.width;
       window.scrollTo(0, scrollY);
+      if (previouslyFocused && previouslyFocused.isConnected && typeof previouslyFocused.focus === "function") {
+        previouslyFocused.focus();
+      }
     };
   }, [open, onClose]);
 
@@ -144,8 +179,10 @@ function TeamSheet({ team, members, open, onClose }) {
       />
       <div
         className={`schedule-sheet${open ? " open" : ""}`}
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
+        aria-hidden={!open}
         aria-labelledby="schedule-team-sheet-title"
       >
         <header className="sheet-header">
@@ -161,6 +198,7 @@ function TeamSheet({ team, members, open, onClose }) {
           </div>
           <button
             type="button"
+            ref={closeButtonRef}
             className="sheet-close"
             onClick={onClose}
             aria-label="Close team roster"
@@ -357,7 +395,7 @@ export default function ScheduleMobileView({
     return classes.join(" ");
   };
 
-  const closeSheet = () => setSheetTeam(null);
+  const closeSheet = useCallback(() => setSheetTeam(null), []);
   const showScrollHint = courts.length > 4;
 
   const scheduleToolbar = (
@@ -366,7 +404,9 @@ export default function ScheduleMobileView({
       <button
         type="button"
         className={`my-shifts-btn${myShiftsOn ? " on" : ""}`}
-        onClick={() => setMyShiftsOn(!myShiftsOn)}
+        type="button"
+        aria-pressed={myShiftsOn}
+        onClick={() => setMyShiftsOn((current) => !current)}
       >
         <svg viewBox="0 0 13 13" fill="none" aria-hidden="true">
           <circle
