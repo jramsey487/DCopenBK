@@ -9,6 +9,7 @@ import MenuItem from "@mui/material/MenuItem";
 import LoadingButton from "@mui/lab/LoadingButton/LoadingButton";
 
 import Done from "@mui/icons-material/Done";
+import Edit from "@mui/icons-material/Edit";
 
 import {
   LayoutButtons,
@@ -120,24 +121,40 @@ function CheckoutComments({ ballkid, layout, setUpdated }) {
             </MenuItem>
           ))}
         </TextField>
-        <IconButton
-          size="small"
-          color="primary"
-          disabled={disabled}
-          onMouseDown={(e) => e.stopPropagation()}
-          onClick={(e) => {
-            setDisabled(true);
-            e.stopPropagation();
-            e.preventDefault();
-            saveBallkid(ballkid, { checkout_comments: comments }, setUpdated)
-              .catch((err) => {
-                setDisabled(false);
-                window.alert(err.message);
-              });
-          }}
-        >
-          <Done />
-        </IconButton>
+        {disabled ? (
+          <IconButton
+            size="small"
+            color="primary"
+            aria-label="Edit check-out time"
+            onMouseDown={(e) => e.stopPropagation()}
+            onClick={(e) => {
+              e.stopPropagation();
+              e.preventDefault();
+              setDisabled(false);
+            }}
+          >
+            <Edit />
+          </IconButton>
+        ) : (
+          <IconButton
+            size="small"
+            color="primary"
+            aria-label="Save check-out time"
+            onMouseDown={(e) => e.stopPropagation()}
+            onClick={(e) => {
+              setDisabled(true);
+              e.stopPropagation();
+              e.preventDefault();
+              saveBallkid(ballkid, { checkout_comments: comments }, setUpdated)
+                .catch((err) => {
+                  setDisabled(false);
+                  window.alert(err.message);
+                });
+            }}
+          >
+            <Done />
+          </IconButton>
+        )}
       </Box>
     </Box>
   ) : (
@@ -167,24 +184,40 @@ function CheckoutComments({ ballkid, layout, setUpdated }) {
             </MenuItem>
           ))}
         </TextField>
-        <IconButton
-          size="small"
-          color="primary"
-          disabled={disabled}
-          onMouseDown={(e) => e.stopPropagation()}
-          onClick={(e) => {
-            setDisabled(true);
-            e.stopPropagation();
-            e.preventDefault();
-            saveBallkid(ballkid, { checkout_comments: comments }, setUpdated)
-              .catch((err) => {
-                setDisabled(false);
-                window.alert(err.message);
-              });
-          }}
-        >
-          <Done />
-        </IconButton>
+        {disabled ? (
+          <IconButton
+            size="small"
+            color="primary"
+            aria-label="Edit check-out time"
+            onMouseDown={(e) => e.stopPropagation()}
+            onClick={(e) => {
+              e.stopPropagation();
+              e.preventDefault();
+              setDisabled(false);
+            }}
+          >
+            <Edit />
+          </IconButton>
+        ) : (
+          <IconButton
+            size="small"
+            color="primary"
+            aria-label="Save check-out time"
+            onMouseDown={(e) => e.stopPropagation()}
+            onClick={(e) => {
+              setDisabled(true);
+              e.stopPropagation();
+              e.preventDefault();
+              saveBallkid(ballkid, { checkout_comments: comments }, setUpdated)
+                .catch((err) => {
+                  setDisabled(false);
+                  window.alert(err.message);
+                });
+            }}
+          >
+            <Done />
+          </IconButton>
+        )}
       </Box>
     </Box>
   );
@@ -224,24 +257,40 @@ function LastDayComments({ ballkid, layout, setUpdated }) {
             </MenuItem>
           ))}
         </TextField>
-        <IconButton
-          size="small"
-          color="primary"
-          disabled={disabled}
-          onMouseDown={(e) => e.stopPropagation()}
-          onClick={(e) => {
-            setDisabled(true);
-            e.stopPropagation();
-            e.preventDefault();
-            saveBallkid(ballkid, { last_day: comments }, setUpdated)
-              .catch((err) => {
-                setDisabled(false);
-                window.alert(err.message);
-              });
-          }}
-        >
-          <Done />
-        </IconButton>
+        {disabled ? (
+          <IconButton
+            size="small"
+            color="primary"
+            aria-label="Edit last day"
+            onMouseDown={(e) => e.stopPropagation()}
+            onClick={(e) => {
+              e.stopPropagation();
+              e.preventDefault();
+              setDisabled(false);
+            }}
+          >
+            <Edit />
+          </IconButton>
+        ) : (
+          <IconButton
+            size="small"
+            color="primary"
+            aria-label="Save last day"
+            onMouseDown={(e) => e.stopPropagation()}
+            onClick={(e) => {
+              setDisabled(true);
+              e.stopPropagation();
+              e.preventDefault();
+              saveBallkid(ballkid, { last_day: comments }, setUpdated)
+                .catch((err) => {
+                  setDisabled(false);
+                  window.alert(err.message);
+                });
+            }}
+          >
+            <Done />
+          </IconButton>
+        )}
       </Box>
     </Box>
   ) : (
@@ -271,24 +320,40 @@ function LastDayComments({ ballkid, layout, setUpdated }) {
             </MenuItem>
           ))}
         </TextField>
-        <IconButton
-          size="small"
-          color="primary"
-          disabled={disabled}
-          onMouseDown={(e) => e.stopPropagation()}
-          onClick={(e) => {
-            setDisabled(true);
-            e.stopPropagation();
-            e.preventDefault();
-            saveBallkid(ballkid, { last_day: comments }, setUpdated)
-              .catch((err) => {
-                setDisabled(false);
-                window.alert(err.message);
-              });
-          }}
-        >
-          <Done />
-        </IconButton>
+        {disabled ? (
+          <IconButton
+            size="small"
+            color="primary"
+            aria-label="Edit last day"
+            onMouseDown={(e) => e.stopPropagation()}
+            onClick={(e) => {
+              e.stopPropagation();
+              e.preventDefault();
+              setDisabled(false);
+            }}
+          >
+            <Edit />
+          </IconButton>
+        ) : (
+          <IconButton
+            size="small"
+            color="primary"
+            aria-label="Save last day"
+            onMouseDown={(e) => e.stopPropagation()}
+            onClick={(e) => {
+              setDisabled(true);
+              e.stopPropagation();
+              e.preventDefault();
+              saveBallkid(ballkid, { last_day: comments }, setUpdated)
+                .catch((err) => {
+                  setDisabled(false);
+                  window.alert(err.message);
+                });
+            }}
+          >
+            <Done />
+          </IconButton>
+        )}
       </Box>
     </Box>
   );
