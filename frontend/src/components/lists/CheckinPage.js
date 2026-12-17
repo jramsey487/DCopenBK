@@ -113,7 +113,7 @@ function CheckoutComments({ ballkid, layout, setUpdated }) {
             e.preventDefault();
           }}
           onChange={(e) => setComments(e.target.value)}
-          onDoubleClick={() => setDisabled(false)}
+
         >
           {CHECKOUT_OPTIONS.map((value) => (
             <MenuItem key={value} value={value}>
@@ -176,7 +176,7 @@ function CheckoutComments({ ballkid, layout, setUpdated }) {
           value={comments}
           disabled={disabled}
           onChange={(e) => setComments(e.target.value)}
-          onDoubleClick={() => setDisabled(false)}
+
         >
           {CHECKOUT_OPTIONS.map((value) => (
             <MenuItem key={value} value={value}>
@@ -249,7 +249,7 @@ function LastDayComments({ ballkid, layout, setUpdated }) {
             e.preventDefault();
           }}
           onChange={(e) => setComments(e.target.value)}
-          onDoubleClick={() => setDisabled(false)}
+
         >
           {LAST_DAY_OPTIONS.map((value) => (
             <MenuItem key={value} value={value}>
@@ -312,7 +312,7 @@ function LastDayComments({ ballkid, layout, setUpdated }) {
           value={comments}
           disabled={disabled}
           onChange={(e) => setComments(e.target.value)}
-          onDoubleClick={() => setDisabled(false)}
+
         >
           {LAST_DAY_OPTIONS.map((value) => (
             <MenuItem key={value} value={value}>
