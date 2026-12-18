@@ -11,6 +11,7 @@ import {
 import { ICON_DICT } from "../Consts";
 import { api } from "../api";
 import ScheduleDateControls from "./ScheduleDateControls";
+import ShiftHourButtons from "./ShiftHourButtons";
 import { TeamsChairpersonPageHeader } from "../teams/TeamsChairpersonShared";
 import { schedule, scheduleNonchairperson } from "../HelpMessages";
 import "./schedule-mobile.css";
@@ -264,55 +265,6 @@ function EndCourtButton({ court, setUpdated }) {
   );
 }
 
-function ShiftHourButtons({ hour, setUpdated }) {
-  const shift = (direction) => {
-    api("/api/shift-schedule", {
-      method: "PATCH",
-      body: { direction, hour },
-      invalidates: ["/api/get-schedule"],
-    })
-      .then(() => setUpdated(true))
-      .catch((error) => window.alert(error.message));
-  };
-
-  return (
-    <div className="mobile-shift-btns">
-      <button
-        type="button"
-        className="mobile-shift-btn"
-        aria-label="Shift schedule up by 30 minutes"
-        onClick={() => shift("up")}
-      >
-        <svg viewBox="0 0 10 10" fill="none" aria-hidden="true">
-          <path
-            d="M1 6l4-4 4 4"
-            stroke="currentColor"
-            strokeWidth="1.3"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </svg>
-      </button>
-      <button
-        type="button"
-        className="mobile-shift-btn"
-        aria-label="Shift schedule down by 30 minutes"
-        onClick={() => shift("down")}
-      >
-        <svg viewBox="0 0 10 10" fill="none" aria-hidden="true">
-          <path
-            d="M1 4l4 4 4-4"
-            stroke="currentColor"
-            strokeWidth="1.3"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </svg>
-      </button>
-    </div>
-  );
-}
-
 export default function ScheduleMobileView({
   shifts,
   date,
@@ -404,7 +356,6 @@ export default function ScheduleMobileView({
       <button
         type="button"
         className={`my-shifts-btn${myShiftsOn ? " on" : ""}`}
-        type="button"
         aria-pressed={myShiftsOn}
         onClick={() => setMyShiftsOn((current) => !current)}
       >
