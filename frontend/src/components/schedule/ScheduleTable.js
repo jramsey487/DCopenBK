@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 
 import {
   isCurrentScheduleSlot,
@@ -11,30 +11,71 @@ import "./schedule-table.css";
 
 function TeamCell({ teamStr, hour, court, setUpdated }) {
   const [team, setTeam] = useState(teamStr ?? "");
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState("");
+  const requestInFlight = useRef(false);
 
   useEffect(() => {
     setTeam(teamStr ?? "");
+    setSaveError("");
   }, [teamStr, hour, court]);
 
+  const commitTeam = async () => {
+    if (requestInFlight.current || team === (teamStr ?? "")) {
+      return;
+    }
+
+    requestInFlight.current = true;
+    setSaving(true);
+    setSaveError("");
+
+    try {
+      await api("/api/update-schedule", {
+        method: "PATCH",
+        body: { hour, court, team },
+        invalidates: ["/api/get-schedule"],
+      });
+      setUpdated(true);
+    } catch (error) {
+      setSaveError(error?.message || "Unable to save team assignment.");
+    } finally {
+      requestInFlight.current = false;
+      setSaving(false);
+    }
+  };
+
+  const errorId = `team-save-error-${hour}-${court}`;
+
   return (
-    <input
-      className="sched-edit-team-input"
-      type="text"
-      inputMode="numeric"
-      aria-label={`Team for ${court || "court"} at this time`}
-      value={team}
-      onChange={(e) => {
-        const next = e.target.value.replace(/[^\d]/g, "");
-        setTeam(next);
-        api("/api/update-schedule", {
-          method: "PATCH",
-          body: { hour, court, team: next },
-          invalidates: ["/api/get-schedule"],
-        })
-          .then(() => setUpdated(true))
-          .catch((error) => window.alert(error.message));
-      }}
-    />
+    <div className="sched-edit-team-field">
+      <input
+        className="sched-edit-team-input"
+        type="text"
+        inputMode="numeric"
+        aria-label={`Team for ${court || "court"} at this time`}
+        aria-describedby={saveError ? errorId : undefined}
+        aria-invalid={Boolean(saveError)}
+        aria-busy={saving}
+        disabled={saving}
+        value={team}
+        onChange={(e) => {
+          setTeam(e.target.value.replace(/[^\d]/g, ""));
+          if (saveError) setSaveError("");
+        }}
+        onBlur={commitTeam}
+        onKeyDown={(e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            e.currentTarget.blur();
+          }
+        }}
+      />
+      {saveError ? (
+        <span id={errorId} className="sched-edit-team-error" role="alert">
+          {saveError}
+        </span>
+      ) : null}
+    </div>
   );
 }
 
