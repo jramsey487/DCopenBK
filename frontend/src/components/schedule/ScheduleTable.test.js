@@ -14,9 +14,7 @@ jest.mock("../Utils", () => ({
   ConfirmDialog: () => null,
 }));
 
-const shifts = [
-  { start: 10, court: "Court 1", team: 12 },
-];
+const shifts = [{ start: 10, court: "Court 1", team: 12 }];
 
 describe("ScheduleTable team assignments", () => {
   beforeEach(() => {
@@ -29,16 +27,12 @@ describe("ScheduleTable team assignments", () => {
     render(
       <ScheduleTable shifts={shifts} date="2026-07-20" setUpdated={setUpdated} />
     );
-
     const input = screen.getByRole("textbox", {
       name: "Team for Court 1 at this time",
     });
-
     fireEvent.change(input, { target: { value: "123" } });
     expect(api).not.toHaveBeenCalled();
-
     fireEvent.blur(input);
-
     await waitFor(() => expect(api).toHaveBeenCalledTimes(1));
     expect(api).toHaveBeenCalledWith("/api/update-schedule", {
       method: "PATCH",
@@ -53,13 +47,11 @@ describe("ScheduleTable team assignments", () => {
     render(
       <ScheduleTable shifts={shifts} date="2026-07-20" setUpdated={setUpdated} />
     );
-
     fireEvent.blur(
       screen.getByRole("textbox", {
         name: "Team for Court 1 at this time",
       })
     );
-
     expect(api).not.toHaveBeenCalled();
     expect(setUpdated).not.toHaveBeenCalled();
   });
@@ -68,14 +60,12 @@ describe("ScheduleTable team assignments", () => {
     render(
       <ScheduleTable shifts={shifts} date="2026-07-20" setUpdated={jest.fn()} />
     );
-
     const input = screen.getByRole("textbox", {
       name: "Team for Court 1 at this time",
     });
-    fireEvent.focus(input);
+    input.focus();
     fireEvent.change(input, { target: { value: "24" } });
     fireEvent.keyDown(input, { key: "Enter" });
-
     await waitFor(() => expect(api).toHaveBeenCalledTimes(1));
     expect(api).toHaveBeenCalledWith(
       "/api/update-schedule",
@@ -90,16 +80,14 @@ describe("ScheduleTable team assignments", () => {
     render(
       <ScheduleTable shifts={shifts} date="2026-07-20" setUpdated={jest.fn()} />
     );
-
     const input = screen.getByRole("textbox", {
       name: "Team for Court 1 at this time",
     });
     fireEvent.change(input, { target: { value: "99" } });
     fireEvent.blur(input);
-
-    expect(
-      await screen.findByRole("alert")
-    ).toHaveTextContent("Schedule update failed");
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Schedule update failed"
+    );
     expect(input).toHaveValue("99");
     expect(input).toHaveAttribute("aria-invalid", "true");
   });
