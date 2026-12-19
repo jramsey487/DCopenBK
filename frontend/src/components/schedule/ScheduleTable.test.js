@@ -45,7 +45,7 @@ describe("ScheduleTable team assignments", () => {
       body: { hour: 10, court: "Court 1", team: "123" },
       invalidates: ["/api/get-schedule"],
     });
-    expect(setUpdated).toHaveBeenCalledWith(true);
+    await waitFor(() => expect(setUpdated).toHaveBeenCalledWith(true));
   });
 
   test("does not save an unchanged team assignment", () => {
@@ -72,6 +72,7 @@ describe("ScheduleTable team assignments", () => {
     const input = screen.getByRole("textbox", {
       name: "Team for Court 1 at this time",
     });
+    fireEvent.focus(input);
     fireEvent.change(input, { target: { value: "24" } });
     fireEvent.keyDown(input, { key: "Enter" });
 
