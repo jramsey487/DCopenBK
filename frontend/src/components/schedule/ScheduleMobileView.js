@@ -203,6 +203,7 @@ function TeamSheet({ team, members, open, onClose }) {
             className="sheet-close"
             onClick={onClose}
             aria-label="Close team roster"
+            disabled={!open}
           >
             ×
           </button>
