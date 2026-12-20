@@ -15,6 +15,15 @@ jest.mock("../api", () => ({
 }));
 
 jest.mock("./ScheduleDateControls", () => () => null);
+jest.mock("./ShiftHourButtons", () => () => null);
+jest.mock("../teams/TeamsChairpersonShared", () => ({
+  TeamsChairpersonPageHeader: ({ title, toolbar }) => (
+    <header>
+      <h1>{title}</h1>
+      {toolbar}
+    </header>
+  ),
+}));
 
 import ScheduleMobileView from "./ScheduleMobileView";
 
