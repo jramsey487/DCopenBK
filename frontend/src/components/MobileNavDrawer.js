@@ -297,8 +297,7 @@ export default function MobileNavDrawer({ group, isSuperuser = false, setToken }
         return;
       }
 
-      const focusable = Array.from(drawer.querySelectorAll(focusableSelector))
-        .filter((element) => element.getClientRects().length > 0);
+      const focusable = Array.from(drawer.querySelectorAll(focusableSelector));
       if (focusable.length === 0) {
         event.preventDefault();
         drawer.focus();
