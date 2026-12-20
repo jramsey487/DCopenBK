@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useMemo } from "react";
+import React, { useEffect, useState, useMemo, useRef } from "react";
 import { Link, useLocation } from "react-router-dom";
 
 import IconButton from "@mui/material/IconButton";
@@ -243,6 +243,9 @@ export default function MobileNavDrawer({ group, isSuperuser = false, setToken }
   const [open, setOpen] = useState(false);
   const [ballkid, setBallkid] = useState(null);
   const [openSections, setOpenSections] = useState({});
+  const menuButtonRef = useRef(null);
+  const drawerRef = useRef(null);
+  const closeButtonRef = useRef(null);
   const location = useLocation();
 
   const pk = getLocalStorage("ballkid_id");
@@ -268,13 +271,56 @@ export default function MobileNavDrawer({ group, isSuperuser = false, setToken }
     if (!open) {
       return;
     }
-    const onKey = (e) => {
-      if (e.key === "Escape") {
+
+    const drawer = drawerRef.current;
+    const trigger = menuButtonRef.current;
+    const focusableSelector = [
+      'a[href]:not([tabindex="-1"])',
+      'button:not([disabled]):not([tabindex="-1"])',
+      'input:not([disabled]):not([tabindex="-1"])',
+      'select:not([disabled]):not([tabindex="-1"])',
+      'textarea:not([disabled]):not([tabindex="-1"])',
+      '[tabindex]:not([tabindex="-1"])',
+    ].join(", ");
+
+    // Move focus into the modal as soon as it is mounted.
+    closeButtonRef.current?.focus();
+
+    const onKeyDown = (event) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
         setOpen(false);
+        return;
+      }
+
+      if (event.key !== "Tab" || !drawer) {
+        return;
+      }
+
+      const focusable = Array.from(drawer.querySelectorAll(focusableSelector));
+      if (focusable.length === 0) {
+        event.preventDefault();
+        drawer.focus();
+        return;
+      }
+
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && (document.activeElement === first || !drawer.contains(document.activeElement))) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && (document.activeElement === last || !drawer.contains(document.activeElement))) {
+        event.preventDefault();
+        first.focus();
       }
     };
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
+
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+      // Return keyboard users to the control that opened the drawer.
+      trigger?.focus();
+    };
   }, [open]);
 
   const navSections = useMemo(
@@ -310,10 +356,13 @@ export default function MobileNavDrawer({ group, isSuperuser = false, setToken }
   return (
     <>
       <IconButton
+        ref={menuButtonRef}
         className="app-navbar-menu-btn"
         disableRipple
         onClick={() => setOpen(true)}
         aria-label="Open menu"
+        aria-haspopup="dialog"
+        aria-controls="mobile-nav-drawer"
         aria-expanded={open}
       >
         <MenuIcon fontSize="small" />
@@ -324,21 +373,34 @@ export default function MobileNavDrawer({ group, isSuperuser = false, setToken }
           type="button"
           className="mobile-nav-backdrop"
           aria-label="Close menu"
+          aria-hidden="true"
+          tabIndex={-1}
           onClick={() => setOpen(false)}
         />
       ) : null}
 
       {open ? (
-        <aside className="mobile-nav-drawer" role="dialog" aria-modal="true">
+        <aside
+          id="mobile-nav-drawer"
+          ref={drawerRef}
+          className="mobile-nav-drawer"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="mobile-nav-drawer-title"
+          tabIndex={-1}
+        >
           <div className="mobile-nav-drawer-header">
             <div className="mobile-nav-drawer-user">
               <div className="mobile-nav-drawer-avatar">{initials}</div>
               <div>
-                <div className="mobile-nav-drawer-name">{displayName}</div>
+                <div id="mobile-nav-drawer-title" className="mobile-nav-drawer-name">
+                  {displayName}
+                </div>
                 <div className="mobile-nav-drawer-meta">{meta}</div>
               </div>
             </div>
             <button
+              ref={closeButtonRef}
               type="button"
               className="mobile-nav-drawer-close"
               aria-label="Close"
