@@ -409,6 +409,28 @@ export function renderCheckoutUnassignedButton(setOpen) {
   );
 }
 
+export function getTeamOperationalSummary(assigned, teams, nextShifts) {
+  const assignedRows = Array.isArray(assigned) ? assigned : [];
+  const teamRows = Array.isArray(teams) ? teams : [];
+  const shiftRows = Array.isArray(nextShifts) ? nextShifts : [];
+
+  const activeTeams = teamRows
+    .map((team) => ({
+      team,
+      count: assignedRows.filter((ballkid) => ballkid.current_team === team).length,
+    }))
+    .filter((row) => row.count > 0);
+
+  return {
+    belowTarget: activeTeams.filter(
+      (row) => row.count < TARGET_NUM_BALLKIDS_PER_TEAM
+    ),
+    withoutUpcomingShift: activeTeams
+      .filter((row) => !shiftRows.some((shift) => shift.team === row.team))
+      .map((row) => row.team),
+  };
+}
+
 export function Teams({
   assigned,
   teams,
@@ -427,34 +449,84 @@ export function Teams({
     return a - b;
   });
 
-  return (
-    <div className="teams-page-grid teams-chairperson-teams-grid">
-      {sortedTeams.map((team) => (
-        <Team
-          key={team}
-          team={team}
-          assigned={assigned.filter((ballkid) => mode.isOnTeam(ballkid, team))}
-          nextShifts={nextShifts.filter((shift) => shift.team === team)}
-          setUpdated={setUpdated}
-          courtNotes={courtNotes}
-          setCourtNotes={setCourtNotes}
-          mode={mode}
-        />
-      ))}
+  const operationalSummary = getTeamOperationalSummary(
+    assigned,
+    teams,
+    nextShifts
+  );
+  const summaryItems = [];
+  if (!mode.isFinals && operationalSummary.belowTarget.length > 0) {
+    const count = operationalSummary.belowTarget.length;
+    summaryItems.push(
+      `${count} team${count === 1 ? "" : "s"} below the ${TARGET_NUM_BALLKIDS_PER_TEAM}-person planning target`
+    );
+  }
+  if (!mode.isFinals && operationalSummary.withoutUpcomingShift.length > 0) {
+    const count = operationalSummary.withoutUpcomingShift.length;
+    summaryItems.push(
+      `${count} team${count === 1 ? "" : "s"} without an upcoming court assignment`
+    );
+  }
 
-      {isMobile ? (
-        ""
-      ) : (
-        <Team
-          team={teams.length === 0 ? 1 : parseInt(teams.slice(-1)) + 1}
-          assigned={[]}
-          nextShifts={[]}
-          setUpdated={setUpdated}
-          isNewTeam={true}
-          mode={mode}
-        />
-      )}
-    </div>
+  return (
+    <>
+      {summaryItems.length > 0 ? (
+        <Box
+          role="status"
+          aria-live="polite"
+          sx={{
+            mb: 1.5,
+            px: 1.5,
+            py: 1,
+            borderLeft: 3,
+            borderColor: "warning.main",
+            borderRadius: 1,
+            bgcolor: "action.hover",
+          }}
+        >
+          <Typography
+            component="span"
+            sx={{ fontWeight: 700, fontSize: "0.78rem", mr: 1 }}
+          >
+            Staffing watch
+          </Typography>
+          <Typography
+            component="span"
+            color="text.secondary"
+            sx={{ fontSize: "0.78rem" }}
+          >
+            {summaryItems.join(" · ")}.
+          </Typography>
+        </Box>
+      ) : null}
+      <div className="teams-page-grid teams-chairperson-teams-grid">
+        {sortedTeams.map((team) => (
+          <Team
+            key={team}
+            team={team}
+            assigned={assigned.filter((ballkid) => mode.isOnTeam(ballkid, team))}
+            nextShifts={nextShifts.filter((shift) => shift.team === team)}
+            setUpdated={setUpdated}
+            courtNotes={courtNotes}
+            setCourtNotes={setCourtNotes}
+            mode={mode}
+          />
+        ))}
+
+        {isMobile ? (
+          ""
+        ) : (
+          <Team
+            team={teams.length === 0 ? 1 : parseInt(teams.slice(-1)) + 1}
+            assigned={[]}
+            nextShifts={[]}
+            setUpdated={setUpdated}
+            isNewTeam={true}
+            mode={mode}
+          />
+        )}
+      </div>
+    </>
   );
 }
 
