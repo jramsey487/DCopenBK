@@ -28,9 +28,11 @@ const DECISION_LABELS = {
   undecided: "Undecided",
   invite_back: "Invite back",
   must_try_out: "Must try out",
+  no_notification: "No email notification",
 };
 const DELIVERY_LABELS = {
   not_sent: "Not sent",
+  no_notification: "No email planned",
   sending: "Sending",
   sent: "Sent",
   failed: "Failed",
@@ -70,7 +72,7 @@ export default function ApplicationLaunchPage() {
   const filteredPreviewResults = useMemo(() => {
     const results = preview?.results || [];
     if (previewFilter === "undecided") return results.filter((person) => person.decision === "undecided");
-    if (previewFilter === "missing_email") return results.filter((person) => !person.email && person.decision !== "undecided");
+    if (previewFilter === "missing_email") return results.filter((person) => !person.email && ["invite_back", "must_try_out"].includes(person.decision));
     if (previewFilter === "failed") return results.filter((person) => person.status === "failed");
     return results;
   }, [preview, previewFilter]);
@@ -648,6 +650,7 @@ export default function ApplicationLaunchPage() {
                     <MenuItem value="undecided">Undecided</MenuItem>
                     <MenuItem value="invite_back">Invite back</MenuItem>
                     <MenuItem value="must_try_out">Must try out</MenuItem>
+                    <MenuItem value="no_notification">No email notification</MenuItem>
                   </Select>
                 </FormControl>
               </TableCell>
@@ -762,7 +765,7 @@ export default function ApplicationLaunchPage() {
                         size="small"
                         sx={{ mt: 1, mb: 1 }}
                         onClick={sendTestEmail}
-                        disabled={testEmailLoading || !selectedRecipient || selectedRecipient.decision === "undecided"}
+                        disabled={testEmailLoading || !selectedRecipient || !["invite_back", "must_try_out"].includes(selectedRecipient.decision)}
                       >
                         {testEmailLoading ? "Sending test…" : "Send test to my email"}
                       </Button>

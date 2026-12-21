@@ -402,10 +402,12 @@ class ApplicationLaunchDecision(models.Model):
     DECISION_UNDECIDED = "undecided"
     DECISION_INVITE_BACK = "invite_back"
     DECISION_MUST_TRY_OUT = "must_try_out"
+    DECISION_NO_NOTIFICATION = "no_notification"
     DECISION_CHOICES = (
         (DECISION_UNDECIDED, "Undecided"),
         (DECISION_INVITE_BACK, "Invite back"),
         (DECISION_MUST_TRY_OUT, "Must try out"),
+        (DECISION_NO_NOTIFICATION, "No email notification"),
     )
 
     ballkid = models.ForeignKey(
