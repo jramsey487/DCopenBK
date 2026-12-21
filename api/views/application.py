@@ -552,7 +552,7 @@ class ApplicationLaunchDecisionView(APIView):
         }
         if decision not in allowed_decisions:
             return Response(
-                {"decision": "Choose invite back, must try out, or undecided."},
+                {"decision": "Choose invite back, must try out, no email notification, or undecided."},
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
