@@ -132,6 +132,8 @@ def build_launch_preview(source_year):
             undecided.append(kid.get_name())
         if decision in ("invite_back", "must_try_out") and not email:
             missing.append(kid.get_name())
+        if decision == ApplicationLaunchDecision.DECISION_NO_NOTIFICATION:
+            status_value = "no_notification"
         results.append({
             "ballkid_id": kid.id, "name": kid.get_name(), "email": email,
             "decision": decision, "subject": message[0] if message else "",
