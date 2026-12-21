@@ -44,6 +44,7 @@ import { api } from "../api";
 import { CURRENT_TEAMS_MODE } from "./TeamsChairpersonMode";
 import { DraggableBallkidRow, sortBallkidsByBoardOrder } from "../BallkidChip";
 import { CourtNoteBlock } from "./CourtNote";
+import { getTeamOperationalSummary } from "./teamOperationalSummary";
 import "../ballkid-row.css";
 import "../confirm-dialog.css";
 
@@ -407,28 +408,6 @@ export function renderCheckoutUnassignedButton(setOpen) {
       Check out all
     </Button>
   );
-}
-
-export function getTeamOperationalSummary(assigned, teams, nextShifts) {
-  const assignedRows = Array.isArray(assigned) ? assigned : [];
-  const teamRows = Array.isArray(teams) ? teams : [];
-  const shiftRows = Array.isArray(nextShifts) ? nextShifts : [];
-
-  const activeTeams = teamRows
-    .map((team) => ({
-      team,
-      count: assignedRows.filter((ballkid) => ballkid.current_team === team).length,
-    }))
-    .filter((row) => row.count > 0);
-
-  return {
-    belowTarget: activeTeams.filter(
-      (row) => row.count < TARGET_NUM_BALLKIDS_PER_TEAM
-    ),
-    withoutUpcomingShift: activeTeams
-      .filter((row) => !shiftRows.some((shift) => shift.team === row.team))
-      .map((row) => row.team),
-  };
 }
 
 export function Teams({
