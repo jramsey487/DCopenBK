@@ -302,6 +302,57 @@ class TestApplicationVeterancyRosterView(TestCase):
         self.assertNotIn("Tryout information:", html)
         self.assertNotIn("Questions? Reply to this email.", text)
 
+    def test_no_email_notification_is_a_completed_decision_and_never_sendable(self):
+        ApplicationLaunchDecision.objects.create(
+            ballkid=self.ballkid,
+            year=2027,
+            source_year=2026,
+            decision=ApplicationLaunchDecision.DECISION_NO_NOTIFICATION,
+            updated_by=self.user,
+        )
+        request = self.factory.get(
+            "/api/applications/launch-preview", {"source_year": 2026}
+        )
+        force_authenticate(request, user=self.user)
+
+        response = ApplicationLaunchPreviewView.as_view()(request)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data["undecided"], [])
+        self.assertEqual(response.data["missing_email"], [])
+        self.assertEqual(response.data["sendable"], 0)
+        self.assertEqual(response.data["remaining"], 0)
+        self.assertEqual(response.data["results"][0]["decision"], "no_notification")
+        self.assertEqual(response.data["results"][0]["status"], "no_notification")
+        self.assertEqual(response.data["results"][0]["subject"], "")
+
+    @override_settings(EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend")
+    def test_no_email_notification_is_skipped_by_launch_sender(self):
+        settings_obj = ApplicationSettings.get_solo()
+        settings_obj.is_open = True
+        settings_obj.save(update_fields=["is_open"])
+        ApplicationLaunchDecision.objects.create(
+            ballkid=self.ballkid,
+            year=2027,
+            source_year=2026,
+            decision=ApplicationLaunchDecision.DECISION_NO_NOTIFICATION,
+            updated_by=self.user,
+        )
+
+        from api.utils.application_launch_email import send_launch_notifications
+
+        result = send_launch_notifications(2026)
+
+        self.assertEqual(result["sent"], 0)
+        self.assertEqual(result["failed"], 0)
+        self.assertEqual(result["skipped"], 1)
+        self.assertEqual(len(mail.outbox), 0)
+        self.assertFalse(
+            ApplicationLaunchEmailLog.objects.filter(
+                ballkid=self.ballkid, year=2027
+            ).exists()
+        )
+
     def test_preview_lists_decision_for_next_application_year(self):
         ApplicationLaunchDecision.objects.create(
             ballkid=self.ballkid,
