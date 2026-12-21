@@ -1,5 +1,6 @@
 import React from "react";
 import { fireEvent, render, screen } from "@testing-library/react";
+import { api } from "../api";
 
 jest.mock("../Utils", () => ({
   getLocalStorage: () => null,
@@ -11,7 +12,7 @@ jest.mock("../Utils", () => ({
 }));
 
 jest.mock("../api", () => ({
-  api: jest.fn(() => Promise.resolve([])),
+  api: jest.fn(),
 }));
 
 jest.mock("./ScheduleDateControls", () => () => null);
@@ -26,6 +27,10 @@ jest.mock("../teams/TeamsChairpersonShared", () => ({
 }));
 
 import ScheduleMobileView from "./ScheduleMobileView";
+
+beforeEach(() => {
+  api.mockResolvedValue([]);
+});
 
 describe("ScheduleMobileView team roster dialog", () => {
   test("keeps the closed dialog close button out of the tab order", () => {
