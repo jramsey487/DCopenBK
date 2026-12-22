@@ -324,7 +324,8 @@ export default function CaptainLeaderboard() {
     {
       field: "distanceToIdeal",
       headerName: "Distance To Ideal",
-      width: 140,
+      flex: 1,
+      minWidth: 160,
       valueGetter: (rowData) => rowData.row.ballkid.distance_to_ideal,
       valueFormatter: (obj) => (!obj.value ? "" : Number(obj.value.toFixed(3))),
     },

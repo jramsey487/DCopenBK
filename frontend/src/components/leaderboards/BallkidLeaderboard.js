@@ -73,7 +73,8 @@ export default function BallkidLeaderboard() {
     {
       field: "improvement",
       headerName: "Calibrated Std. Dev.",
-      width: 150,
+      flex: 1,
+      minWidth: 180,
       valueGetter: (rowData) => rowData.row.ballkid.calibrated_stdev,
       valueFormatter: (obj) => (!obj.value ? "" : Number(obj.value.toFixed(3))),
     },
