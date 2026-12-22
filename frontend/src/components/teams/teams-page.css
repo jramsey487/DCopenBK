@@ -1582,6 +1582,17 @@
   animation: confirm-dialog-check-pop 0.45s ease-out;
 }
 
+
+@media (min-width: 900px) {
+  .cut-page.teams-chairperson-page.page {
+    height: auto;
+    min-height: calc(100vh - var(--navbar-inner-height, 60px));
+    min-height: calc(100dvh - var(--navbar-inner-height, 60px));
+    overflow: visible;
+    display: block;
+  }
+}
+
 /* Cut page includes the Wed/Thu roster above the decision cards. Unlike the
    Teams page, its decision area must not be squeezed into the remaining
    viewport height or become a nested scroll container. Let the document grow
