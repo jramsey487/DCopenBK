@@ -1581,3 +1581,39 @@
   margin-right: 6px;
   animation: confirm-dialog-check-pop 0.45s ease-out;
 }
+
+/* Cut page includes the Wed/Thu roster above the decision cards. Unlike the
+   Teams page, its decision area must not be squeezed into the remaining
+   viewport height or become a nested scroll container. Let the document grow
+   naturally so the decision cards remain fully visible and page-scrollable. */
+@media (min-width: 900px) {
+  .cut-page.teams-chairperson-page .teams-chairperson-split {
+    flex: 0 0 auto;
+    min-height: auto;
+    overflow: visible;
+    flex-wrap: wrap !important;
+    align-items: flex-start !important;
+  }
+
+  .cut-page.teams-chairperson-page .teams-chairperson-split > .MuiGrid-item {
+    height: auto;
+    max-height: none;
+    min-height: auto;
+    overflow: visible;
+  }
+
+  .cut-page.teams-chairperson-page
+    .teams-chairperson-split
+    > .MuiGrid-item.teams-chairperson-main {
+    overflow: visible;
+  }
+
+  .cut-page.teams-chairperson-page
+    .teams-chairperson-split
+    > .MuiGrid-item.teams-chairperson-sidebar,
+  .cut-page.teams-chairperson-page
+    .teams-chairperson-split
+    > .MuiGrid-item.ballkid-pool-panel-slot {
+    max-height: none !important;
+  }
+}
