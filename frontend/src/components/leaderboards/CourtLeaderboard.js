@@ -194,7 +194,8 @@ export default function CourtLeaderboard() {
     {
       field: "five",
       headerName: (showPercent ? "% " : "") + "Court 5",
-      width: timeColWidth,
+      flex: 1,
+      minWidth: timeColWidth,
       valueGetter: (rowData) =>
         showPercent
           ? getTimeFloat(rowData.row.five) / getTimeFloat(rowData.row.courtTime)
