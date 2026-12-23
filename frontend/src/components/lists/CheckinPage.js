@@ -294,13 +294,28 @@ function LastDayComments({ ballkid, layout, setUpdated }) {
   );
 }
 
-function CheckinListRow({ ballkid, isCheckedIn, setUpdated }) {
+function CheckinListRow({ ballkid, isCheckedIn, setUpdated, shifts }) {
   const navigate = useNavigate();
   const myId = Number(getLocalStorage("ballkid_id"));
   const profileTo = ballkid.id === myId ? "/me" : `/ballkid/${ballkid.id}`;
 
   const goToProfile = () => navigate(profileTo);
   const displayName = `${ballkid.first_name} ${ballkid.last_name}`;
+  const teamNumber = Number(ballkid.current_team);
+  const teamShifts = Number.isFinite(teamNumber)
+    ? shifts.filter((shift) => Number(shift.team) === teamNumber)
+    : [];
+  const now = Date.now();
+  const displayedShift = isCheckedIn
+    ? teamShifts.find((shift) => {
+        const start = new Date(shift.start).getTime();
+        const end = shift.end ? new Date(shift.end).getTime() : start + 60 * 60 * 1000;
+        return start <= now && end > now;
+      }) || teamShifts[0]
+    : teamShifts.find((shift) => new Date(shift.start).getTime() > now);
+  const shiftTime = displayedShift
+    ? new Date(displayedShift.start).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })
+    : null;
 
   return (
     <article
@@ -335,7 +350,7 @@ function CheckinListRow({ ballkid, isCheckedIn, setUpdated }) {
         </div>
       </div>
 
-      <div className="checkin-list-row__right">
+      <div className="checkin-list-row__right">\n        <div className="checkin-list-row__schedule" aria-label="Shift details">\n          <span className="checkin-list-row__status">{isCheckedIn ? "ON SHIFT" : displayedShift ? `Next shift: ${shiftTime}` : "No upcoming shift"}</span>\n          <span className="checkin-list-row__schedule-detail">Court: {displayedShift?.court || "—"}</span>\n          <span className="checkin-list-row__schedule-detail">Team #: {displayedShift?.team ?? "—"}</span>\n        </div>
         {!isCheckedIn ? (
           <div
             className="checkin-list-row__fields"
@@ -373,7 +388,7 @@ function CheckinListRow({ ballkid, isCheckedIn, setUpdated }) {
   );
 }
 
-function renderBallkids(ballkids, isCheckedIn, layout, setUpdated) {
+function renderBallkids(ballkids, isCheckedIn, layout, setUpdated, shifts) {
   if (ballkids.length === 0) {
     return (
       <div className="ballkid-list-empty">
@@ -450,7 +465,7 @@ export default function CheckinPage(props) {
   const [searchKeyword, setSearchKeyword] = useState("");
   const [filterGroup, setFilterGroup] = useState();
   const [layout, setLayout] = useState(getLocalStorage("layout") ?? "list");
-  const [updated, setUpdated] = useState(false);
+  const [updated, setUpdated] = useState(false);\n  const [shifts, setShifts] = useState([]);
 
   const loading = checkedIn == null || checkedOut == null;
 
