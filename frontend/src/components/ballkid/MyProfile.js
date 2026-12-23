@@ -37,6 +37,28 @@ import {
   useProfileBackLink,
 } from "./BallkidProfileLayout";
 
+function SharedFeedbackSection() {
+  const [feedback, setFeedback] = useState([]);
+  useEffect(() => {
+    api("/api/my-feedback").then(setFeedback).catch(() => setFeedback([]));
+  }, []);
+  if (!feedback.length) return null;
+  return (
+    <ProfileCard title="Feedback">
+      <div className="ballkid-profile-card-body--padded">
+        {feedback.map((item) => (
+          <div key={item.id} className="my-shared-feedback-item">
+            <div className="my-shared-feedback-date">
+              {new Date(item.date + "T12:00:00").toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}
+            </div>
+            <p>{item.comments}</p>
+          </div>
+        ))}
+      </div>
+    </ProfileCard>
+  );
+}
+
 function RatingSection({ ballkid }) {
   const [params, setParams] = useState({});
 
@@ -232,7 +254,7 @@ export default function MyProfile(props) {
             </ProfileInfoRow>
           </ProfileCard>
 
-          {ballkid.is_active ? <MyWedThuAvailabilityCard /> : null}
+          <SharedFeedbackSection />\n          {ballkid.is_active ? <MyWedThuAvailabilityCard /> : null}
 
           {ballkid.is_checked_in ? (
             <ProfileCard title="Planned checkout time">
