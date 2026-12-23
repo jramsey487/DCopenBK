@@ -13,15 +13,19 @@ import Tooltip from "@mui/material/Tooltip";
 import Delete from "@mui/icons-material/Delete";
 import HighlightOff from "@mui/icons-material/HighlightOff";
 import Cancel from "@mui/icons-material/Cancel";
+import Share from "@mui/icons-material/Share";
+import VisibilityOff from "@mui/icons-material/VisibilityOff";
 
 import { DataGrid, GridToolbar } from "@mui/x-data-grid";
 import { getLocalStorage, ConfirmDialog, getAuthHeader } from "../Utils";
+import { getIsSuperuser } from "../authStorage";
 
 export default function RatingsGrid({ ratings, setUpdated }) {
   const [open, setOpen] = useState(false);
   const [deleteRatingId, setDeleteRatingId] = useState();
 
   const group = getLocalStorage("group");
+  const canManageFeedbackSharing = group === "chairperson" || getIsSuperuser();
 
   // eslint-disable-next-line no-unused-vars
   const [searchParams, setSearchParams] = useSearchParams();
@@ -102,9 +106,51 @@ export default function RatingsGrid({ ratings, setUpdated }) {
       field: "actions",
       headerName: "Actions",
       sortable: false,
-      width: 100,
+      width: canManageFeedbackSharing ? 142 : 100,
       renderCell: (rowData) => (
         <Box className="sxs">
+          {canManageFeedbackSharing ? (
+            <Tooltip
+              title={
+                rowData.row.comments_shared
+                  ? "Stop sharing feedback"
+                  : "Share comments with Ballcrew"
+              }
+            >
+              <span>
+                <IconButton
+                  size="small"
+                  sx={{ p: 0.5 }}
+                  disabled={!String(rowData.row.comments || "").trim()}
+                  onClick={() =>
+                    fetch("/api/share-rating-feedback", {
+                      method: "PATCH",
+                      headers: getAuthHeader(),
+                      body: JSON.stringify({
+                        rating_id: rowData.id,
+                        share_comments: !rowData.row.comments_shared,
+                      }),
+                    }).then((response) => {
+                      if (response.ok) {
+                        setUpdated(true);
+                      } else {
+                        window.alert("Could not update feedback sharing.");
+                      }
+                    }).catch(() => {
+                      window.alert("Could not update feedback sharing.");
+                    })
+                  }
+                >
+                  {rowData.row.comments_shared ? (
+                    <VisibilityOff className="teams-chairperson-ballkid-action-icon" />
+                  ) : (
+                    <Share className="teams-chairperson-ballkid-action-icon" />
+                  )}
+                </IconButton>
+              </span>
+            </Tooltip>
+          ) : null}
+
           <Tooltip title="Delete">
             <IconButton
               size="small"
@@ -324,7 +370,7 @@ export default function RatingsGrid({ ratings, setUpdated }) {
   ];
 
   const columns =
-    group === "chairperson"
+    canManageFeedbackSharing
       ? [...chairpersonColumns, ...captainColumns]
       : captainColumns;
 
@@ -342,6 +388,7 @@ export default function RatingsGrid({ ratings, setUpdated }) {
     decisionRating: rating.decision_rating,
     effortRating: rating.effort_rating,
     comments: rating.comments,
+    comments_shared: Boolean(rating.comments_shared),
     year: rating.year,
     month: rating.month,
     day: rating.day,
