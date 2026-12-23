@@ -534,3 +534,40 @@
   background-color: var(--purple-bg-hover) !important;
   border-color: var(--purple-border-hover) !important;
 }
+
+
+.rating-dialog-share-comments {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 16px;
+  color: var(--text-primary, inherit);
+  cursor: pointer;
+}
+.rating-dialog-share-comments input {
+  margin-top: 3px;
+  flex: 0 0 auto;
+}
+.rating-dialog-share-comments span {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.rating-dialog-share-comments small {
+  color: var(--text-secondary, #777);
+  line-height: 1.45;
+}
+.my-shared-feedback-item + .my-shared-feedback-item {
+  border-top: 1px solid var(--bp-border, #ddd);
+  margin-top: 14px;
+  padding-top: 14px;
+}
+.my-shared-feedback-date {
+  color: var(--text-secondary, #777);
+  font-size: 0.82rem;
+  margin-bottom: 5px;
+}
+.my-shared-feedback-item p {
+  margin: 0;
+  white-space: pre-wrap;
+}
