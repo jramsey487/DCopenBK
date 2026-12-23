@@ -83,12 +83,12 @@ export default function RatingsGrid({ ratings, setUpdated }) {
           {value}
         </Typography>
 
-        <Popper
+        <Popper className="ratings-comment-popper"
           open={showPopper && Boolean(anchorEl)}
           anchorEl={anchorEl}
           style={{ width }}
         >
-          <Paper elevation={1}>
+          <Paper className="ratings-comment-popper-paper" elevation={1}>
             <Typography variant="body2" style={{ padding: 5 }}>
               {value}
             </Typography>
