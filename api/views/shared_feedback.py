@@ -50,7 +50,7 @@ class MySharedFeedback(APIView):
             ratee_id=ballkid_id,
             comments_shared=True,
             status="Complete",
-        ).exclude(comments__regex=r"^\\s*$").order_by("-date", "-id")
+        ).exclude(comments="").order_by("-date", "-id")
         return Response([
             {"id": rating.id, "date": rating.date.isoformat(), "comments": rating.comments}
             for rating in ratings
