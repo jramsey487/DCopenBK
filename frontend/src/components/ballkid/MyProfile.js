@@ -254,7 +254,8 @@ export default function MyProfile(props) {
             </ProfileInfoRow>
           </ProfileCard>
 
-          <SharedFeedbackSection />\n          {ballkid.is_active ? <MyWedThuAvailabilityCard /> : null}
+          <SharedFeedbackSection />
+          {ballkid.is_active ? <MyWedThuAvailabilityCard /> : null}
 
           {ballkid.is_checked_in ? (
             <ProfileCard title="Planned checkout time">
