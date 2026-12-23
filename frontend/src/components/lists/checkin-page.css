@@ -440,3 +440,8 @@
   font-weight: 500;
 }
 
+@media (max-width: 900px) {
+  .checkin-page .checkin-list-row__schedule {
+    display: none;
+  }
+}
