@@ -590,3 +590,37 @@
 }
 
 
+
+/* Ratings pages — explicit dark-theme surfaces and contrast. */
+:root[data-theme="dark"] .ratings-page .ratings-grid-panel { background: var(--bg1); border-color: var(--border); }
+:root[data-theme="dark"] .ratings-page .ratings-grid-panel .MuiDataGrid-root,
+:root[data-theme="dark"] .ratings-page .ratings-grid-panel .MuiDataGrid-main,
+:root[data-theme="dark"] .ratings-page .ratings-grid-panel .MuiDataGrid-virtualScroller,
+:root[data-theme="dark"] .ratings-page .ratings-grid-panel .MuiDataGrid-columnHeaders,
+:root[data-theme="dark"] .ratings-page .ratings-grid-panel .MuiDataGrid-footerContainer,
+:root[data-theme="dark"] .ratings-page .ratings-grid-panel .MuiDataGrid-toolbarContainer { background-color: var(--bg1) !important; color: var(--text1) !important; border-color: var(--border) !important; }
+:root[data-theme="dark"] .ratings-page .ratings-grid-panel .MuiDataGrid-columnHeaderTitle,
+:root[data-theme="dark"] .ratings-page .ratings-grid-panel .MuiTablePagination-root,
+:root[data-theme="dark"] .ratings-page .ratings-grid-panel .MuiTablePagination-selectLabel,
+:root[data-theme="dark"] .ratings-page .ratings-grid-panel .MuiTablePagination-displayedRows { color: var(--text2) !important; }
+:root[data-theme="dark"] .ratings-page .ratings-grid-panel .MuiDataGrid-cell,
+:root[data-theme="dark"] .ratings-page .ratings-grid-panel .MuiDataGrid-cellContent { color: var(--text1) !important; }
+:root[data-theme="dark"] .ratings-page .ratings-grid-panel .MuiDataGrid-row:hover { background-color: var(--bg2) !important; }
+:root[data-theme="dark"] .ratings-page .ratings-grid-panel .MuiDataGrid-row.Mui-selected,
+:root[data-theme="dark"] .ratings-page .ratings-grid-panel .MuiDataGrid-row.Mui-selected:hover { background-color: var(--blue-bg) !important; }
+:root[data-theme="dark"] .ratings-page .ratings-grid-panel .MuiDataGrid-columnSeparator,
+:root[data-theme="dark"] .ratings-page .ratings-grid-panel .MuiDataGrid-iconSeparator { color: var(--border) !important; }
+:root[data-theme="dark"] .ratings-page .ratings-grid-panel .MuiDataGrid-toolbarContainer .MuiButton-root,
+:root[data-theme="dark"] .ratings-page .ratings-grid-panel .MuiIconButton-root { color: var(--text2) !important; }
+:root[data-theme="dark"] .ratings-page .ratings-grid-panel .MuiDataGrid-toolbarContainer .MuiButton-root:hover,
+:root[data-theme="dark"] .ratings-page .ratings-grid-panel .MuiIconButton-root:hover { background-color: var(--bg2) !important; color: var(--text1) !important; }
+:root[data-theme="dark"] .ratings-page .ratings-grid-panel a { color: var(--blue-text) !important; }
+:root[data-theme="dark"] .ratings-page .ratings-grid-panel .MuiRating-iconEmpty { color: var(--text3); }
+:root[data-theme="dark"] .ratings-page .ratings-alert { background-color: var(--bg1); color: var(--text1); border-color: var(--border); }
+:root[data-theme="dark"] .ratings-page .ratings-page-footer,
+:root[data-theme="dark"] .ratings-page .rate-ballkid-meta__line,
+:root[data-theme="dark"] .ratings-page .rate-empty { color: var(--text2); }
+:root[data-theme="dark"] .ratings-page .rate-empty { background-color: var(--bg1); border-color: var(--border); }
+/* MUI portals render outside the ratings page DOM. */
+:root[data-theme="dark"] .ratings-comment-popper-paper { background-color: var(--bg2) !important; color: var(--text1) !important; border: 1px solid var(--border); }
+:root[data-theme="dark"] .ratings-comment-popper-paper .MuiTypography-root { color: var(--text1) !important; }
