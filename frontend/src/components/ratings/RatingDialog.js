@@ -12,7 +12,7 @@ import Check from "@mui/icons-material/Check";
 
 import ScheduleCalendar from "../schedule/ScheduleCalendar";
 import { Alerts } from "../dialogs";
-import { getAuthHeader, getLocalStorage } from "../authStorage";
+import { getAuthHeader, getLocalStorage, getIsSuperuser } from "../authStorage";
 import { getToday, getDayFromHyphenated } from "../dateTime";
 import "./rating-dialog.css";
 
@@ -285,7 +285,7 @@ export default function RatingDialog({
           multiline
         />
 
-        {["chairperson", "staff"].includes(getLocalStorage("group")) ? (
+        {(getLocalStorage("group") === "chairperson" || getIsSuperuser()) ? (
           <label className="rating-dialog-share-comments">
             <input type="checkbox" checked={shareComments} onChange={(event) => setShareComments(event.target.checked)} />
             <span><strong>Share comments with Ballcrew</strong><small>Only your written comments will be shared. Your numerical scores and evaluation ratings will always remain private.</small></span>
