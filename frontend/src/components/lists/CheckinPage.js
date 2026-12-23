@@ -311,7 +311,7 @@ function CheckinListRow({ ballkid, isCheckedIn, setUpdated, shifts }) {
         const start = new Date(shift.start).getTime();
         const end = shift.end ? new Date(shift.end).getTime() : start + 60 * 60 * 1000;
         return start <= now && end > now;
-      }) || teamShifts[0]
+      })
     : teamShifts.find((shift) => new Date(shift.start).getTime() > now);
   const shiftTime = displayedShift
     ? new Date(displayedShift.start).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })
@@ -477,7 +477,7 @@ export default function CheckinPage(props) {
   const loading = checkedIn == null || checkedOut == null;
 
   useEffect(() => {
-    Promise.all([api("/api/list"), api("/api/get-next-shifts")])
+    Promise.all([api("/api/list"), api("/api/get-next-shifts").catch(() => [])])
       .then(([data, shiftData]) => {
         setShifts(Array.isArray(shiftData) ? shiftData : []);
         const list = Array.isArray(data) ? data : [];
@@ -600,7 +600,8 @@ export default function CheckinPage(props) {
               filterBallkids(checkedOut, searchKeyword, filterGroup),
               false,
               layout,
-              setUpdated
+              setUpdated,
+              shifts
             )}
           </section>
         </>
