@@ -350,7 +350,12 @@ function CheckinListRow({ ballkid, isCheckedIn, setUpdated, shifts }) {
         </div>
       </div>
 
-      <div className="checkin-list-row__right">\n        <div className="checkin-list-row__schedule" aria-label="Shift details">\n          <span className="checkin-list-row__status">{isCheckedIn ? "ON SHIFT" : displayedShift ? `Next shift: ${shiftTime}` : "No upcoming shift"}</span>\n          <span className="checkin-list-row__schedule-detail">Court: {displayedShift?.court || "—"}</span>\n          <span className="checkin-list-row__schedule-detail">Team #: {displayedShift?.team ?? "—"}</span>\n        </div>
+      <div className="checkin-list-row__right">
+        <div className="checkin-list-row__schedule" aria-label="Shift details">
+          <span className="checkin-list-row__status">{isCheckedIn ? "ON SHIFT" : displayedShift ? `Next shift: ${shiftTime}` : "No upcoming shift"}</span>
+          <span className="checkin-list-row__schedule-detail">Court: {displayedShift?.court || "—"}</span>
+          <span className="checkin-list-row__schedule-detail">Team #: {displayedShift?.team ?? "—"}</span>
+        </div>
         {!isCheckedIn ? (
           <div
             className="checkin-list-row__fields"
@@ -450,6 +455,7 @@ function renderBallkids(ballkids, isCheckedIn, layout, setUpdated, shifts) {
             ballkid={ballkid}
             isCheckedIn={isCheckedIn}
             setUpdated={setUpdated}
+            shifts={shifts}
           />
         )
       )}
@@ -465,13 +471,15 @@ export default function CheckinPage(props) {
   const [searchKeyword, setSearchKeyword] = useState("");
   const [filterGroup, setFilterGroup] = useState();
   const [layout, setLayout] = useState(getLocalStorage("layout") ?? "list");
-  const [updated, setUpdated] = useState(false);\n  const [shifts, setShifts] = useState([]);
+  const [updated, setUpdated] = useState(false);
+  const [shifts, setShifts] = useState([]);
 
   const loading = checkedIn == null || checkedOut == null;
 
   useEffect(() => {
-    api("/api/list")
-      .then((data) => {
+    Promise.all([api("/api/list"), api("/api/get-next-shifts")])
+      .then(([data, shiftData]) => {
+        setShifts(Array.isArray(shiftData) ? shiftData : []);
         const list = Array.isArray(data) ? data : [];
         setCheckedIn(
           list.filter(
@@ -566,7 +574,8 @@ export default function CheckinPage(props) {
               filterBallkids(checkedIn, searchKeyword, filterGroup),
               true,
               layout,
-              setUpdated
+              setUpdated,
+              shifts
             )}
           </section>
 
