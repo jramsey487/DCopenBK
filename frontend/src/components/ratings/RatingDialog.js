@@ -12,7 +12,7 @@ import Check from "@mui/icons-material/Check";
 
 import ScheduleCalendar from "../schedule/ScheduleCalendar";
 import { Alerts } from "../dialogs";
-import { getAuthHeader, getLocalStorage } from "../authStorage";
+import { getAuthHeader, getLocalStorage, getIsSuperuser } from "../authStorage";
 import { getToday, getDayFromHyphenated } from "../dateTime";
 import "./rating-dialog.css";
 
@@ -149,6 +149,7 @@ export default function RatingDialog({
   );
   const [rating, setRating] = useState(draft.rating ?? null);
   const [comments, setComments] = useState(draft.comments ?? "");
+  const [shareComments, setShareComments] = useState(false);
   const [athleticismRating, setAthleticismRating] = useState(
     draft.athleticism_rating ?? null
   );
@@ -284,6 +285,13 @@ export default function RatingDialog({
           multiline
         />
 
+        {(getLocalStorage("group") === "chairperson" || getIsSuperuser()) ? (
+          <label className="rating-dialog-share-comments">
+            <input type="checkbox" checked={shareComments} onChange={(event) => setShareComments(event.target.checked)} />
+            <span><strong>Share comments with Ballcrew</strong><small>Only your written comments will be shared. Your numerical scores and evaluation ratings will always remain private.</small></span>
+          </label>
+        ) : null}
+
         <div className="rating-dialog-note">
           Note: Ratings are required to be between 0.5 and 5 stars. Zero star
           ratings are considered empty. Overall rating is required. All other
@@ -385,8 +393,17 @@ export default function RatingDialog({
                 comments: comments,
               }),
             })
-              .then((response) => {
+              .then(async (response) => {
                 if (response.ok) {
+                  const createdRating = await response.json();
+                  if (shareComments && comments.trim() && createdRating?.id) {
+                    const shareResponse = await fetch("/api/share-rating-feedback", {
+                      method: "PATCH",
+                      headers: getAuthHeader(),
+                      body: JSON.stringify({ rating_id: createdRating.id, share_comments: true }),
+                    });
+                    if (!shareResponse.ok) throw new Error("Rating submitted, but feedback sharing could not be saved.");
+                  }
                   finishSuccess("submit");
                 } else {
                   setErrorMsg("Error submitting rating.");

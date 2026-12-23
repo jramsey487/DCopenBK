@@ -3,6 +3,7 @@ from django.urls import path
 from api.views.ballkid import *
 from api.views.schedule import *
 from api.views.rating import *
+from api.views.shared_feedback import ShareRatingFeedback, MySharedFeedback
 from api.views.debug import *
 from api.views.tickets import *
 from api.views.application import *
@@ -113,6 +114,8 @@ tournament_urls = [
 
 rating_urls = [
     path("create-rating", CreateRating.as_view(), name="create-rating"),
+    path("share-rating-feedback", ShareRatingFeedback.as_view(), name="share-rating-feedback"),
+    path("my-feedback", MySharedFeedback.as_view(), name="my-feedback"),
     path("save-draft-rating", SaveDraftRating.as_view(), name="save-draft-rating"),
     path("exclude-rating/<int:pk>", ExcludeRating.as_view(), name="exclude-rating"),
     path("delete-rating/<int:pk>", DeleteRating.as_view(), name="delete-rating"),

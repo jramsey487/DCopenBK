@@ -43,6 +43,7 @@ class NotificationDelivery(models.Model):
         ("ticket_results", "Ticket results"),
         ("waitlist_spot", "Waitlist spot opened"),
         ("announcement", "Announcement"),
+        ("feedback_shared", "Feedback shared"),
     )
 
     user = models.ForeignKey(User, on_delete=models.CASCADE)
