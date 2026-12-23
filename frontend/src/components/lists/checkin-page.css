@@ -295,6 +295,10 @@
 }
 
 @media (max-width: 900px) {
+  .checkin-page .checkin-list-row__schedule {
+    display: none;
+  }
+
   .checkin-page .ballkid-list-stack {
     gap: 10px;
   }
@@ -410,3 +414,29 @@
     font-size: 1.0625rem !important;
   }
 }
+/* Desktop-only schedule context fills the space between identity and action. */
+.checkin-page .checkin-list-row__schedule {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: clamp(14px, 2vw, 30px);
+  min-width: 0;
+  margin-left: auto;
+  color: var(--bl-text2, #64748b);
+  font-size: 0.8125rem;
+  white-space: nowrap;
+}
+
+.checkin-page .checkin-list-row__status {
+  min-width: 128px;
+  color: var(--bl-text1, #0d1b3e);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.035em;
+}
+
+.checkin-page .checkin-list-row__schedule-detail {
+  min-width: 76px;
+  font-weight: 500;
+}
+
