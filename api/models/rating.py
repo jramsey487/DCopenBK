@@ -20,6 +20,7 @@ class Rating(models.Model):
     decision_rating = models.FloatField(null=True, blank=True)
     effort_rating = models.FloatField(null=True, blank=True)
     comments = models.TextField(default="", blank=True)
+    comments_shared = models.BooleanField(default=False)
     status = models.CharField(
         max_length=15, choices=RATING_STATUS.choices, default=RATING_STATUS.COMPLETE
     )
