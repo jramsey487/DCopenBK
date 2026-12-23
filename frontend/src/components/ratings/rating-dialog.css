@@ -571,3 +571,40 @@
   margin: 0;
   white-space: pre-wrap;
 }
+
+/* Rating dialog dark mode: --rd-nav is a dark surface token, not a foreground. */
+:root[data-theme="dark"] .rating-dialog-paper { background-color: var(--bg1) !important; color: var(--text1) !important; border: 1px solid var(--border); }
+:root[data-theme="dark"] .rating-dialog-paper .rating-dialog-title,
+:root[data-theme="dark"] .rating-dialog-paper .rating-dialog-grade-label,
+:root[data-theme="dark"] .rating-dialog-paper .rating-dialog-grade-value,
+:root[data-theme="dark"] .rating-dialog-paper .rating-dialog-date-btn { color: var(--text1) !important; }
+:root[data-theme="dark"] .rating-dialog-paper .rating-dialog-field-label,
+:root[data-theme="dark"] .rating-dialog-paper .rating-dialog-ratee-value,
+:root[data-theme="dark"] .rating-dialog-paper .rating-dialog-grade-slider-marks,
+:root[data-theme="dark"] .rating-dialog-paper .rating-dialog-note { color: var(--text2) !important; }
+:root[data-theme="dark"] .rating-dialog-paper .rating-dialog-ratee-value,
+:root[data-theme="dark"] .rating-dialog-paper .rating-dialog-date-btn,
+:root[data-theme="dark"] .rating-dialog-paper .rating-dialog-grade-row,
+:root[data-theme="dark"] .rating-dialog-paper .rating-dialog-note { background-color: var(--bg2) !important; border-color: var(--border) !important; }
+:root[data-theme="dark"] .rating-dialog-paper .rating-dialog-date-btn:hover { border-color: var(--blue-text) !important; }
+:root[data-theme="dark"] .rating-dialog-paper .rating-dialog-comments .MuiFormLabel-root,
+:root[data-theme="dark"] .rating-dialog-paper .rating-dialog-comments .MuiInputBase-input { color: var(--text1) !important; -webkit-text-fill-color: var(--text1); }
+:root[data-theme="dark"] .rating-dialog-paper .rating-dialog-comments .MuiFormLabel-root.Mui-focused,
+:root[data-theme="dark"] .rating-dialog-paper .rating-dialog-note a { color: var(--blue-text) !important; }
+:root[data-theme="dark"] .rating-dialog-paper .rating-dialog-comments .MuiInput-underline:before { border-bottom-color: var(--border) !important; }
+:root[data-theme="dark"] .rating-dialog-paper .rating-dialog-comments .MuiInput-underline:after { border-bottom-color: var(--blue-text) !important; }
+:root[data-theme="dark"] .rating-dialog-paper .rating-dialog-grade-slider::-webkit-slider-runnable-track { background: linear-gradient(to right, var(--blue-text) 0%, var(--blue-text) var(--rd-slider-fill, 0%), var(--border) var(--rd-slider-fill, 0%), var(--border) 100%); }
+:root[data-theme="dark"] .rating-dialog-paper .rating-dialog-grade-slider::-moz-range-track { background: var(--border); }
+:root[data-theme="dark"] .rating-dialog-paper .rating-dialog-grade-slider::-moz-range-progress,
+:root[data-theme="dark"] .rating-dialog-paper .rating-dialog-grade-slider::-webkit-slider-thumb,
+:root[data-theme="dark"] .rating-dialog-paper .rating-dialog-grade-slider::-moz-range-thumb { background: var(--blue-text); }
+:root[data-theme="dark"] .rating-dialog-paper .rating-dialog-actions .MuiButton-text,
+:root[data-theme="dark"] .rating-dialog-paper .rating-dialog-actions .MuiButton-outlinedSecondary { color: var(--text1) !important; }
+:root[data-theme="dark"] .rating-dialog-paper .rating-dialog-actions .MuiButton-outlinedSecondary { border-color: var(--border) !important; }
+:root[data-theme="dark"] .rating-dialog-paper .rating-dialog-actions .MuiButton-outlinedSecondary:hover { background-color: var(--bg2) !important; border-color: var(--blue-text) !important; }
+:root[data-theme="dark"] .rating-dialog-share-comments { color: var(--text1) !important; }
+:root[data-theme="dark"] .rating-dialog-share-comments small { color: var(--text2) !important; }
+:root[data-theme="dark"] .rating-dialog-share-comments input { accent-color: var(--blue-text); }
+:root[data-theme="dark"] .my-shared-feedback-item,
+:root[data-theme="dark"] .my-shared-feedback-date { color: var(--text1); }
+:root[data-theme="dark"] .my-shared-feedback-item + .my-shared-feedback-item { border-color: var(--border); }
