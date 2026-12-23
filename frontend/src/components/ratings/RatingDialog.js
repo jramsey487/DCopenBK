@@ -285,7 +285,7 @@ export default function RatingDialog({
           multiline
         />
 
-        {getLocalStorage("group") === "chairperson" ? (
+        {["chairperson", "staff"].includes(getLocalStorage("group")) ? (
           <label className="rating-dialog-share-comments">
             <input type="checkbox" checked={shareComments} onChange={(event) => setShareComments(event.target.checked)} />
             <span><strong>Share comments with Ballcrew</strong><small>Only your written comments will be shared. Your numerical scores and evaluation ratings will always remain private.</small></span>
