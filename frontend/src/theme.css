@@ -1188,3 +1188,80 @@
 
 :root[data-theme="dark"] .my-shared-feedback-item + .my-shared-feedback-item { border-color: var(--border); }
 
+
+
+/* Rating dialog controls: keep native range inputs out of the generic input
+   surface styling above, and make the track/thumb distinct on dark surfaces. */
+:root[data-theme="dark"] .rating-dialog-paper .rating-dialog-share-comments {
+  color: var(--text1) !important;
+}
+
+:root[data-theme="dark"] .rating-dialog-paper .rating-dialog-share-comments strong {
+  color: var(--text1) !important;
+  font-weight: 650;
+}
+
+:root[data-theme="dark"] .rating-dialog-paper .rating-dialog-share-comments small {
+  color: var(--text2) !important;
+}
+
+:root[data-theme="dark"] .rating-dialog-paper input.rating-dialog-grade-slider {
+  -webkit-appearance: none !important;
+  appearance: none !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  color: var(--blue-text);
+}
+
+:root[data-theme="dark"] .rating-dialog-paper input.rating-dialog-grade-slider::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 999px;
+  background: linear-gradient(
+    to right,
+    var(--blue-text) 0%,
+    var(--blue-text) var(--rd-slider-fill, 0%),
+    #40516a var(--rd-slider-fill, 0%),
+    #40516a 100%
+  ) !important;
+}
+
+:root[data-theme="dark"] .rating-dialog-paper input.rating-dialog-grade-slider::-moz-range-track {
+  height: 6px;
+  border-radius: 999px;
+  background: #40516a !important;
+}
+
+:root[data-theme="dark"] .rating-dialog-paper input.rating-dialog-grade-slider::-moz-range-progress {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--blue-text) !important;
+}
+
+:root[data-theme="dark"] .rating-dialog-paper input.rating-dialog-grade-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  margin-top: -6px;
+  border: 2px solid var(--bg1);
+  border-radius: 50%;
+  background: var(--blue-text) !important;
+  box-shadow: 0 0 0 1px var(--blue-text), 0 1px 4px rgba(0,0,0,.45);
+}
+
+:root[data-theme="dark"] .rating-dialog-paper input.rating-dialog-grade-slider::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--bg1);
+  border-radius: 50%;
+  background: var(--blue-text) !important;
+  box-shadow: 0 0 0 1px var(--blue-text), 0 1px 4px rgba(0,0,0,.45);
+}
+
+:root[data-theme="dark"] .rating-dialog-paper input.rating-dialog-grade-slider:focus-visible {
+  outline: 2px solid var(--blue-text);
+  outline-offset: 3px;
+}
