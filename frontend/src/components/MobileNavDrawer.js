@@ -154,20 +154,20 @@ function getNavSections(group, isSuperuser = false) {
     label: "Ratings",
     Icon: NavIconRatings,
     items: [
-      { label: "View Ratings", url: "/ratings" },
-      { label: "View My Ratings", url: "/my-ratings" },
-      { label: "Rate By Name", url: "/rate-by-name" },
       { label: "Rate By Current Team", url: "/rate-by-team" },
       { label: "Rate By Past Team", url: "/rate-by-past-team" },
+      { label: "Rate By Name", url: "/rate-by-name" },
+      { label: "View Ratings", url: "/ratings" },
+      { label: "View My Ratings", url: "/my-ratings" },
     ],
   };
   const ratingsCaptain = {
     label: "Ratings",
     Icon: NavIconRatings,
     items: [
-      { label: "Rate By Name", url: "/rate-by-name" },
       { label: "Rate By Current Team", url: "/rate-by-team" },
       { label: "Rate By Past Team", url: "/rate-by-past-team" },
+      { label: "Rate By Name", url: "/rate-by-name" },
       { label: "View My Ratings", url: "/my-ratings" },
     ],
   };
