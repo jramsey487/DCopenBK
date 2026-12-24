@@ -1279,3 +1279,27 @@
   color: var(--blue-text) !important;
   -webkit-text-fill-color: var(--blue-text) !important;
 }
+
+
+/* MUI's standard multiline label must remain visible in the empty, unfocused
+   state. Keep its normal inline position until focus/value makes it shrink. */
+:root[data-theme="dark"] .rating-dialog-paper .rating-dialog-comments .MuiInputLabel-root:not(.MuiInputLabel-shrink) {
+  color: var(--text2) !important;
+  -webkit-text-fill-color: var(--text2) !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  transform: translate(0, 20px) scale(1) !important;
+  z-index: 1 !important;
+}
+
+:root[data-theme="dark"] .rating-dialog-paper .rating-dialog-comments .MuiInputLabel-root.MuiInputLabel-shrink {
+  color: var(--text2) !important;
+  -webkit-text-fill-color: var(--text2) !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+
+:root[data-theme="dark"] .rating-dialog-paper .rating-dialog-comments .MuiInputLabel-root.Mui-focused {
+  color: var(--blue-text) !important;
+  -webkit-text-fill-color: var(--blue-text) !important;
+}
