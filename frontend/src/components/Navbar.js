@@ -33,9 +33,9 @@ const captainTabs = [
     label: "Ratings",
     url: "/rate-by-name",
     subtabs: [
-      { label: "Rate By Name", url: "/rate-by-name" },
       { label: "Rate By Current Team", url: "/rate-by-team" },
-      { label: "Rate By Past Teams", url: "/rate-by-past-team" },
+      { label: "Rate By Past Team", url: "/rate-by-past-team" },
+      { label: "Rate By Name", url: "/rate-by-name" },
       { label: "View My Ratings", url: "/my-ratings" },
     ],
   },
@@ -85,11 +85,11 @@ const chairpersonTabs = [
     label: "Ratings",
     url: "/ratings",
     subtabs: [
-      { label: "View Ratings", url: "/ratings" },
-      { label: "View My Ratings", url: "/my-ratings" },
-      { label: "Rate By Name", url: "/rate-by-name" },
       { label: "Rate By Current Team", url: "/rate-by-team" },
       { label: "Rate By Past Team", url: "/rate-by-past-team" },
+      { label: "Rate By Name", url: "/rate-by-name" },
+      { label: "View Ratings", url: "/ratings" },
+      { label: "View My Ratings", url: "/my-ratings" },
     ],
   },
   {
