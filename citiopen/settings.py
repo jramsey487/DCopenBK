@@ -259,7 +259,12 @@ USE_R2_STORAGE = env.bool("USE_R2_STORAGE", default=not DEBUG)
 # writes hashed/compressed output to staticfiles/ — do not commit that folder.
 
 STATIC_URL = "/static/"
-STATICFILES_DIRS = [FRONTEND_DIR / "build/root/static"]
+# The frontend build is optional during backend-only local development.
+# When present (including in production images), Django serves its assets.
+_FRONTEND_STATIC_DIR = FRONTEND_DIR / "build/root/static"
+STATICFILES_DIRS = (
+    [_FRONTEND_STATIC_DIR] if _FRONTEND_STATIC_DIR.is_dir() else []
+)
 STATIC_ROOT = BASE_DIR / "staticfiles"
 # Django 5.2 uses STORAGES instead of the legacy file-storage settings.
 STORAGES = {
