@@ -1265,3 +1265,17 @@
   outline: 2px solid var(--blue-text);
   outline-offset: 3px;
 }
+
+
+/* Keep the empty Comments field label visible before the field is focused. */
+:root[data-theme="dark"] .rating-dialog-paper .rating-dialog-comments .MuiInputLabel-root,
+:root[data-theme="dark"] .rating-dialog-paper .rating-dialog-comments .MuiInputLabel-root:not(.Mui-error) {
+  color: var(--text2) !important;
+  -webkit-text-fill-color: var(--text2) !important;
+  opacity: 1 !important;
+}
+
+:root[data-theme="dark"] .rating-dialog-paper .rating-dialog-comments .MuiInputLabel-root.Mui-focused {
+  color: var(--blue-text) !important;
+  -webkit-text-fill-color: var(--blue-text) !important;
+}
