@@ -3,11 +3,12 @@ import react from "@vitejs/plugin-react";
 
 export default defineConfig({
   plugins: [react()],
-  // The existing CRA codebase contains JSX in .js files. CRA handled this
-  // automatically; tell Vite/esbuild to keep doing so during dev, tests, and builds.
+  // The existing CRA codebase contains JSX in both .js and .jsx files.
+  // CRA handled JSX in .js automatically; include both extensions here so
+  // Vite transforms every JSX-bearing source file before import analysis.
   esbuild: {
     loader: "jsx",
-    include: /src\/.*\.js$/,
+    include: /src\/.*\.[jt]sx?$/,
     exclude: [],
   },
   // Django serves build/index.html; WhiteNoise serves /static/*.
