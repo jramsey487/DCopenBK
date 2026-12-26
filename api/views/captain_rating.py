@@ -19,6 +19,7 @@ from api.permissions import IsChairperson
 from api.utils.captain_feedback_emails import (
     feedback_email_status,
     feedback_send_in_progress,
+    queue_feedback_emails_if_ready,
     send_feedback_emails_async,
 )
 from api.utils.consts import MAX_RATING, MIN_RATING
@@ -174,6 +175,8 @@ class CreateCaptainRating(APIView):
             },
         )
         logger.info(f"[CreateCaptainRating] saved rating id={obj.id} created={created}")
+        # Email leadership automatically once a recipient reaches the privacy threshold.
+        queue_feedback_emails_if_ready(obj.year)
         return Response(
             CaptainRatingMineSerializer(obj).data,
             status=status.HTTP_201_CREATED if created else status.HTTP_200_OK,
