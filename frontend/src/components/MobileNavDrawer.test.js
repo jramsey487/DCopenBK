@@ -1,18 +1,19 @@
+import { vi } from "vitest";
 import React from "react";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 
 import MobileNavDrawer from "./MobileNavDrawer";
 
-jest.mock("./Utils", () => ({
+vi.mock("./Utils", () => ({
   getLocalStorage: jest.fn(() => null),
 }));
 
-jest.mock("./pushLogout", () => ({
+vi.mock("./pushLogout", () => ({
   removeDeviceSubscriptionOnLogout: jest.fn(),
 }));
 
-jest.mock("./api", () => ({
+vi.mock("./api", () => ({
   api: jest.fn(),
   clearApiCache: jest.fn(),
 }));
