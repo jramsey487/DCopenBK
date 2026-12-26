@@ -1,7 +1,8 @@
+import { vi } from "vitest";
 import React from "react";
 import { fireEvent, render, screen } from "@testing-library/react";
 
-jest.mock("../Utils", () => ({
+vi.mock("../Utils", () => ({
   getToday: () => "07/20/2026",
 }));
 
