@@ -1,9 +1,10 @@
+import { vi } from "vitest";
 import React from "react";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { api } from "../api";
 import ShiftHourButtons from "./ShiftHourButtons";
 
-jest.mock("../api", () => ({
+vi.mock("../api", () => ({
   api: jest.fn(),
 }));
 
