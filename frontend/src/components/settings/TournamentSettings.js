@@ -21,7 +21,6 @@ import AddCircle from "@mui/icons-material/AddCircle";
 
 import {
   HelpIcon,
-  HideShowToggle,
   getAuthHeader,
   Banners,
   getCurrentYear,
@@ -1274,8 +1273,7 @@ export default function TournamentSettings(props) {
             <HelpIcon page="Tournament Settings" message={tournamentSettings} />
           </div>
           <p className="tournament-settings-subtitle">
-            Manage banners, team visibility, rating calibration, and data
-            exports.
+            Manage banners, rating calibration, and data exports.
           </p>
         </header>
 
@@ -1303,31 +1301,6 @@ export default function TournamentSettings(props) {
           </section>
         ) : (
           <div className="tournament-settings-stack">
-            <section className="tournament-settings-card">
-              <h2 className="tournament-settings-section-title">
-                Team Visibility
-              </h2>
-              {["", "finals "].map((teamType) => (
-                <div className="tournament-settings-row" key={teamType}>
-                  <span className="tournament-settings-row-label">
-                    Visibility of {teamType}teams to captains and ballkids
-                  </span>
-                  <div className="tournament-settings-toggle">
-                    <HideShowToggle
-                      teamType={teamType.trim()}
-                      defaultShow={
-                        teamType === ""
-                          ? tournament.show_teams
-                          : tournament.show_finals_teams
-                      }
-                      setSuccessMsg={setSuccessMsg}
-                      setErrorMsg={setErrorMsg}
-                    />
-                  </div>
-                </div>
-              ))}
-            </section>
-
             <TournamentDates
               tournament={tournament}
               setUpdated={setUpdated}
