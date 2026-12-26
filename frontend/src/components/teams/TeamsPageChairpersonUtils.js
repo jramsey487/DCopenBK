@@ -504,24 +504,26 @@ export function Header({
   const toolbarItems = (
     <>
       {mode.showVisibilityToggle ? (
-        <div className="teams-chairperson-pill">
-          <span className="teams-chairperson-pill-label">Visible to ballkids</span>
-          <HideShowToggle
-            teamType=""
-            defaultShow={tournament["show_teams"]}
-            setSuccessMsg={setSuccessMsg}
-            setErrorMsg={setErrorMsg}
-          />
-        </div>
-        <div className="teams-chairperson-pill">
-          <span className="teams-chairperson-pill-label">Finals visible to ballkids</span>
-          <HideShowToggle
-            teamType="finals"
-            defaultShow={tournament["show_finals_teams"]}
-            setSuccessMsg={setSuccessMsg}
-            setErrorMsg={setErrorMsg}
-          />
-        </div>
+        <>
+          <div className="teams-chairperson-pill">
+            <span className="teams-chairperson-pill-label">Visible to ballkids</span>
+            <HideShowToggle
+              teamType=""
+              defaultShow={tournament["show_teams"]}
+              setSuccessMsg={setSuccessMsg}
+              setErrorMsg={setErrorMsg}
+            />
+          </div>
+          <div className="teams-chairperson-pill">
+            <span className="teams-chairperson-pill-label">Finals visible to ballkids</span>
+            <HideShowToggle
+              teamType="finals"
+              defaultShow={tournament["show_finals_teams"]}
+              setSuccessMsg={setSuccessMsg}
+              setErrorMsg={setErrorMsg}
+            />
+          </div>
+        </>
       ) : null}
       {mode.isFinals && showHovercardToggle ? (
         <HovercardToggle
