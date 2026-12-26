@@ -2,6 +2,7 @@
   "name": "frontend",
   "version": "0.1.0",
   "private": true,
+  "type": "module",
   "dependencies": {
     "@emotion/react": "^11.10.5",
     "@emotion/styled": "^11.10.5",
@@ -44,6 +45,7 @@
   },
   "allowScripts": {
     "core-js@3.50.0": true,
-    "core-js-pure@3.50.0": true
+    "core-js-pure@3.50.0": true,
+    "esbuild": true
   }
 }

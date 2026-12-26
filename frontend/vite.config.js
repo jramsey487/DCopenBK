@@ -1,16 +1,27 @@
 import { defineConfig } from "vitest/config";
 import react from "@vitejs/plugin-react";
 
+const sourceWithJsx = /src\/.*\.[jt]sx?$/;
+
 export default defineConfig({
   plugins: [react()],
-  // The existing CRA codebase contains JSX in both .js and .jsx files.
-  // CRA handled JSX in .js automatically; include both extensions here so
-  // Vite transforms every JSX-bearing source file before import analysis.
+
+  // This legacy codebase contains JSX in both .js and .jsx files.
+  // Apply the loader both to normal transforms and dependency scanning:
+  // Vite uses a separate esbuild instance for optimizeDeps.
   esbuild: {
     loader: "jsx",
-    include: /src\/.*\.[jt]sx?$/,
+    include: sourceWithJsx,
     exclude: [],
   },
+  optimizeDeps: {
+    esbuildOptions: {
+      loader: {
+        ".js": "jsx",
+      },
+    },
+  },
+
   // Django serves build/index.html; WhiteNoise serves /static/*.
   // Docker relocates build/static to build/root/static after this build.
   base: "/",
