@@ -15,7 +15,7 @@ import logging
 import random
 import threading
 
-from django.db import close_old_connections
+from django.db import close_old_connections, transaction
 from django.template.loader import render_to_string
 from django.utils.html import strip_tags
 
@@ -111,6 +111,21 @@ def feedback_email_status(year):
         **counts,
         "rows": payload,
     }
+
+
+def queue_feedback_emails_if_ready(year):
+    """
+    Queue a background email run once at least one recipient has reached the
+    three-submission privacy threshold. Called after each feedback save so a
+    failed attempt can be retried by a later edit/submission.
+
+    The send routine rechecks eligibility and uses the unique
+    CaptainFeedbackEmail row to prevent duplicate emails.
+    """
+    ready = feedback_email_status(year)["ready"]
+    if ready:
+        transaction.on_commit(lambda: send_feedback_emails_async(year))
+    return ready
 
 
 def build_context(captain, ratings, year, subject):
