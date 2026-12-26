@@ -7,7 +7,7 @@ export default defineConfig({
   // automatically; tell Vite/esbuild to keep doing so during dev, tests, and builds.
   esbuild: {
     loader: "jsx",
-    include: /src\\.*\\.js$/,
+    include: /src\/.*\.js$/,
     exclude: [],
   },
   // Django serves build/index.html; WhiteNoise serves /static/*.
