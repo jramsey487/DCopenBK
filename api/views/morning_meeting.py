@@ -93,6 +93,9 @@ def _daily_mvp(day):
             for row in unique_ratings
             if row.rating >= GREAT_DAY_THRESHOLD and row.comments.strip()
         ]
+        # Recognition should be explainable from the actual written feedback.
+        if not notes:
+            continue
         ballkid = unique_ratings[0].ratee
         candidates.append({
             "ballkid_id": ballkid.id,
