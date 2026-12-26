@@ -1,8 +1,9 @@
+import { vi } from "vitest";
 import React from "react";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { api } from "../api";
 
-jest.mock("../Utils", () => ({
+vi.mock("../Utils", () => ({
   getLocalStorage: () => null,
   getToday: () => "07/20/2026",
   dayHourToStr: () => "9 AM",
@@ -11,13 +12,13 @@ jest.mock("../Utils", () => ({
   ConfirmDialog: () => null,
 }));
 
-jest.mock("../api", () => ({
+vi.mock("../api", () => ({
   api: jest.fn(),
 }));
 
-jest.mock("./ScheduleDateControls", () => () => null);
-jest.mock("./ShiftHourButtons", () => () => null);
-jest.mock("../teams/TeamsChairpersonShared", () => ({
+vi.mock("./ScheduleDateControls", () => () => null);
+vi.mock("./ShiftHourButtons", () => () => null);
+vi.mock("../teams/TeamsChairpersonShared", () => ({
   TeamsChairpersonPageHeader: ({ title, toolbar }) => (
     <header>
       <h1>{title}</h1>
