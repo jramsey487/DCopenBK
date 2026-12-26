@@ -1,13 +1,12 @@
 # ============================================================
 # Stage 1: Build the React frontend
 # ============================================================
-FROM node:20-bookworm-slim AS frontend-build
+FROM node:22.22.2-bookworm-slim AS frontend-build
 
 WORKDIR /frontend
 
 # Regenerate the lockfile from package.json before the clean install.
-# The Vite migration's lockfile is generated in CI; doing this here too
-# keeps Docker builds reliable when the checkout still has the prior CRA lock.
+# CI and Docker both use the same Node major/minor runtime.
 COPY frontend/package.json frontend/package-lock.json ./
 RUN npm install --package-lock-only && npm ci
 
