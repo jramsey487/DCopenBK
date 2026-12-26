@@ -30,6 +30,8 @@ class DailyCrewBriefing(models.Model):
     sent_at = models.DateTimeField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+    morning_meeting_source_hash = models.CharField(max_length=64, blank=True, default="")
+    morning_meeting_items = models.JSONField(default=list, blank=True)
 
     class Meta:
         constraints = [

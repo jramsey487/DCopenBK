@@ -17,6 +17,7 @@ from api.views.notifications import *
 from api.views.action_log import *
 from api.views.season_rollover import *
 from api.views.daily_crew_briefing import DailyCrewBriefingView
+from api.views.morning_meeting import MorningMeetingView
 from api.views.self_checkout import UpdateMyCheckoutTime
 from api.views.wed_thu_roster import WedThuRosterView, MyWedThuAvailabilityView
 
@@ -224,5 +225,8 @@ urlpatterns = (
     + sizing_report_urls
     + trivia_urls
     + season_urls
-    + [path("daily-crew-briefing", DailyCrewBriefingView.as_view(), name="daily-crew-briefing")]
+    + [
+        path("daily-crew-briefing", DailyCrewBriefingView.as_view(), name="daily-crew-briefing"),
+        path("morning-meeting", MorningMeetingView.as_view(), name="morning-meeting"),
+    ]
 )

@@ -5,12 +5,15 @@ import {
   Button,
   Chip,
   Collapse,
+  Checkbox,
+  FormControlLabel,
   Paper,
   Stack,
   Typography,
 } from "@mui/material";
 
 import { getAuthHeader } from "../Utils";
+import { api } from "../api";
 
 const COUNT = 5;
 
@@ -20,6 +23,119 @@ const COUNT = 5;
 // are held back (see "Held back" below). "Mark as used" stores the fact
 // server-side so it never comes back this season; "Reroll" just shows the
 // next 5 without marking anything.
+
+function MorningMeetingPanel() {
+  const [meeting, setMeeting] = useState(null);
+  const [loadingMeeting, setLoadingMeeting] = useState(true);
+  const [meetingError, setMeetingError] = useState("");
+  const [savingItem, setSavingItem] = useState(null);
+
+  const loadMeeting = useCallback(async () => {
+    setLoadingMeeting(true);
+    setMeetingError("");
+    try {
+      setMeeting(await api("/api/morning-meeting"));
+    } catch (error) {
+      setMeetingError(error.message || "Could not load the morning meeting.");
+    } finally {
+      setLoadingMeeting(false);
+    }
+  }, []);
+
+  useEffect(() => { loadMeeting(); }, [loadMeeting]);
+
+  const toggleItem = async (item, checked) => {
+    setSavingItem(item.id);
+    setMeetingError("");
+    try {
+      const result = await api("/api/morning-meeting", {
+        method: "POST",
+        body: { action: "toggle_checklist_item", item_id: item.id, checked },
+      });
+      setMeeting((current) => ({ ...current, checklist: result.checklist }));
+    } catch (error) {
+      setMeetingError(error.message || "Could not save that checklist item.");
+    } finally {
+      setSavingItem(null);
+    }
+  };
+
+  const completed = (meeting?.checklist || []).filter((item) => item.checked).length;
+
+  return (
+    <Paper sx={{ p: { xs: 2, sm: 3 }, maxWidth: 900, mx: "auto", mt: 2, mb: 2 }}>
+      <Typography variant="h5" gutterBottom>Morning Meeting</Typography>
+      <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+        Review yesterday's nightly email, reinforce the key messages, and recognize a standout day.
+      </Typography>
+      {meetingError ? <Alert severity="error" sx={{ mb: 2 }}>{meetingError}</Alert> : null}
+      {loadingMeeting ? <Typography color="text.secondary">Loading morning meeting…</Typography> : null}
+      {!loadingMeeting && meeting ? (
+        <>
+          <Paper variant="outlined" sx={{ p: 2, mb: 2 }}>
+            <Stack direction={{ xs: "column", sm: "row" }} spacing={1} alignItems={{ sm: "center" }} justifyContent="space-between">
+              <Box>
+                <Typography variant="h6">Yesterday's nightly notes</Typography>
+                <Typography variant="caption" color="text.secondary">
+                  {meeting.source_date}{meeting.email_sent ? " · Sent email" : " · No sent email found"}
+                </Typography>
+              </Box>
+              {meeting.checklist.length ? <Chip size="small" label={`${completed} of ${meeting.checklist.length} reviewed`} /> : null}
+            </Stack>
+            {!meeting.email_sent ? (
+              <Alert severity="info" sx={{ mt: 2 }}>Yesterday's Nightly Notes email has not been sent, so there are no email reminders to check off.</Alert>
+            ) : meeting.checklist.length ? (
+              <Stack spacing={0.5} sx={{ mt: 1.5 }}>
+                {meeting.checklist.map((item) => (
+                  <FormControlLabel
+                    key={item.id}
+                    sx={{ alignItems: "flex-start", m: 0, py: 0.25 }}
+                    control={<Checkbox checked={Boolean(item.checked)} disabled={savingItem === item.id} onChange={(event) => toggleItem(item, event.target.checked)} sx={{ pt: 0.25 }} />}
+                    label={<Typography variant="body2" sx={{ whiteSpace: "pre-wrap", pt: 0.65, textDecoration: item.checked ? "line-through" : "none", color: item.checked ? "text.secondary" : "text.primary" }}>{item.text}</Typography>}
+                  />
+                ))}
+              </Stack>
+            ) : (
+              <Typography variant="body2" color="text.secondary" sx={{ mt: 2 }}>The sent email did not contain any separate reminder paragraphs or bullet points.</Typography>
+            )}
+          </Paper>
+
+          <Paper variant="outlined" sx={{ p: 2 }}>
+            <Typography variant="h6" gutterBottom>Daily MVP</Typography>
+            <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5 }}>
+              Based on yesterday's completed ratings. Selection requires at least {meeting.minimum_mvp_reviews} different reviewers and an average rating of {meeting.great_day_threshold.toFixed(1)} or higher.
+            </Typography>
+            {meeting.mvp ? (
+              <>
+                <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap">
+                  <Typography variant="h5" sx={{ fontWeight: 700 }}>{meeting.mvp.name}</Typography>
+                  <Chip color="success" label="Daily MVP" />
+                  <Chip variant="outlined" label={`${meeting.mvp.average_rating.toFixed(2)} / 5`} />
+                  <Chip variant="outlined" label={`${meeting.mvp.review_count} reviews`} />
+                </Stack>
+                <Typography variant="subtitle2" sx={{ mt: 2, mb: 0.75 }}>What they did well</Typography>
+                {meeting.mvp.notes.length ? (
+                  <Stack spacing={1}>
+                    {meeting.mvp.notes.map((note, index) => (
+                      <Box key={index} sx={{ borderLeft: 3, borderColor: "success.main", pl: 1.5, py: 0.25 }}>
+                        <Typography variant="body2" sx={{ whiteSpace: "pre-wrap" }}>{note}</Typography>
+                      </Box>
+                    ))}
+                  </Stack>
+                ) : (
+                  <Typography variant="body2" color="text.secondary">The ratings met the MVP threshold, but reviewers did not leave written comments describing specific strengths.</Typography>
+                )}
+              </>
+            ) : (
+              <Alert severity="info">No Daily MVP was selected for {meeting.source_date}. Nobody met the minimum review count and great-day rating threshold.</Alert>
+            )}
+          </Paper>
+        </>
+      ) : null}
+    </Paper>
+  );
+}
+
 export default function TriviaPage() {
   const [options, setOptions] = useState([]);
   const [seen, setSeen] = useState([]); // ids shown this visit (for reroll)
@@ -169,7 +285,9 @@ export default function TriviaPage() {
   };
 
   return (
-    <Paper sx={{ p: 3, maxWidth: 700, mx: "auto", mt: 2 }}>
+    <Box sx={{ maxWidth: 940, mx: "auto", px: { xs: 1, sm: 2 } }}>
+      <MorningMeetingPanel />
+      <Paper sx={{ p: 3, maxWidth: 700, mx: "auto", mt: 2 }}>
       <Typography variant="h6" gutterBottom>
         Morning Trivia
       </Typography>
@@ -354,6 +472,7 @@ export default function TriviaPage() {
           </Stack>
         </Collapse>
       </Box>
-    </Paper>
+      </Paper>
+    </Box>
   );
 }
