@@ -93,3 +93,21 @@ class MorningMeetingTests(TestCase):
         response = self.client.get("/api/morning-meeting")
         self.assertFalse(response.data["email_sent"])
         self.assertEqual(response.data["checklist"], [])
+
+    def test_daily_mvp_is_not_awarded_with_only_one_review(self):
+        ratee_user = User.objects.create_user(username="one-review-volunteer", password="test")
+        ratee = Ballkid.objects.create(
+            user=ratee_user, first_name="Single", last_name="Review", is_active=True
+        )
+        reviewer_user = User.objects.create_user(username="single-reviewer", password="test")
+        reviewer = Ballkid.objects.create(
+            user=reviewer_user, first_name="Only", last_name="Reviewer", is_active=True
+        )
+        Rating.objects.create(
+            ratee=ratee, rater=reviewer, date=self.source_date,
+            rating=5.0, comments="Outstanding effort and awareness.",
+        )
+
+        response = self.client.get("/api/morning-meeting")
+        self.assertEqual(response.status_code, 200)
+        self.assertIsNone(response.data["mvp"])
