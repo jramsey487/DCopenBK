@@ -13,11 +13,15 @@ vi.mock("../Utils", () => ({
 }));
 
 vi.mock("../api", () => ({
-  api: jest.fn(),
+  api: vi.fn(),
 }));
 
-vi.mock("./ScheduleDateControls", () => () => null);
-vi.mock("./ShiftHourButtons", () => () => null);
+vi.mock("./ScheduleDateControls", () => ({
+  default: () => null,
+}));
+vi.mock("./ShiftHourButtons", () => ({
+  default: () => null,
+}));
 vi.mock("../teams/TeamsChairpersonShared", () => ({
   TeamsChairpersonPageHeader: ({ title, toolbar }) => (
     <header>
