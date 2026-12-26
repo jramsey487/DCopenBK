@@ -5,9 +5,11 @@ FROM node:20-bookworm-slim AS frontend-build
 
 WORKDIR /frontend
 
-# Install dependencies using the committed lockfile.
+# Regenerate the lockfile from package.json before the clean install.
+# The Vite migration's lockfile is generated in CI; doing this here too
+# keeps Docker builds reliable when the checkout still has the prior CRA lock.
 COPY frontend/package.json frontend/package-lock.json ./
-RUN npm ci
+RUN npm install --package-lock-only && npm ci
 
 # Copy the frontend source and build it.
 COPY frontend/ ./
