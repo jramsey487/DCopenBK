@@ -1,10 +1,10 @@
-import { defineConfig } from "vite";
+import { defineConfig } from "vitest/config";
 import react from "@vitejs/plugin-react";
 
 export default defineConfig({
   plugins: [react()],
-  // Django serves the generated entry point and WhiteNoise serves /static/*.
-  // Docker moves build/static into build/root/static after this build completes.
+  // Django serves build/index.html; WhiteNoise serves /static/*.
+  // Docker relocates build/static to build/root/static after this build.
   base: "/",
   build: {
     outDir: "build",
