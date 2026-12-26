@@ -48,6 +48,7 @@ def _email_checklist_items(body):
         ]
         if bullets:
             heading = cleaned[0] if len(cleaned) > len(bullets) else ""
+            heading = heading.rstrip(" :")
             for bullet in bullets:
                 text = f"{heading}: {bullet}" if heading and heading.casefold() not in bullet.casefold() else bullet
                 if text and text not in items:
@@ -93,7 +94,6 @@ def _daily_mvp(day):
             for row in unique_ratings
             if row.rating >= GREAT_DAY_THRESHOLD and row.comments.strip()
         ]
-        # Recognition should be explainable from the actual written feedback.
         if not notes:
             continue
         ballkid = unique_ratings[0].ratee
