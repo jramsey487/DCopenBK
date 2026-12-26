@@ -1,13 +1,14 @@
+import { vi } from "vitest";
 import React from "react";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { api } from "../api";
 import { ScheduleTable } from "./ScheduleTable";
 
-jest.mock("../api", () => ({
+vi.mock("../api", () => ({
   api: jest.fn(),
 }));
 
-jest.mock("../Utils", () => ({
+vi.mock("../Utils", () => ({
   isCurrentScheduleSlot: () => false,
   isHalfHourSlot: () => false,
   dayHourToStr: (hour) => String(hour),
