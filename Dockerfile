@@ -9,8 +9,9 @@ WORKDIR /frontend
 # 10.9.x releases can fail while rebuilding this legacy lockfile.
 RUN npm install --global npm@10.8.2
 
-# Regenerate the lockfile from package.json before the clean install.
-COPY frontend/package.json frontend/package-lock.json ./
+# Generate a fresh lockfile from package.json. The committed lockfile contains
+# the old CRA dependency tree and causes npm to crash while reconciling it.
+COPY frontend/package.json ./
 RUN npm install --package-lock-only && npm ci
 
 # Copy the frontend source and build it.
