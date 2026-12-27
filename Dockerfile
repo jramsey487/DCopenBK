@@ -5,9 +5,8 @@ FROM node:22.22.2-bookworm-slim AS frontend-build
 
 WORKDIR /frontend
 
-# Pin npm to the version used successfully by this project. Newer npm
-# 10.9.x releases can fail while rebuilding this legacy lockfile.
-RUN npm install --global npm@10.8.2
+# Pin npm to the version used successfully by this project. The npm 12.2.0 release matches the version used successfully in local development.
+RUN npm install --global npm@12.2.0
 
 # Generate a fresh lockfile from package.json. The committed lockfile contains
 # the old CRA dependency tree and causes npm to crash while reconciling it.
