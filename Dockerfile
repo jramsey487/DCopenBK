@@ -1,19 +1,19 @@
 # ============================================================
 # Stage 1: Build the React frontend
 # ============================================================
-FROM node:20-bookworm-slim AS frontend-build
+FROM node:22.22.2-bookworm-slim AS frontend-build
 
 WORKDIR /frontend
 
-# Regenerate the lockfile from package.json before the clean install.
-# The Vite migration's lockfile is generated in CI; doing this here too
-# keeps Docker builds reliable when the checkout still has the prior CRA lock.
-COPY frontend/package.json frontend/package-lock.json ./
-RUN npm install --package-lock-only && npm ci
+# Generate a fresh lockfile from package.json. The committed lockfile contains
+# the old CRA dependency tree and causes npm to crash while reconciling it.
+COPY frontend/package.json ./
+RUN npx --yes --package=npm@12.2.0 npm install --package-lock-only \
+    && npx --yes --package=npm@12.2.0 npm ci
 
 # Copy the frontend source and build it.
 COPY frontend/ ./
-RUN npm run build
+RUN npx --yes --package=npm@12.2.0 npm run build
 
 # Arrange the output for Django.
 # Keep index.html at build/index.html and move the other
