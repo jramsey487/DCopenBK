@@ -58,8 +58,6 @@ jobs:
           node-version: "22.22.2"
           cache: npm
           cache-dependency-path: frontend/package-lock.json
-      - name: Pin npm version
-        run: npm install --global npm@12.2.0
       - name: Install frontend dependencies
         working-directory: frontend
         run: |
@@ -67,8 +65,8 @@ jobs:
           # Rebuild it cleanly from package.json rather than asking npm to
           # reconcile the stale lockfile (which crashes in npm 10.8.2).
           rm -f package-lock.json
-          npm install --package-lock-only
-          npm ci
+          npx --yes --package=npm@12.2.0 npm install --package-lock-only
+          npx --yes --package=npm@12.2.0 npm ci
       - name: Save regenerated frontend lockfile
         uses: actions/upload-artifact@v4
         with:
@@ -79,7 +77,7 @@ jobs:
         working-directory: frontend
         env:
           CI: "true"
-        run: npm test -- --run
+        run: npx --yes --package=npm@12.2.0 npm test -- --run
       - name: Build production Docker image
         # Keep this after the backend and frontend test suites so a frontend
         # build failure does not prevent backend migrations and tests from running.
