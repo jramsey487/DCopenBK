@@ -63,6 +63,10 @@ jobs:
       - name: Install frontend dependencies
         working-directory: frontend
         run: |
+          # The committed lockfile still contains the old CRA dependency tree.
+          # Rebuild it cleanly from package.json rather than asking npm to
+          # reconcile the stale lockfile (which crashes in npm 10.8.2).
+          rm -f package-lock.json
           npm install --package-lock-only
           npm ci
       - name: Save regenerated frontend lockfile
