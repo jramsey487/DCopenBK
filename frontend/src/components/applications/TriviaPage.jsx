@@ -63,7 +63,7 @@ function MorningMeetingPanel() {
   const completed = (meeting?.checklist || []).filter((item) => item.checked).length;
 
   return (
-    <Paper sx={{ p: { xs: 2, sm: 3 }, maxWidth: 900, mx: "auto", mt: 2, mb: 2 }}>
+    <Paper sx={{ p: { xs: 2, sm: 3 }, maxWidth: 700, mx: "auto", mt: 2, mb: 2 }}>
       <Typography variant="h5" gutterBottom>Morning Meeting</Typography>
       <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
         Review yesterday's nightly email, reinforce the key messages, and recognize a standout day.
