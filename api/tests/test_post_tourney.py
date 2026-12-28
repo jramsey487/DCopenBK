@@ -54,6 +54,34 @@ class PostTourneyTests(TestCase):
         self.assertIsNone(response.data["sent_at"])
         self.assertEqual(len(mail.outbox), 0)
 
+    def test_checklist_is_year_specific_and_persistent(self):
+        response = self.client.get("/api/post-tourney?year=2026")
+        self.assertEqual(response.status_code, 200)
+        self.assertGreaterEqual(len(response.data["checklist"]), 6)
+        item = next(row for row in response.data["checklist"] if row["key"] == "participation_records")
+
+        updated = self.client.post("/api/post-tourney", {
+            "year": 2026, "action": "checklist_update",
+            "item_id": item["id"], "is_complete": True, "notes": "Verified.",
+        }, format="json")
+        self.assertEqual(updated.status_code, 200)
+        saved = next(row for row in updated.data["checklist"] if row["id"] == item["id"])
+        self.assertTrue(saved["is_complete"])
+        self.assertEqual(saved["notes"], "Verified.")
+
+    def test_checklist_remains_editable_after_thank_you_email_is_sent(self):
+        PostTournamentEmail.objects.create(
+            tournament=self.tournament, subject="Thanks", body="Thank you.", sent_at=__import__("django.utils.timezone", fromlist=["now"]).now()
+        )
+        response = self.client.get("/api/post-tourney?year=2026")
+        item = response.data["checklist"][0]
+        updated = self.client.post("/api/post-tourney", {
+            "year": 2026, "action": "checklist_update",
+            "item_id": item["id"], "is_complete": True,
+        }, format="json")
+        self.assertEqual(updated.status_code, 200)
+
+
     @patch("api.views.post_tourney.EmailMultiAlternatives")
     def test_send_uses_bcc_and_prevents_duplicate_send(self, email_class):
         email_class.return_value.send.return_value = 1
