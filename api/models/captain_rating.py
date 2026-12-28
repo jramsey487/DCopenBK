@@ -78,3 +78,22 @@ class CaptainFeedbackEmail(models.Model):
 
     def __str__(self):
         return f"{self.year}: feedback emailed to {self.captain.get_name()}"
+
+
+class CaptainFeedbackDelivery(models.Model):
+    """A tracked Post-Tourney round containing exact feedback entry IDs."""
+
+    year = models.IntegerField(db_index=True)
+    captain = models.ForeignKey(
+        Ballkid, on_delete=models.CASCADE, related_name="captain_feedback_deliveries"
+    )
+    rating_ids = models.JSONField(default=list, blank=True)
+    rating_count = models.PositiveIntegerField(default=0)
+    sent_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ("sent_at", "id")
+        indexes = [models.Index(fields=("year", "captain"), name="captain_fb_deliv_year_idx")]
+
+    def __str__(self):
+        return f"{self.year}: Post-Tourney feedback to {self.captain.get_name()}"
