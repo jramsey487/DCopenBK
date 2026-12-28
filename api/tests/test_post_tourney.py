@@ -3,6 +3,7 @@ from unittest.mock import patch
 from django.contrib.auth.models import Group, User
 from django.core import mail
 from django.test import TestCase
+from django.utils import timezone
 from rest_framework.test import APIClient
 
 from api.models.ballkid import Ballkid, SeasonParticipation
@@ -71,7 +72,7 @@ class PostTourneyTests(TestCase):
 
     def test_checklist_remains_editable_after_thank_you_email_is_sent(self):
         PostTournamentEmail.objects.create(
-            tournament=self.tournament, subject="Thanks", body="Thank you.", sent_at=__import__("django.utils.timezone", fromlist=["now"]).now()
+            tournament=self.tournament, subject="Thanks", body="Thank you.", sent_at=timezone.now()
         )
         response = self.client.get("/api/post-tourney?year=2026")
         item = response.data["checklist"][0]
