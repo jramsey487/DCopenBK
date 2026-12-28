@@ -1,3 +1,4 @@
+from datetime import timedelta
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from django.contrib.auth import get_user_model
@@ -212,7 +213,9 @@ class MessagingConversationListView(APIView):
             },
         )
         if created:
-            now = timezone.now()
+            # A tiny timestamp cushion ensures the first immediately-sent message
+            # is newer than the recipient's initial read cursor.
+            now = timezone.now() - timedelta(seconds=1)
             ConversationParticipant.objects.bulk_create([
                 ConversationParticipant(
                     conversation=conversation,
