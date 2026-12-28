@@ -145,6 +145,11 @@ function getNavSections(group, isSuperuser = false) {
       { label: "Nightly Notes", url: "/nightly-brief" },
     ],
   };
+  const postTourney = {
+    label: "Post-Tourney",
+    url: "/post-tourney",
+    Icon: () => <EmojiEventsOutlinedIcon sx={{ fontSize: 21, strokeWidth: 1.3, transform: "scale(0.9)" }} />,
+  };
   const tickets = {
     label: "Tickets",
     url: "/tickets",
@@ -193,7 +198,7 @@ function getNavSections(group, isSuperuser = false) {
   };
 
   if (isSuperuser || group === "chairperson") {
-    return [applicationsChairperson, list, teamsChairperson, schedule, daily, ratingsChairperson, leaderboards, tickets, reference, adminTools];
+    return [applicationsChairperson, list, teamsChairperson, schedule, daily, ratingsChairperson, leaderboards, tickets, reference, adminTools, postTourney];
   }
 
   switch (group) {
