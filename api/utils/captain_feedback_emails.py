@@ -20,7 +20,7 @@ from django.template.loader import render_to_string
 from django.utils.html import strip_tags
 
 from api.models.ballkid import Ballkid
-from api.models.captain_rating import CaptainFeedbackEmail, CaptainRating
+from api.models.captain_rating import CaptainFeedbackDelivery, CaptainFeedbackEmail, CaptainRating
 from api.utils.ticket_emails import (
     _deliver_html_email,
     ticket_login_url,
@@ -165,7 +165,7 @@ def _send_one(row, year):
     """Returns "sent", "skipped" (someone else already claimed it) or "failed"."""
     captain = row["captain"]
     claim, created = CaptainFeedbackEmail.objects.get_or_create(
-        year=year, captain=captain, defaults={"rating_count": len(row["ratings"])}
+        year=year, captain=captain, defaults={"rating_count": len(row["ratings"]), "rating_ids": [rating.id for rating in row["ratings"]]}
     )
     if not created:
         return "skipped"
@@ -218,3 +218,128 @@ def _run_in_thread(year):
 
 def send_feedback_emails_async(year):
     threading.Thread(target=_run_in_thread, args=(year,), daemon=True).start()
+
+
+def post_tourney_feedback_status(year):
+    """Preview final feedback rounds, including only entries not previously delivered."""
+    initial = {
+        row.captain_id: set(row.rating_ids or [])
+        for row in CaptainFeedbackEmail.objects.filter(year=year)
+    }
+    delivered = {}
+    for row in CaptainFeedbackDelivery.objects.filter(year=year):
+        delivered.setdefault(row.captain_id, set()).update(row.rating_ids or [])
+    grouped = {}
+    for rating in CaptainRating.objects.filter(year=year).select_related("rater", "captain"):
+        grouped.setdefault(rating.captain_id, []).append(rating)
+
+    captains = Ballkid.objects.filter(id__in=list(grouped)).select_related("user").order_by("last_name", "first_name")
+    rows = []
+    counts = {"ready": 0, "no_new_feedback": 0, "no_email": 0}
+    for captain in captains:
+        ratings = grouped[captain.id]
+        already = initial.get(captain.id, set()) | delivered.get(captain.id, set())
+        new_ratings = [rating for rating in ratings if rating.id not in already]
+        email = _email_for(captain)
+        status_value = "no_new_feedback" if not new_ratings else ("ready" if email else "no_email")
+        counts[status_value] += 1
+        entries = [
+            {
+                "rating_display": _fmt_rating(r.rating),
+                "context": dict(CaptainRating.Context.choices).get(r.context, "") if r.context else "",
+                "rater_name": r.rater.get_name() if r.share_name else "",
+                "comments": r.comments,
+            }
+            for r in new_ratings
+        ]
+        rows.append({
+            "captain": captain.id,
+            "name": captain.get_name(),
+            "email": email,
+            "total_feedback_count": len(ratings),
+            "new_feedback_count": len(new_ratings),
+            "status": status_value,
+            "has_initial_notification": captain.id in initial,
+            "preview_entries": entries,
+        })
+    return {"year": year, **counts, "rows": rows}
+
+
+def send_post_tourney_feedback(year, captain_ids=None):
+    """Send final/additional rounds, recording exact rating IDs to prevent repeats."""
+    if not _send_lock.acquire(blocking=False):
+        return None
+    try:
+        status_data = post_tourney_feedback_status(year)
+        allowed = set(captain_ids or [row["captain"] for row in status_data["rows"]])
+        sent = failed = skipped = 0
+        for row in status_data["rows"]:
+            if row["captain"] not in allowed or row["status"] != "ready":
+                continue
+            captain = Ballkid.objects.select_related("user").get(pk=row["captain"])
+            ratings = list(
+                CaptainRating.objects.filter(
+                    year=year, captain=captain, id__in=[
+                        rating_id for rating_id in (
+                            set(r.id for r in CaptainRating.objects.filter(year=year, captain=captain))
+                            - set(
+                                list(CaptainFeedbackEmail.objects.filter(year=year, captain=captain).values_list("rating_ids", flat=True)[0] or [])
+                                if CaptainFeedbackEmail.objects.filter(year=year, captain=captain).exists() else []
+                            )
+                        )
+                    ]
+                ).select_related("rater")
+            )
+            delivered_ids = set()
+            initial = CaptainFeedbackEmail.objects.filter(year=year, captain=captain).first()
+            if initial:
+                delivered_ids.update(initial.rating_ids or [])
+            for delivery in CaptainFeedbackDelivery.objects.filter(year=year, captain=captain):
+                delivered_ids.update(delivery.rating_ids or [])
+            ratings = list(CaptainRating.objects.filter(year=year, captain=captain).exclude(id__in=delivered_ids).select_related("rater"))
+            if not ratings:
+                skipped += 1
+                continue
+            rating_ids = sorted(r.id for r in ratings)
+            import hashlib
+            delivery_key = hashlib.sha256(f"{year}:{captain.id}:{','.join(map(str, rating_ids))}".encode()).hexdigest()
+            claim, created = CaptainFeedbackDelivery.objects.get_or_create(
+                delivery_key=delivery_key,
+                defaults={
+                    "year": year, "captain": captain,
+                    "rating_ids": rating_ids, "rating_count": len(rating_ids),
+                },
+            )
+            if not created:
+                skipped += 1
+                continue
+            try:
+                subject = f"Your final crew feedback — Mubadala DC Open Ballcrew {year}"
+                html = render_to_string(
+                    "email/tickets/captain_feedback.html",
+                    build_context(captain, ratings, year, subject),
+                )
+                _deliver_html_email(_email_for(captain), subject, html, strip_tags(html))
+                sent += 1
+            except Exception:
+                claim.delete()
+                failed += 1
+                logger.exception("Could not send Post-Tourney feedback to captain %s", captain.id)
+        return {"sent": sent, "failed": failed, "skipped": skipped}
+    finally:
+        _send_lock.release()
+
+
+def send_post_tourney_feedback_async(year, captain_ids=None):
+    threading.Thread(
+        target=_run_post_tourney_thread, args=(year, captain_ids), daemon=True
+    ).start()
+
+
+def _run_post_tourney_thread(year, captain_ids):
+    try:
+        send_post_tourney_feedback(year, captain_ids)
+    except Exception:
+        logger.exception("Post-Tourney captain feedback send failed for %s", year)
+    finally:
+        close_old_connections()
