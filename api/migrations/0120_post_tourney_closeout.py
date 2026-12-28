@@ -52,5 +52,22 @@ class Migration(migrations.Migration):
             model_name="posttournamentchecklistitem",
             constraint=models.UniqueConstraint(fields=("tournament", "key"), name="post_tourney_checklist_key_uniq"),
         ),
+
+        migrations.CreateModel(
+            name="CaptainFeedbackDelivery",
+            fields=[
+                ("id", models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name="ID")),
+                ("year", models.IntegerField(db_index=True)),
+                ("rating_ids", models.JSONField(blank=True, default=list)),
+                ("rating_count", models.PositiveIntegerField(default=0)),
+                ("sent_at", models.DateTimeField(auto_now_add=True)),
+                ("captain", models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name="captain_feedback_deliveries", to="api.ballkid")),
+            ],
+            options={"ordering": ("sent_at", "id")},
+        ),
+        migrations.AddIndex(
+            model_name="captainfeedbackdelivery",
+            index=models.Index(fields=["year", "captain"], name="captain_fb_deliv_year_idx"),
+        ),
         migrations.RunPython(backfill_initial_feedback_ids, migrations.RunPython.noop),
     ]
