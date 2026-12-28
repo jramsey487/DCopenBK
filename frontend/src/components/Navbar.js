@@ -108,7 +108,7 @@ const chairpersonTabs = [
   { label: "Tickets", url: "/tickets" },
   { label: "Reference", url: "/reference" },
   {
-    label: "Admin Tools",
+    label: "Admin",
     url: "/database-query",
     subtabs: [
       { label: "Banners & Alerts", url: "/announcements" },
