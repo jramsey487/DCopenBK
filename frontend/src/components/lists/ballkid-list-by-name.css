@@ -280,7 +280,7 @@
   align-items: center;
   gap: 4px 12px;
   color: var(--bl-text2);
-  font-size: 0.8rem;
+  font-size: calc(0.8rem + 1px);
   line-height: 1.4;
 }
 
@@ -298,7 +298,7 @@
 
 .ballkid-list-grid .ballkid-by-name-info__details {
   gap: 3px 8px;
-  font-size: 0.75rem;
+  font-size: calc(0.75rem + 1px);
 }
 
 @media (max-width: 640px) {
