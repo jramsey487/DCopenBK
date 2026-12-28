@@ -52,7 +52,8 @@ export default function NotificationsPage() {
   const openItem = (item) => {
     if (!item.read) {
       api("/api/notification-feed", { method: "PATCH", body: { id: item.id } })
-        .finally(loadFeed);
+        .then(loadFeed)
+        .catch(() => {});
     }
     navigate(item.target_url || "/");
   };
