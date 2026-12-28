@@ -256,7 +256,7 @@
 }
 
 .checkin-page .checkin-list-field__label {
-  font-size: calc(0.8125rem + 1px) !important;
+  font-size: 0.8125rem !important;
   font-weight: 500 !important;
   color: var(--bl-text2, #64748b) !important;
   white-space: nowrap;
@@ -277,7 +277,7 @@
 
 .checkin-page .checkin-list-field__controls .MuiOutlinedInput-root {
   border-radius: 8px;
-  font-size: calc(0.8125rem + 1px);
+  font-size: 0.8125rem;
 }
 
 .checkin-page .checkin-list-field__controls .MuiOutlinedInput-input {
