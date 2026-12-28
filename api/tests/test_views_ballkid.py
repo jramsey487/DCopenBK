@@ -421,6 +421,32 @@ class TestGetBallkidView(APITestCase):
         )
         self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
 
+    def test_captains_cannot_see_other_ballkids_phone_numbers(self):
+        self.ballkid1.phone = "+12025550123"
+        self.ballkid1.save(update_fields=["phone"])
+
+        captain_client = setup_testing_client("captain")
+        response = captain_client.get(
+            reverse("get-ballkid", kwargs={"pk": self.ballkid1.id}),
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertNotIn("phone", response.data)
+        self.assertIn("age", response.data)
+
+    def test_chairpersons_can_still_see_other_ballkids_phone_numbers(self):
+        self.ballkid1.phone = "+12025550123"
+        self.ballkid1.save(update_fields=["phone"])
+
+        response = self.client.get(
+            reverse("get-ballkid", kwargs={"pk": self.ballkid1.id}),
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual("+12025550123", str(response.data["phone"]))
+
     def test_exists_ratings(self):
         response = self.client.get(
             reverse(

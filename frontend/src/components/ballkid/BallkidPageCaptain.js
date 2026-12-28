@@ -99,7 +99,6 @@ export default function BallkidPageCaptain() {
             label="Experience"
             value={`${ballkid.num_years_experience} years`}
           />
-          <ProfileInfoRow label="Phone" value={ballkid.phone} />
           <ProfileInfoRow label="Preferred position">
             <ProfilePositionPills value={ballkid.preferred_position} />
           </ProfileInfoRow>

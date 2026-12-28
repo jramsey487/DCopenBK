@@ -810,7 +810,7 @@ class GetBallkid(generics.RetrieveAPIView):
     Full profile for one ballkid, trimmed to what the viewer may see:
     - chairpersons: everything
     - the ballkid themself: everything except chairperson comments
-    - captains: age and phone, but no DOB / emergency contact / comments
+    - captains: age, but no phone / DOB / emergency contact / comments
     - everyone else: none of the private fields (including age)
     """
 
@@ -826,7 +826,6 @@ class GetBallkid(generics.RetrieveAPIView):
         "emergency_phone",
         "is_banned",
     )
-    CAPTAIN_VISIBLE_FIELDS = ("age", "phone")
 
     def get_queryset(self):
         me = _rating_viewer_id(self.request, self.kwargs.get("me"))
@@ -853,7 +852,7 @@ class GetBallkid(generics.RetrieveAPIView):
         if instance.user_id != user.id:
             viewer_is_captain = user.groups.filter(name="captain").exists()
             for field in self.PRIVATE_FIELDS:
-                if viewer_is_captain and field in self.CAPTAIN_VISIBLE_FIELDS:
+                if viewer_is_captain and field == "age":
                     continue
                 data.pop(field, None)
 
