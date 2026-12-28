@@ -7,8 +7,8 @@ from django.utils import timezone
 from rest_framework import status
 from rest_framework.test import APIClient
 
-from api.management.commands.cleanup_direct_messages import Command as CleanupCommand
-from api.models.messaging import Conversation, DirectMessage
+from api.management.commands.cleanup_conversation_messages import Command as CleanupCommand
+from api.models.messaging import Conversation, ConversationMessage
 from api.models.schedule import Tournament
 
 
@@ -116,20 +116,20 @@ class DirectMessagingTests(TestCase):
     def test_expired_messages_are_permanently_deleted(self):
         started = self.start_conversation(self.bob)
         conversation = Conversation.objects.get(pk=started.data["id"])
-        expired = DirectMessage.objects.create(
+        expired = ConversationMessage.objects.create(
             conversation=conversation, sender=self.alice, body="Old message"
         )
-        recent = DirectMessage.objects.create(
+        recent = ConversationMessage.objects.create(
             conversation=conversation, sender=self.bob, body="Recent message"
         )
         cutoff = timezone.now() - timedelta(days=366)
-        DirectMessage.objects.filter(pk=expired.pk).update(created_at=cutoff)
-        DirectMessage.objects.filter(pk=recent.pk).update(created_at=timezone.now())
+        ConversationMessage.objects.filter(pk=expired.pk).update(created_at=cutoff)
+        ConversationMessage.objects.filter(pk=recent.pk).update(created_at=timezone.now())
 
         CleanupCommand().handle()
 
-        self.assertFalse(DirectMessage.objects.filter(pk=expired.pk).exists())
-        self.assertTrue(DirectMessage.objects.filter(pk=recent.pk).exists())
+        self.assertFalse(ConversationMessage.objects.filter(pk=expired.pk).exists())
+        self.assertTrue(ConversationMessage.objects.filter(pk=recent.pk).exists())
         # Keep the conversation itself so the same DM thread can be reused
         # in a future tournament season.
         self.assertTrue(Conversation.objects.filter(pk=conversation.pk).exists())
