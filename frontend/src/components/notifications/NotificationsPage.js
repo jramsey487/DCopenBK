@@ -63,7 +63,7 @@ export default function NotificationsPage() {
       <Box sx={{ px: { xs: 2, sm: 3 }, pt: 2, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 2 }}>
         <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
           <NotificationsNoneOutlinedIcon color="primary" />
-          <Typography variant="h5" fontWeight={700}>Notifications &amp; Messages</Typography>
+          <Typography variant="h5" fontWeight={700}>Notifications &amp; Team Chats</Typography>
         </Box>
         {tab === 0 && feed.unread_count > 0 ? (
           <Button size="small" onClick={markAllRead}>Mark all as read</Button>
@@ -71,7 +71,7 @@ export default function NotificationsPage() {
       </Box>
       <Tabs value={tab} onChange={(_, value) => setTab(value)} sx={{ px: 2 }}>
         <Tab label={<Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>Notifications{feed.unread_count > 0 ? <Chip size="small" color="primary" label={feed.unread_count} /> : null}</Box>} />
-        <Tab label="Messages" />
+        <Tab label="Team Chats" />
       </Tabs>
       <Divider />
       {tab === 0 ? (
