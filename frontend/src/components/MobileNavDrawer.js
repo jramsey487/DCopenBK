@@ -188,7 +188,7 @@ function getNavSections(group, isSuperuser = false) {
     ],
   };
   const adminTools = {
-    label: "Admin Tools",
+    label: "Admin",
     Icon: () => <BugReportOutlinedIcon sx={{ fontSize: 21, strokeWidth: 1.3, transform: "scale(0.9)" }} />,
     items: [
       { label: "Banners & Alerts", url: "/announcements" },

@@ -480,7 +480,7 @@ export default function ApplicationLaunchPage() {
           InputProps={{ readOnly: true }}
         />
         <Typography variant="body2" color="text.secondary" sx={{ maxWidth: 300 }}>
-          Set these dates in Admin Tools → Tournament Settings. Application Launch reads the saved tournament dates.
+          Set these dates in Admin → Tournament Settings. Application Launch reads the saved tournament dates.
         </Typography>
         <Button variant="contained" onClick={loadRoster} disabled={loading || !year}>
           {loading ? "Loading…" : "Refresh roster"}
