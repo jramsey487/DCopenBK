@@ -16,3 +16,4 @@ from api.models import action_log  # noqa: F401
 from api.models import daily_briefing  # noqa: F401
 from api.models import wed_thu_roster  # noqa: F401
 from api.models import post_tourney  # noqa: F401
+from api.models import messaging  # noqa: F401
