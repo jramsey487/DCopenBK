@@ -224,3 +224,35 @@
     width: 100%;
   }
   
+
+/* Direct access to Messages, aligned with the desktop navigation and account avatar. */
+.app-navbar-messages-btn {
+  width: 40px !important;
+  height: 40px !important;
+  padding: 0 !important;
+  border-radius: 50% !important;
+  color: rgba(255, 255, 255, 0.92) !important;
+  border: 1px solid rgba(255, 255, 255, 0.22) !important;
+  background: rgba(255, 255, 255, 0.06) !important;
+  transition: background 0.15s ease, border-color 0.15s ease !important;
+}
+
+.app-navbar-messages-btn:hover {
+  background: rgba(255, 255, 255, 0.16) !important;
+  border-color: rgba(255, 255, 255, 0.45) !important;
+}
+
+.app-navbar-messages-btn:focus-visible {
+  outline: 2px solid var(--brand-red);
+  outline-offset: 2px;
+}
+
+.app-navbar-messages-btn .MuiBadge-badge {
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+  font-size: 10px;
+  font-weight: 700;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  border: 2px solid var(--brand-nav);
+}

@@ -5,6 +5,8 @@ import Button from "@mui/material/Button";
 import Menu from "@mui/material/Menu";
 import MenuItem from "@mui/material/MenuItem";
 import IconButton from "@mui/material/IconButton";
+import Badge from "@mui/material/Badge";
+import ChatBubbleOutlineIcon from "@mui/icons-material/ChatBubbleOutline";
 
 import BallcrewLogo from "./BallcrewLogo";
 import MobileNavDrawer from "./MobileNavDrawer";
@@ -284,6 +286,29 @@ function DesktopNavbarItem({ tab, useIconButton, setToken }) {
   );
 }
 
+function MessagesHeaderButton({ unreadCount = 0 }) {
+  return (
+    <IconButton
+      className="app-navbar-messages-btn"
+      component={Link}
+      to="/messages"
+      aria-label={unreadCount ? `Messages, ${unreadCount} unread` : "Messages"}
+      title={unreadCount ? `Messages (${unreadCount} unread)` : "Messages"}
+      disableRipple
+    >
+      <Badge
+        badgeContent={unreadCount}
+        color="error"
+        max={99}
+        overlap="circular"
+        invisible={!unreadCount}
+      >
+        <ChatBubbleOutlineIcon />
+      </Badge>
+    </IconButton>
+  );
+}
+
 export default function Navbar({ isLoggedIn, setToken }) {
   const group = getLocalStorage("group");
   const isSuperuser = getIsSuperuser();
@@ -330,10 +355,6 @@ export default function Navbar({ isLoggedIn, setToken }) {
       break;
   }
 
-  if (messagingStatus?.available && group !== "ticketing") {
-    const unread = Number(messagingStatus.unread_count || 0);
-    tabs = [...tabs, { label: unread ? `Messages (${unread})` : "Messages", url: "/messages" }];
-  }
 
   const homeUrl = !isLoggedIn
     ? "/login"
@@ -364,6 +385,9 @@ export default function Navbar({ isLoggedIn, setToken }) {
         </div>
 
         <div className="app-navbar-right">
+          {isLoggedIn && messagingStatus?.available && group !== "ticketing" ? (
+            <MessagesHeaderButton unreadCount={Number(messagingStatus.unread_count || 0)} />
+          ) : null}
           {isLoggedIn ? (
             isMobile ? (
               <MobileNavDrawer
