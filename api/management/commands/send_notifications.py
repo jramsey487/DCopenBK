@@ -137,7 +137,7 @@ class Command(BaseCommand):
             deleted, _ = ConversationMessage.objects.filter(created_at__lt=cutoff).delete()
             self._last_direct_message_cleanup = now
             if deleted:
-                logger.info("Deleted %s expired direct-message records.", deleted)
+                logger.info("Deleted %s expired conversation-message records.", deleted)
         tournament = self.active_tournament(now) if push_configured else None
         shift_count = 0
         team_count = 0
