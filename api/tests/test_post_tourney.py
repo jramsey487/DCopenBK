@@ -21,6 +21,13 @@ class PostTourneyTests(TestCase):
         self.volunteer = Ballkid.objects.create(user=self.volunteer_user, first_name="Taylor", last_name="Volunteer")
         SeasonParticipation.objects.create(ballkid=self.volunteer, year=2026)
         self.roster_only = Ballkid.objects.create(first_name="Roster", last_name="Only")
+        imported_user = User.objects.create_user("imported", password="test", email="imported@example.com")
+        imported = Ballkid.objects.create(user=imported_user, first_name="Imported", last_name="Only")
+        SeasonParticipation.objects.create(
+            ballkid=imported,
+            year=2026,
+            source=SeasonParticipation.SOURCE_IMPORTED,
+        )
         self.client.force_authenticate(self.chair)
 
     def test_page_lists_only_people_who_worked(self):
