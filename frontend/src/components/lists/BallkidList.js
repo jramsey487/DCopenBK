@@ -48,9 +48,6 @@ function BallkidOperationalInfo({ ballkid, shifts }) {
 
   return (
     <Box className="ballkid-by-name-info">
-      <Typography variant="body2" color="text.secondary">
-        {ballkid.preferred_position || "Position not specified"}
-      </Typography>
       <Box className="ballkid-by-name-info__details">
         <span className={`ballkid-by-name-info__status ${isCheckedIn ? "is-checked-in" : "is-checked-out"}`}>
           {isCheckedIn ? "Checked in" : "Checked out"}
@@ -66,6 +63,9 @@ function BallkidOperationalInfo({ ballkid, shifts }) {
         <span>Team #: {displayedShift?.team ?? ballkid.current_team ?? "—"}</span>
         <span>Last day: {ballkid.last_day || "End"}</span>
         <span>Checkout: {ballkid.checkout_comments || "End"}</span>
+        <span className="ballkid-by-name-info__position">
+          {ballkid.preferred_position || "Position not specified"}
+        </span>
       </Box>
     </Box>
   );
