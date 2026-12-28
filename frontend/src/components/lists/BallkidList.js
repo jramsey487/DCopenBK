@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 
 import Typography from "@mui/material/Typography";
 import Box from "@mui/material/Box";
@@ -13,7 +13,7 @@ import {
   HelpIcon,
   Banners,
 } from "../Utils";
-import { useApi } from "../api";
+import { api, useApi } from "../api";
 import { list, listNonchairperson } from "../HelpMessages";
 import "./ballkid-list-by-name.css";
 
@@ -23,12 +23,77 @@ function activeBallkids(data) {
   );
 }
 
+function BallkidOperationalInfo({ ballkid, shifts }) {
+  const teamNumber = Number(ballkid.current_team);
+  const teamShifts = Number.isFinite(teamNumber)
+    ? shifts.filter((shift) => Number(shift.team) === teamNumber)
+    : [];
+  const now = Date.now();
+  const isCheckedIn = ballkid.is_checked_in === true;
+  const displayedShift = isCheckedIn
+    ? teamShifts.find((shift) => {
+        const start = new Date(shift.start).getTime();
+        const end = shift.end
+          ? new Date(shift.end).getTime()
+          : start + 60 * 60 * 1000;
+        return start <= now && end > now;
+      })
+    : teamShifts.find((shift) => new Date(shift.start).getTime() > now);
+  const shiftTime = displayedShift
+    ? new Date(displayedShift.start).toLocaleTimeString([], {
+        hour: "numeric",
+        minute: "2-digit",
+      })
+    : null;
+
+  return (
+    <Box className="ballkid-by-name-info">
+      <Typography variant="body2" color="text.secondary">
+        {ballkid.preferred_position || "Position not specified"}
+      </Typography>
+      <Box className="ballkid-by-name-info__details">
+        <span className={`ballkid-by-name-info__status ${isCheckedIn ? "is-checked-in" : "is-checked-out"}`}>
+          {isCheckedIn ? "Checked in" : "Checked out"}
+        </span>
+        <span>
+          {isCheckedIn
+            ? "ON SHIFT"
+            : displayedShift
+              ? `Next shift: ${shiftTime}`
+              : "No upcoming shift"}
+        </span>
+        <span>Court: {displayedShift?.court || "—"}</span>
+        <span>Team #: {displayedShift?.team ?? ballkid.current_team ?? "—"}</span>
+        <span>Last day: {ballkid.last_day || "End"}</span>
+        <span>Checkout: {ballkid.checkout_comments || "End"}</span>
+      </Box>
+    </Box>
+  );
+}
+
 export default function BallkidList() {
   const { data, error, loading, refetch } = useApi("/api/list", { ttl: 60000 });
   const ballkids = useMemo(
     () => (data === undefined ? null : activeBallkids(data)),
     [data]
   );
+
+  const [shifts, setShifts] = useState([]);
+  useEffect(() => {
+    let cancelled = false;
+    api("/api/get-next-shifts")
+      .then((shiftData) => {
+        if (!cancelled) {
+          setShifts(Array.isArray(shiftData) ? shiftData : []);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setShifts([]);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const [searchKeyword, setSearchKeyword] = useState("");
   const [filterGroup, setFilterGroup] = useState();
@@ -66,9 +131,7 @@ export default function BallkidList() {
             <BallkidCard
               ballkid={ballkid}
               renderAdditional={
-                <Typography variant="body2" color="text.secondary">
-                  {ballkid.preferred_position}
-                </Typography>
+                <BallkidOperationalInfo ballkid={ballkid} shifts={shifts} />
               }
             />
           </div>
