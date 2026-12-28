@@ -277,19 +277,6 @@ def send_post_tourney_feedback(year, captain_ids=None):
             if row["captain"] not in allowed or row["status"] != "ready":
                 continue
             captain = Ballkid.objects.select_related("user").get(pk=row["captain"])
-            ratings = list(
-                CaptainRating.objects.filter(
-                    year=year, captain=captain, id__in=[
-                        rating_id for rating_id in (
-                            set(r.id for r in CaptainRating.objects.filter(year=year, captain=captain))
-                            - set(
-                                list(CaptainFeedbackEmail.objects.filter(year=year, captain=captain).values_list("rating_ids", flat=True)[0] or [])
-                                if CaptainFeedbackEmail.objects.filter(year=year, captain=captain).exists() else []
-                            )
-                        )
-                    ]
-                ).select_related("rater")
-            )
             delivered_ids = set()
             initial = CaptainFeedbackEmail.objects.filter(year=year, captain=captain).first()
             if initial:
