@@ -20,6 +20,7 @@ from api.views.daily_crew_briefing import DailyCrewBriefingView
 from api.views.morning_meeting import MorningMeetingView
 from api.views.self_checkout import UpdateMyCheckoutTime
 from api.views.wed_thu_roster import WedThuRosterView, MyWedThuAvailabilityView
+from api.views.post_tourney import PostTourneyView
 
 
 # Ballkid URLs
@@ -228,5 +229,6 @@ urlpatterns = (
     + [
         path("daily-crew-briefing", DailyCrewBriefingView.as_view(), name="daily-crew-briefing"),
         path("morning-meeting", MorningMeetingView.as_view(), name="morning-meeting"),
+        path("post-tourney", PostTourneyView.as_view(), name="post-tourney"),
     ]
 )
