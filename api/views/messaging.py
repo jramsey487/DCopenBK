@@ -1,4 +1,4 @@
-from datetime import timedelta
+from datetime import datetime, time, timedelta
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from django.contrib.auth import get_user_model
@@ -11,7 +11,7 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from api.models.ballkid import Ballkid
+from api.models.ballkid import Ballkid, TeamHistory
 from api.models.messaging import Conversation, ConversationParticipant, ConversationMessage
 from api.models.schedule import Schedule, Tournament
 
@@ -89,15 +89,30 @@ def scheduled_team_days(tournament):
     return sorted(days)
 
 
-def sync_team_chat_members(conversation):
-    """Synchronize access from the current team roster plus chairperson oversight."""
+def sync_team_chat_members(conversation, tournament):
+    """Synchronize access from the roster that belonged to this team on this date."""
+    try:
+        zone = ZoneInfo(tournament.timezone)
+    except (ZoneInfoNotFoundError, ValueError):
+        zone = ZoneInfo("America/New_York")
+    day_start = timezone.make_aware(datetime.combine(conversation.context_date, time.min), zone)
+    day_end = day_start + timedelta(days=1)
+    historical_assignment = Q(
+        teamhistory__team=conversation.team_number,
+        teamhistory__start__lt=day_end,
+    ) & (Q(teamhistory__end__isnull=True) | Q(teamhistory__end__gte=day_start))
+    # A small compatibility fallback covers imported/legacy roster rows that
+    # predate TeamHistory tracking. Once a Ballkid has history, use the dated
+    # history exclusively so later team moves do not rewrite yesterday's chat.
+    no_history_fallback = Q(teamhistory__isnull=True, current_team=conversation.team_number)
     assigned_user_ids = set(
         Ballkid.objects.filter(
             is_active=True,
-            current_team=conversation.team_number,
             user__isnull=False,
             user__is_active=True,
-        ).exclude(user__groups__name="ticketing").values_list("user_id", flat=True).distinct()
+        ).filter(historical_assignment | no_history_fallback)
+        .exclude(user__groups__name="ticketing")
+        .values_list("user_id", flat=True).distinct()
     )
     chair_ids = set(
         User.objects.filter(
@@ -139,7 +154,7 @@ def sync_team_chats(tournament):
         if conversation.title != title:
             conversation.title = title
             conversation.save(update_fields=["title"])
-        sync_team_chat_members(conversation)
+        sync_team_chat_members(conversation, tournament)
 
 
 def team_conversation_for_user(conversation_id, user):
