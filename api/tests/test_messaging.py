@@ -8,7 +8,7 @@ from rest_framework import status
 from rest_framework.test import APIClient
 
 from api.management.commands.cleanup_direct_messages import Command as CleanupCommand
-from api.models.messaging import Conversation, ConversationParticipant, DirectMessage
+from api.models.messaging import Conversation, DirectMessage
 from api.models.schedule import Tournament
 
 
