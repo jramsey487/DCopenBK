@@ -116,7 +116,7 @@ export default function PostTourneyPage() {
       const blob = await response.blob();
       const url = window.URL.createObjectURL(blob);
       const link = document.createElement("a");
-      link.href = url; link.download = `dcopenbk-${year}-archive.zip`;
+      link.href = url; link.download = "dcopenbk-data.zip";
       document.body.appendChild(link); link.click(); link.remove();
       window.URL.revokeObjectURL(url);
       setNotice("Tournament records exported.");
@@ -250,7 +250,7 @@ export default function PostTourneyPage() {
         <Stack direction={{ xs: "column", sm: "row" }} justifyContent="space-between" alignItems={{ sm: "center" }}>
           <Box>
             <Typography variant="h6">Archive and export</Typography>
-            <Typography variant="body2" color="text.secondary">Export the tournament records when needed for your archive.</Typography>
+            <Typography variant="body2" color="text.secondary">Download the application's tournament data export when you need an offline archive (includes all years).</Typography>
           </Box>
           <LoadingButton loading={exporting} variant="outlined" onClick={exportData}>Export tournament records</LoadingButton>
         </Stack>
