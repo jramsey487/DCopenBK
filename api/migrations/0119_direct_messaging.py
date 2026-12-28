@@ -40,7 +40,7 @@ class Migration(migrations.Migration):
             ],
             options={
                 "constraints": [
-                    models.UniqueConstraint(fields=("conversation", "user"), name="unique_conversation_participant"),
+                    models.UniqueConstraint(fields=("conversation", "user"), name="dm_participant_unique"),
                 ],
                 "indexes": [
                     models.Index(fields=["user", "last_read_at"], name="dm_participant_user_read_idx"),
