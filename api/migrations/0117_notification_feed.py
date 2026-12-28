@@ -4,6 +4,50 @@ import django.db.models.deletion
 import django.utils.timezone
 
 
+
+def backfill_existing_feed_items(apps, schema_editor):
+    Banner = apps.get_model("api", "Banner")
+    Ballkid = apps.get_model("api", "Ballkid")
+    FeedItem = apps.get_model("api", "NotificationFeedItem")
+    Delivery = apps.get_model("api", "NotificationDelivery")
+
+    for banner in Banner.objects.all().iterator():
+        ballkids = Ballkid.objects.filter(is_active=True, user__isnull=False)
+        if banner.audience == "captains":
+            ballkids = ballkids.filter(is_captain=True) | ballkids.filter(is_chairperson=True)
+        elif banner.audience == "ballkid":
+            ballkids = ballkids.filter(pk=banner.ballkid_id) if banner.ballkid_id else ballkids.none()
+        elif banner.audience != "all":
+            continue
+        for user_id in ballkids.values_list("user_id", flat=True).distinct():
+            if user_id:
+                FeedItem.objects.get_or_create(
+                    user_id=user_id,
+                    source_key=f"banner:{banner.pk}",
+                    defaults={
+                        "kind": "banner",
+                        "title": "Announcement",
+                        "body": banner.message,
+                        "target_url": "/",
+                        "created_at": banner.timestamp or django.utils.timezone.now(),
+                    },
+                )
+
+    for delivery in Delivery.objects.filter(notification_type="announcement").iterator():
+        payload = delivery.payload or {}
+        FeedItem.objects.get_or_create(
+            user_id=delivery.user_id,
+            source_key=f"alert-delivery:{delivery.pk}",
+            defaults={
+                "kind": "alert",
+                "title": payload.get("title") or "DC Open Ballcrew",
+                "body": payload.get("body") or "",
+                "target_url": payload.get("url") or "/",
+                "created_at": delivery.sent_at or delivery.created_at,
+            },
+        )
+
+
 class Migration(migrations.Migration):
     dependencies = [
         migrations.swappable_dependency(settings.AUTH_USER_MODEL),
@@ -34,4 +78,5 @@ class Migration(migrations.Migration):
             model_name="notificationfeeditem",
             index=models.Index(fields=["user", "read_at", "-created_at"], name="feed_user_read_date_idx"),
         ),
+        migrations.RunPython(backfill_existing_feed_items, migrations.RunPython.noop),
     ]
