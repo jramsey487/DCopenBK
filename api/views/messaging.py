@@ -176,6 +176,7 @@ class MessagingStatusView(APIView):
         unread_count = 0
         if tournament:
             unread_count = ConversationMessage.objects.filter(
+                conversation__kind=Conversation.KIND_TEAM,
                 conversation__participants__user=request.user,
                 created_at__gt=F("conversation__participants__last_read_at"),
             ).exclude(sender=request.user).count()
