@@ -11,8 +11,10 @@ class NotificationFeedView(APIView):
     permission_classes = [IsAuthenticated]
 
     def get(self, request):
-        items = NotificationFeedItem.objects.filter(user=request.user).order_by("-created_at", "-id")[:100]
         unread_count = NotificationFeedItem.objects.filter(user=request.user, read_at__isnull=True).count()
+        if request.query_params.get("summary") == "1":
+            return Response({"unread_count": unread_count})
+        items = NotificationFeedItem.objects.filter(user=request.user).order_by("-created_at", "-id")[:100]
         return Response({
             "unread_count": unread_count,
             "items": [{
