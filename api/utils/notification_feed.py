@@ -1,27 +1,35 @@
+from django.contrib.auth.models import User
+from django.db.models import Q
 from django.utils import timezone
 
 from api.models.ballkid import Ballkid
 from api.models.notifications import NotificationFeedItem
 
 
-def _banner_recipients(banner):
-    ballkids = Ballkid.objects.filter(is_active=True, user__isnull=False)
-    if banner.audience == "captains":
-        ballkids = ballkids.filter(is_captain=True) | ballkids.filter(is_chairperson=True)
-    elif banner.audience == "ballkid":
-        ballkids = ballkids.filter(pk=banner.ballkid_id) if banner.ballkid_id else ballkids.none()
-    elif banner.audience != "all":
-        return []
-    return list({ballkid.user_id: ballkid.user for ballkid in ballkids.select_related("user") if ballkid.user_id}.values())
+def _audience_users(audience, ballkid_id=None):
+    users = User.objects.filter(is_active=True).exclude(groups__name="ticketing")
+    if audience == "captains":
+        users = users.filter(
+            Q(is_superuser=True)
+            | Q(groups__name__in=("captain", "chairperson"))
+            | Q(ballkid__is_captain=True)
+            | Q(ballkid__is_chairperson=True)
+        )
+    elif audience == "ballkid":
+        user_id = Ballkid.objects.filter(pk=ballkid_id).values_list("user_id", flat=True).first() if ballkid_id else None
+        users = users.filter(pk=user_id) if user_id else users.none()
+    elif audience != "all":
+        return User.objects.none()
+    return users.distinct()
 
 
 def publish_banner_to_feed(banner):
     """Mirror a dashboard banner into each intended recipient's timeline."""
-    users = _banner_recipients(banner)
+    users = _audience_users(banner.audience, banner.ballkid_id)
     source_key = f"banner:{banner.pk}"
-    recipient_ids = [user.pk for user in users]
+    recipient_ids = list(users.values_list("pk", flat=True))
     NotificationFeedItem.objects.filter(source_key=source_key).exclude(user_id__in=recipient_ids).delete()
-    for user in users:
+    for user in users.iterator():
         NotificationFeedItem.objects.update_or_create(
             user=user,
             source_key=source_key,
@@ -37,11 +45,7 @@ def publish_banner_to_feed(banner):
 
 def publish_alert_to_feed(audience, title, message, key):
     """Persist an in-app alert for its audience, independent of push preferences."""
-    ballkids = Ballkid.objects.filter(is_active=True, user__isnull=False).select_related("user")
-    if audience == "captains":
-        ballkids = ballkids.filter(is_captain=True) | ballkids.filter(is_chairperson=True)
-    users = {ballkid.user_id: ballkid.user for ballkid in ballkids if ballkid.user_id}
-    for user in users.values():
+    for user in _audience_users(audience).iterator():
         NotificationFeedItem.objects.get_or_create(
             user=user,
             source_key=f"alert:{key}",
