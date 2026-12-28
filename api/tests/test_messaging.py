@@ -130,3 +130,6 @@ class DirectMessagingTests(TestCase):
 
         self.assertFalse(DirectMessage.objects.filter(pk=expired.pk).exists())
         self.assertTrue(DirectMessage.objects.filter(pk=recent.pk).exists())
+        # Keep the conversation itself so the same DM thread can be reused
+        # in a future tournament season.
+        self.assertTrue(Conversation.objects.filter(pk=conversation.pk).exists())
