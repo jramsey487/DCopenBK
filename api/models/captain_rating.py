@@ -65,6 +65,7 @@ class CaptainFeedbackEmail(models.Model):
         Ballkid, on_delete=models.CASCADE, related_name="captain_feedback_emails"
     )
     rating_count = models.IntegerField(default=0)
+    rating_ids = models.JSONField(default=list, blank=True)
     sent_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
