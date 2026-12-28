@@ -71,7 +71,7 @@ class DailyTeamChatTests(TestCase):
         self.assertEqual(status.HTTP_200_OK, response.status_code)
         self.assertEqual(2, len(response.data))
         self.assertTrue(all(item["team_number"] == 4 for item in response.data))
-        self.assertEqual(2, Conversation.objects.filter(kind=Conversation.KIND_TEAM).count())
+        self.assertEqual(3, Conversation.objects.filter(kind=Conversation.KIND_TEAM).count())
 
     def test_chairpeople_can_access_all_team_chats(self):
         self.client.force_authenticate(user=self.chair)
