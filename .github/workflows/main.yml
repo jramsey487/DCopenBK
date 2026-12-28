@@ -60,19 +60,7 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
       - name: Install frontend dependencies
         working-directory: frontend
-        run: |
-          # The committed lockfile still contains the old CRA dependency tree.
-          # Rebuild it cleanly from package.json rather than asking npm to
-          # reconcile the stale lockfile (which crashes in npm 10.8.2).
-          rm -f package-lock.json
-          npx --yes --package=npm@12.2.0 npm install --package-lock-only
-          npx --yes --package=npm@12.2.0 npm ci
-      - name: Save regenerated frontend lockfile
-        uses: actions/upload-artifact@v4
-        with:
-          name: vite-frontend-package-lock
-          path: frontend/package-lock.json
-          if-no-files-found: error
+        run: npx --yes --package=npm@12.2.0 npm ci
       - name: Run frontend tests
         working-directory: frontend
         env:
