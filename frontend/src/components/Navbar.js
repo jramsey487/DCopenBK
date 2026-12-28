@@ -82,7 +82,6 @@ const chairpersonTabs = [
       { label: "Nightly Notes", url: "/nightly-brief" },
     ],
   },
-  { label: "Post-Tourney", url: "/post-tourney" },
   {
     label: "Ratings",
     url: "/ratings",
@@ -116,6 +115,7 @@ const chairpersonTabs = [
       { label: "Debug", url: "/debug" },
     ],
   },
+  { label: "Post-Tourney", url: "/post-tourney" },
 ];
 
 const ballkidAccountTab = {
