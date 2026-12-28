@@ -98,6 +98,24 @@ class DirectMessagingTests(TestCase):
         status_after = self.client.get(reverse("messaging-status"))
         self.assertEqual(0, status_after.data["unread_count"])
 
+    def test_conversation_inbox_includes_other_user_preview_and_unread_count(self):
+        started = self.start_conversation(self.bob)
+        conversation_id = started.data["id"]
+        self.client.post(
+            reverse("messaging-conversation-messages", kwargs={"conversation_id": conversation_id}),
+            {"body": "Inbox preview"},
+            format="json",
+        )
+
+        self.client.force_authenticate(user=self.bob)
+        response = self.client.get(reverse("messaging-conversations"))
+
+        self.assertEqual(status.HTTP_200_OK, response.status_code)
+        self.assertEqual(1, len(response.data))
+        self.assertEqual("Alice Able", response.data[0]["other_user"]["name"])
+        self.assertEqual("Inbox preview", response.data[0]["last_message"])
+        self.assertEqual(1, response.data[0]["unread_count"])
+
     def test_self_messages_are_rejected(self):
         response = self.start_conversation(self.alice)
         self.assertEqual(status.HTTP_400_BAD_REQUEST, response.status_code)
