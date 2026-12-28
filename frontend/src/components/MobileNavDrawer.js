@@ -198,7 +198,7 @@ function getNavSections(group, isSuperuser = false) {
   };
 
   if (isSuperuser || group === "chairperson") {
-    return [applicationsChairperson, list, teamsChairperson, schedule, daily, postTourney, ratingsChairperson, leaderboards, tickets, reference, adminTools];
+    return [applicationsChairperson, list, teamsChairperson, schedule, daily, ratingsChairperson, leaderboards, tickets, reference, adminTools, postTourney];
   }
 
   switch (group) {
