@@ -54,8 +54,9 @@ class PostTourneyTests(TestCase):
         self.assertIsNone(response.data["sent_at"])
         self.assertEqual(len(mail.outbox), 0)
 
-    @patch("api.views.post_tourney.EmailMultiAlternatives.send", return_value=1)
-    def test_send_uses_bcc_and_prevents_duplicate_send(self, send):
+    @patch("api.views.post_tourney.EmailMultiAlternatives")
+    def test_send_uses_bcc_and_prevents_duplicate_send(self, email_class):
+        email_class.return_value.send.return_value = 1
         PostTournamentEmail.objects.create(
             tournament=self.tournament, subject="Thanks", body="Thank you."
         )
@@ -65,10 +66,10 @@ class PostTourneyTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.data["sent_recipient_count"], 1)
         self.assertEqual(response.data["is_sent"], True)
-        self.assertEqual(send.call_args.kwargs["bcc"], ["volunteer@example.com"])
+        self.assertEqual(email_class.call_args.kwargs["bcc"], ["volunteer@example.com"])
 
         duplicate = self.client.post("/api/post-tourney", {
             "year": 2026, "action": "send", "confirm_send": True,
         }, format="json")
         self.assertEqual(duplicate.status_code, 409)
-        self.assertEqual(send.call_count, 1)
+        self.assertEqual(email_class.return_value.send.call_count, 1)
