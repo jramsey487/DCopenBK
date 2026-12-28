@@ -100,7 +100,7 @@ def sync_team_chat_members(conversation, tournament):
     historical_assignment = Q(
         teamhistory__team=conversation.team_number,
         teamhistory__start__lt=day_end,
-    ) & (Q(teamhistory__end__isnull=True) | Q(teamhistory__end__gte=day_start))
+    ) & (Q(teamhistory__end__isnull=True) | Q(teamhistory__end__gt=day_start))
     # A small compatibility fallback covers imported/legacy roster rows that
     # predate TeamHistory tracking. Once a Ballkid has history, use the dated
     # history exclusively so later team moves do not rewrite yesterday's chat.
