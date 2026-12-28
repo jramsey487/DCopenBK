@@ -14,7 +14,7 @@ from rest_framework.views import APIView
 from api.models.messaging import (
     Conversation,
     ConversationParticipant,
-    DirectMessage,
+    ConversationMessage,
 )
 from api.models.schedule import Tournament
 
@@ -88,7 +88,7 @@ class MessagingStatusView(APIView):
         available = tournament is not None
         unread_count = 0
         if available:
-            unread_count = DirectMessage.objects.filter(
+            unread_count = ConversationMessage.objects.filter(
                 conversation__participants__user=request.user,
                 created_at__gt=F("conversation__participants__last_read_at"),
             ).exclude(sender=request.user).count()
@@ -134,7 +134,7 @@ class MessagingConversationListView(APIView):
         if unavailable:
             return unavailable
 
-        last_message = DirectMessage.objects.filter(
+        last_message = ConversationMessage.objects.filter(
             conversation=OuterRef("pk")
         ).order_by("-created_at", "-pk")
         other_participants = ConversationParticipant.objects.exclude(
@@ -310,7 +310,7 @@ class MessagingConversationMessagesView(APIView):
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
-        message = DirectMessage.objects.create(
+        message = ConversationMessage.objects.create(
             conversation=conversation,
             sender=request.user,
             body=body,
