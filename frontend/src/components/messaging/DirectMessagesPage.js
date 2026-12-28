@@ -45,6 +45,7 @@ export default function DirectMessagesPage() {
   const [error, setError] = useState("");
   const messagesRef = useRef([]);
   const bottomRef = useRef(null);
+  const selectedId = selected?.id;
 
   const loadConversations = useCallback(async () => {
     const data = await api("/api/messaging/conversations");
@@ -101,7 +102,7 @@ export default function DirectMessagesPage() {
   }, [search, composing]);
 
   useEffect(() => {
-    if (!selected?.id || !status?.available) {
+    if (!selectedId || !status?.available) {
       setMessages([]);
       messagesRef.current = [];
       return undefined;
@@ -115,7 +116,7 @@ export default function DirectMessagesPage() {
         ? `?after=${encodeURIComponent(latest.created_at)}`
         : "";
       try {
-        const data = await api(`/api/messaging/conversations/${selected.id}/messages${query}`);
+        const data = await api(`/api/messaging/conversations/${selectedId}/messages${query}`);
         if (cancelled) return;
         if (initial) {
           messagesRef.current = data;
@@ -137,7 +138,7 @@ export default function DirectMessagesPage() {
       cancelled = true;
       window.clearInterval(timer);
     };
-  }, [selected?.id, status, loadConversations]);
+  }, [selectedId, status, loadConversations]);
 
   const startConversation = async (person) => {
     try {
