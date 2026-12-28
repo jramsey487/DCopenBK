@@ -44,14 +44,14 @@ export default function NotificationsPage() {
   }, [loadFeed]);
 
   const markAllRead = () => {
-    api("/api/notification-feed", { method: "PATCH", body: JSON.stringify({ all: true }) })
+    api("/api/notification-feed", { method: "PATCH", body: { all: true } })
       .then(loadFeed)
       .catch((err) => setError(err.message || "Could not update notifications."));
   };
 
   const openItem = (item) => {
     if (!item.read) {
-      api("/api/notification-feed", { method: "PATCH", body: JSON.stringify({ id: item.id }) })
+      api("/api/notification-feed", { method: "PATCH", body: { id: item.id } })
         .finally(loadFeed);
     }
     navigate(item.target_url || "/");
