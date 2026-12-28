@@ -170,6 +170,7 @@ class MessagingStatusView(APIView):
             "unread_count": unread_count,
             "retention_days": MESSAGE_RETENTION_DAYS,
             "mode": "team_chats",
+            "user_id": request.user.pk,
         })
 
 
