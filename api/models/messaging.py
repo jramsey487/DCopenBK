@@ -15,6 +15,8 @@ class Conversation(models.Model):
 
     kind = models.CharField(max_length=12, choices=KIND_CHOICES, default=KIND_DIRECT)
     title = models.CharField(max_length=120, blank=True, default="")
+    context_date = models.DateField(null=True, blank=True)
+    team_number = models.PositiveSmallIntegerField(null=True, blank=True)
     # Canonical sorted user IDs (for example, "12:48") enforce one DM thread
     # per pair. Group conversations leave this nullable field empty.
     direct_key = models.CharField(max_length=64, unique=True, null=True, blank=True)
@@ -31,6 +33,7 @@ class Conversation(models.Model):
     class Meta:
         indexes = [
             models.Index(fields=["kind", "-updated_at"], name="dm_conversation_updated_idx"),
+            models.Index(fields=["kind", "context_date", "team_number"], name="dm_team_context_idx"),
         ]
 
     def __str__(self):
