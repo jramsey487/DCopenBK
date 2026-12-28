@@ -8,7 +8,7 @@ from rest_framework import status
 from rest_framework.test import APIClient
 
 from api.management.commands.cleanup_direct_messages import Command as CleanupCommand
-from api.models.messaging import DirectConversation, DirectMessage
+from api.models.messaging import Conversation, ConversationParticipant, DirectMessage
 from api.models.schedule import Tournament
 
 
@@ -47,8 +47,9 @@ class DirectMessagingTests(TestCase):
         response = self.start_conversation(self.bob)
 
         self.assertEqual(status.HTTP_200_OK, response.status_code)
-        conversation = DirectConversation.objects.get()
-        self.assertEqual({conversation.user_one_id, conversation.user_two_id}, {self.alice.pk, self.bob.pk})
+        conversation = Conversation.objects.get()
+        participant_ids = set(conversation.participants.values_list("user_id", flat=True))
+        self.assertEqual(participant_ids, {self.alice.pk, self.bob.pk})
 
     def test_only_conversation_participants_can_read_messages(self):
         started = self.start_conversation(self.bob)
@@ -105,7 +106,7 @@ class DirectMessagingTests(TestCase):
 
     def test_expired_messages_are_permanently_deleted(self):
         started = self.start_conversation(self.bob)
-        conversation = DirectConversation.objects.get(pk=started.data["id"])
+        conversation = Conversation.objects.get(pk=started.data["id"])
         expired = DirectMessage.objects.create(
             conversation=conversation, sender=self.alice, body="Old message"
         )
