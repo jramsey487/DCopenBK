@@ -15,7 +15,7 @@ from rest_framework.views import APIView
 from api.models.ballkid import SeasonParticipation
 from api.models.post_tourney import PostTournamentEmail, PostTournamentChecklistItem
 from api.models.action_log import ActionLog
-from api.utils.captain_feedback_emails import post_tourney_feedback_status, send_post_tourney_feedback_async
+from api.utils.captain_feedback_emails import post_tourney_feedback_status, send_post_tourney_feedback_async, feedback_send_in_progress
 from api.models.schedule import Tournament
 from api.permissions import IsChairperson
 
@@ -255,6 +255,8 @@ class PostTourneyView(APIView):
             return Response(_payload(email), status=201)
 
         if action == "captain_feedback_send":
+            if feedback_send_in_progress():
+                return Response({"detail": "A captain feedback email is already being sent. Try again shortly."}, status=409)
             if request.data.get("confirm_send") is not True:
                 return Response({"detail": "Confirm the captain feedback recipients before sending."}, status=400)
             captain_ids = request.data.get("captain_ids")
