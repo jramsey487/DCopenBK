@@ -88,24 +88,19 @@ class MessagingStatusView(APIView):
     permission_classes = [IsAuthenticated]
 
     def get(self, request):
-        available = messaging_is_available()
+        tournament = active_messaging_tournament()
+        available = tournament is not None
         unread_count = 0
         if available:
-            conversations = DirectConversation.objects.filter(
-                Q(user_one=request.user) | Q(user_two=request.user)
-            )
-            # Count unread messages without exposing conversation contents.
-            for conversation in conversations:
-                read_at = (
-                    conversation.user_one_last_read_at
-                    if conversation.user_one_id == request.user.pk
-                    else conversation.user_two_last_read_at
-                )
-                unread_count += conversation.messages.filter(
-                    created_at__gt=read_at
-                ).exclude(sender=request.user).count()
+            unread_count = DirectMessage.objects.filter(
+                conversation__user_one=request.user,
+                created_at__gt=F("conversation__user_one_last_read_at"),
+            ).exclude(sender=request.user).count()
+            unread_count += DirectMessage.objects.filter(
+                conversation__user_two=request.user,
+                created_at__gt=F("conversation__user_two_last_read_at"),
+            ).exclude(sender=request.user).count()
 
-        tournament = active_messaging_tournament() if available else None
         return Response({
             "available": available,
             "tournament_year": tournament.year if tournament else None,
