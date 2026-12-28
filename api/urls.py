@@ -21,6 +21,7 @@ from api.views.morning_meeting import MorningMeetingView
 from api.views.self_checkout import UpdateMyCheckoutTime
 from api.views.wed_thu_roster import WedThuRosterView, MyWedThuAvailabilityView
 from api.views.post_tourney import PostTourneyView
+from api.views.messaging import (MessagingStatusView, MessagingPeopleView, MessagingConversationListView, MessagingConversationMessagesView)
 
 
 # Ballkid URLs
@@ -230,5 +231,9 @@ urlpatterns = (
         path("daily-crew-briefing", DailyCrewBriefingView.as_view(), name="daily-crew-briefing"),
         path("morning-meeting", MorningMeetingView.as_view(), name="morning-meeting"),
         path("post-tourney", PostTourneyView.as_view(), name="post-tourney"),
+        path("messaging/status", MessagingStatusView.as_view(), name="messaging-status"),
+        path("messaging/people", MessagingPeopleView.as_view(), name="messaging-people"),
+        path("messaging/conversations", MessagingConversationListView.as_view(), name="messaging-conversations"),
+        path("messaging/conversations/<int:conversation_id>/messages", MessagingConversationMessagesView.as_view(), name="messaging-conversation-messages"),
     ]
 )
