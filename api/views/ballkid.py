@@ -35,6 +35,7 @@ from api.utils.teams_generator import TeamsGenerator
 from api.views.rating import run_calibration_and_save_params
 from accounts.views import UpdateCaptainStatus
 from api.models.shift_group import ShiftGroup
+from api.utils.notification_feed import publish_banner_to_feed
 from api.utils.analytics_cache import (
     ensure_calibrated,
     refresh_checkin_analytics,
@@ -2010,6 +2011,7 @@ class UpdateBanner(APIView):
             banner.ballkid = ballkid
             banner.save()
 
+        publish_banner_to_feed(banner)
         logger.info(
             f"[UpdateBanner] Created banner {banner} given request {request.data}"
         )
@@ -2030,6 +2032,7 @@ class UpdateBanner(APIView):
             banner.ballkid = ballkid
 
         banner.save()
+        publish_banner_to_feed(banner)
 
         logger.info(
             f"[UpdateBanner] Banner updated {banner} given request {request.data}"
