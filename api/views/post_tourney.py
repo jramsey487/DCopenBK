@@ -33,6 +33,7 @@ def _recipients(year):
     rows = (
         SeasonParticipation.objects.filter(
             year=year,
+            source=SeasonParticipation.SOURCE_CHECKIN,
             ballkid__user__isnull=False,
         )
         .exclude(ballkid__user__email="")
