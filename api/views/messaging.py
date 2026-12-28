@@ -276,7 +276,7 @@ class MessagingConversationMessagesView(APIView):
                 )
             messages = messages.filter(created_at__gt=parsed_after)
         else:
-            messages = list(reversed(list(messages.order_by("-created_at", "-pk")[:100])))
+            messages = list(messages)
 
         return Response([
             {
