@@ -103,3 +103,31 @@ class TicketEmailDelivery(models.Model):
             models.Index(fields=["status", "available_at"], name="ticket_email_due_idx"),
             models.Index(fields=["status", "locked_until"], name="ticket_email_lock_idx"),
         ]
+
+class NotificationFeedItem(models.Model):
+    """Persistent in-app timeline item with per-user read state."""
+
+    KIND_BANNER = "banner"
+    KIND_ALERT = "alert"
+    KIND_SYSTEM = "system"
+    KIND_CHOICES = (
+        (KIND_BANNER, "Announcement / banner"),
+        (KIND_ALERT, "Alert"),
+        (KIND_SYSTEM, "System notification"),
+    )
+
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="notification_feed_items")
+    kind = models.CharField(max_length=16, choices=KIND_CHOICES, default=KIND_BANNER)
+    title = models.CharField(max_length=120, blank=True)
+    body = models.TextField()
+    target_url = models.CharField(max_length=255, blank=True, default="/")
+    source_key = models.CharField(max_length=140)
+    created_at = models.DateTimeField(default=timezone.now, db_index=True)
+    read_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["user", "source_key"], name="unique_feed_item_per_user_source")
+        ]
+        indexes = [models.Index(fields=["user", "read_at", "-created_at"], name="feed_user_read_date_idx")]
+        ordering = ["-created_at", "-id"]

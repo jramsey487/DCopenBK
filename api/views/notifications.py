@@ -8,6 +8,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from api.models.notifications import NotificationSettings, PushSubscription
+from api.utils.notification_feed import publish_alert_to_feed
 from api.permissions import IsChairperson
 from api.utils.push_notifications import (
     deliver_push,
@@ -186,6 +187,8 @@ class PushAnnouncementView(APIView):
 
         # Persist each recipient's notification before returning. A worker can
         # deliver the rows after this request or its Fly machine exits.
+        alert_key = uuid.uuid4().hex
         with transaction.atomic():
-            _send_announcement(audience, title, message, uuid.uuid4().hex)
+            _send_announcement(audience, title, message, alert_key)
+            publish_alert_to_feed(audience, title, message, alert_key)
         return Response({"queued": queued})

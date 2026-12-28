@@ -14,6 +14,7 @@ from api.views.live_scores import *
 from api.views.captain_rating import *
 from api.views.trivia import *
 from api.views.notifications import *
+from api.views.notification_feed import NotificationFeedView
 from api.views.action_log import *
 from api.views.season_rollover import *
 from api.views.daily_crew_briefing import DailyCrewBriefingView
@@ -75,6 +76,7 @@ notification_urls = [
     path("notification-settings", NotificationSettingsView.as_view(), name="notification-settings"),
     path("notification-subscribe", NotificationSubscribeView.as_view(), name="notification-subscribe"),
     path("push-announcement", PushAnnouncementView.as_view(), name="push-announcement"),
+    path("notification-feed", NotificationFeedView.as_view(), name="notification-feed"),
 ]
 
 live_score_urls = [

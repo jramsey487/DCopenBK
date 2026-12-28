@@ -6,7 +6,7 @@ import Menu from "@mui/material/Menu";
 import MenuItem from "@mui/material/MenuItem";
 import IconButton from "@mui/material/IconButton";
 import Badge from "@mui/material/Badge";
-import ChatBubbleOutlineIcon from "@mui/icons-material/ChatBubbleOutline";
+import NotificationsNoneOutlinedIcon from "@mui/icons-material/NotificationsNoneOutlined";
 
 import BallcrewLogo from "./BallcrewLogo";
 import MobileNavDrawer from "./MobileNavDrawer";
@@ -286,14 +286,14 @@ function DesktopNavbarItem({ tab, useIconButton, setToken }) {
   );
 }
 
-function MessagesHeaderButton({ unreadCount = 0 }) {
+function NotificationCenterHeaderButton({ unreadCount = 0 }) {
   return (
     <IconButton
       className="app-navbar-messages-btn"
       component={Link}
-      to="/messages"
-      aria-label={unreadCount ? `Messages, ${unreadCount} unread` : "Messages"}
-      title={unreadCount ? `Messages (${unreadCount} unread)` : "Messages"}
+      to="/notifications"
+      aria-label={unreadCount ? `Notifications and messages, ${unreadCount} unread` : "Notifications and messages"}
+      title={unreadCount ? `Notifications & Messages (${unreadCount} unread)` : "Notifications & Messages"}
       disableRipple
     >
       <Badge
@@ -303,7 +303,7 @@ function MessagesHeaderButton({ unreadCount = 0 }) {
         overlap="circular"
         invisible={!unreadCount}
       >
-        <ChatBubbleOutlineIcon />
+        <NotificationsNoneOutlinedIcon />
       </Badge>
     </IconButton>
   );
@@ -314,6 +314,7 @@ export default function Navbar({ isLoggedIn, setToken }) {
   const isSuperuser = getIsSuperuser();
   const isMobile = useIsMobile();
   const [messagingStatus, setMessagingStatus] = useState(null);
+  const [notificationStatus, setNotificationStatus] = useState({ unread_count: 0 });
 
   useEffect(() => {
     if (!isLoggedIn || group === "ticketing") {
@@ -324,6 +325,21 @@ export default function Navbar({ isLoggedIn, setToken }) {
     const refresh = () => api("/api/messaging/status")
       .then((data) => !cancelled && setMessagingStatus(data))
       .catch(() => !cancelled && setMessagingStatus(null));
+    refresh();
+    const timer = window.setInterval(refresh, 30000);
+    return () => { cancelled = true; window.clearInterval(timer); };
+  }, [isLoggedIn, group]);
+
+
+  useEffect(() => {
+    if (!isLoggedIn || group === "ticketing") {
+      setNotificationStatus({ unread_count: 0 });
+      return undefined;
+    }
+    let cancelled = false;
+    const refresh = () => api("/api/notification-feed?summary=1")
+      .then((data) => !cancelled && setNotificationStatus(data))
+      .catch(() => !cancelled && setNotificationStatus({ unread_count: 0 }));
     refresh();
     const timer = window.setInterval(refresh, 30000);
     return () => { cancelled = true; window.clearInterval(timer); };
@@ -385,8 +401,8 @@ export default function Navbar({ isLoggedIn, setToken }) {
         </div>
 
         <div className="app-navbar-right">
-          {isLoggedIn && messagingStatus?.available && group !== "ticketing" ? (
-            <MessagesHeaderButton unreadCount={Number(messagingStatus.unread_count || 0)} />
+          {isLoggedIn && group !== "ticketing" ? (
+            <NotificationCenterHeaderButton unreadCount={Number(notificationStatus.unread_count || 0) + Number(messagingStatus?.unread_count || 0)} />
           ) : null}
           {isLoggedIn ? (
             isMobile ? (

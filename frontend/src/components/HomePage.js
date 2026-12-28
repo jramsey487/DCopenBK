@@ -49,6 +49,7 @@ import AnnouncementsPage from "./settings/AnnouncementsPage";
 import DailyCrewBriefingPage from "./settings/DailyCrewBriefingPage";
 import PostTourneyPage from "./settings/PostTourneyPage";
 import DirectMessagesPage from "./messaging/DirectMessagesPage";
+import NotificationsPage from "./notifications/NotificationsPage";
 
 // -- Ballcrew application feature --
 import ApplicationPage from "./applications/ApplicationPage";
@@ -82,6 +83,7 @@ function chairpersonRoutes(isMobile, setToken) {
       <Route path="/database-query" element={<DatabaseQueryPage />} />
       <Route path="/feedback" element={<FeedbackPage />} />
       <Route path="/messages" element={<DirectMessagesPage />} />
+      <Route path="/notifications" element={<NotificationsPage />} />
       <Route path="/nightly-brief" element={<DailyCrewBriefingPage />} />
       <Route path="/post-tourney" element={<PostTourneyPage />} />
       <Route path="/daily-briefing" element={<DailyCrewBriefingPage />} />
@@ -149,6 +151,7 @@ function captainRoutes(setToken) {
       <Route path="/ballkid/:pk" element={<BallkidPageCaptain />} />
       <Route path="/feedback" element={<FeedbackPage />} />
       <Route path="/messages" element={<DirectMessagesPage />} />
+      <Route path="/notifications" element={<NotificationsPage />} />
       <Route path="/nightly-brief" element={<DailyCrewBriefingPage />} />
       <Route path="/daily-briefing" element={<DailyCrewBriefingPage />} />
       <Route path="/login" element={<LoginPage setToken={setToken} />} />
@@ -179,6 +182,7 @@ function ballkidRoutes(setToken) {
       <Route path="/ballkid/:pk" element={<BallkidPage />} />
       <Route path="/feedback" element={<FeedbackPage />} />
       <Route path="/messages" element={<DirectMessagesPage />} />
+      <Route path="/notifications" element={<NotificationsPage />} />
       <Route path="/login" element={<LoginPage setToken={setToken} />} />
       <Route path="/me" element={<MyProfile />} />
       <Route path="/schedule" element={<SchedulePage />} />
