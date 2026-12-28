@@ -10,7 +10,7 @@ from django.utils import timezone
 
 from api.models.ballkid import Ballkid, TeamHistory
 from api.models.notifications import NotificationDelivery, TicketEmailDelivery
-from api.models.messaging import DirectMessage
+from api.models.messaging import ConversationMessage
 from api.models.schedule import Schedule, Tournament
 from api.utils.notification_outbox import process_notification_outbox
 from api.utils.ticket_email_outbox import process_ticket_email_outbox
@@ -134,7 +134,7 @@ class Command(BaseCommand):
         last_cleanup = getattr(self, "_last_direct_message_cleanup", None)
         if last_cleanup is None or now - last_cleanup >= timedelta(days=1):
             cutoff = now - timedelta(days=365)
-            deleted, _ = DirectMessage.objects.filter(created_at__lt=cutoff).delete()
+            deleted, _ = ConversationMessage.objects.filter(created_at__lt=cutoff).delete()
             self._last_direct_message_cleanup = now
             if deleted:
                 logger.info("Deleted %s expired direct-message records.", deleted)
