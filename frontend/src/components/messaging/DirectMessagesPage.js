@@ -112,8 +112,8 @@ export default function DirectMessagesPage() {
     setMessages([]);
     const load = async (initial = false) => {
       const latest = messagesRef.current[messagesRef.current.length - 1];
-      const query = !initial && latest?.created_at
-        ? `?after=${encodeURIComponent(latest.created_at)}`
+      const query = !initial && latest?.id
+        ? `?after_id=${latest.id}`
         : "";
       try {
         const data = await api(`/api/messaging/conversations/${selectedId}/messages${query}`);
