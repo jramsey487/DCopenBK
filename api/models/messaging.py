@@ -55,7 +55,7 @@ class ConversationParticipant(models.Model):
         constraints = [
             models.UniqueConstraint(
                 fields=["conversation", "user"],
-                name="unique_conversation_participant",
+                name="dm_participant_unique",
             ),
         ]
         indexes = [
