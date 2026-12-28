@@ -145,7 +145,12 @@ function getNavSections(group, isSuperuser = false) {
       { label: "Nightly Notes", url: "/nightly-brief" },
     ],
   };
-  const postTourney = {\n    label: "Post-Tourney",\n    url: "/post-tourney",\n    Icon: () => <EmojiEventsOutlinedIcon sx={{ fontSize: 21, strokeWidth: 1.3, transform: "scale(0.9)" }} />,\n  };\n  const tickets = {
+  const postTourney = {
+    label: "Post-Tourney",
+    url: "/post-tourney",
+    Icon: () => <EmojiEventsOutlinedIcon sx={{ fontSize: 21, strokeWidth: 1.3, transform: "scale(0.9)" }} />,
+  };
+  const tickets = {
     label: "Tickets",
     url: "/tickets",
     Icon: NavIconTickets,
