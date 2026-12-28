@@ -84,7 +84,6 @@ function chairpersonRoutes(isMobile, setToken) {
       <Route path="/feedback" element={<FeedbackPage />} />
       <Route path="/messages" element={<DirectMessagesPage />} />
       <Route path="/notifications" element={<NotificationsPage />} />
-      <Route path="/notifications" element={<NotificationsPage />} />
       <Route path="/nightly-brief" element={<DailyCrewBriefingPage />} />
       <Route path="/post-tourney" element={<PostTourneyPage />} />
       <Route path="/daily-briefing" element={<DailyCrewBriefingPage />} />
