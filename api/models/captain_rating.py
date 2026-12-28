@@ -89,6 +89,7 @@ class CaptainFeedbackDelivery(models.Model):
     )
     rating_ids = models.JSONField(default=list, blank=True)
     rating_count = models.PositiveIntegerField(default=0)
+    delivery_key = models.CharField(max_length=64, unique=True)
     sent_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
