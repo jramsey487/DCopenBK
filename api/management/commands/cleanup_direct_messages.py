@@ -3,7 +3,7 @@ from datetime import timedelta
 from django.core.management.base import BaseCommand
 from django.utils import timezone
 
-from api.models.messaging import DirectMessage
+from api.models.messaging import ConversationMessage
 
 
 class Command(BaseCommand):
@@ -11,5 +11,5 @@ class Command(BaseCommand):
 
     def handle(self, *args, **options):
         cutoff = timezone.now() - timedelta(days=365)
-        deleted, _ = DirectMessage.objects.filter(created_at__lt=cutoff).delete()
+        deleted, _ = ConversationMessage.objects.filter(created_at__lt=cutoff).delete()
         self.stdout.write(self.style.SUCCESS(f"Deleted {deleted} expired direct-message records."))
