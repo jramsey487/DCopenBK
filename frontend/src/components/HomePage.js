@@ -148,6 +148,7 @@ function captainRoutes(setToken) {
       <Route path="/list" element={<BallkidList />} />
       <Route path="/ballkid/:pk" element={<BallkidPageCaptain />} />
       <Route path="/feedback" element={<FeedbackPage />} />
+      <Route path="/messages" element={<DirectMessagesPage />} />
       <Route path="/nightly-brief" element={<DailyCrewBriefingPage />} />
       <Route path="/daily-briefing" element={<DailyCrewBriefingPage />} />
       <Route path="/login" element={<LoginPage setToken={setToken} />} />
@@ -177,6 +178,7 @@ function ballkidRoutes(setToken) {
       <Route path="/list" element={<BallkidList />} />{" "}
       <Route path="/ballkid/:pk" element={<BallkidPage />} />
       <Route path="/feedback" element={<FeedbackPage />} />
+      <Route path="/messages" element={<DirectMessagesPage />} />
       <Route path="/login" element={<LoginPage setToken={setToken} />} />
       <Route path="/me" element={<MyProfile />} />
       <Route path="/schedule" element={<SchedulePage />} />
