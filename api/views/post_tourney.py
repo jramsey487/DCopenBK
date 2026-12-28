@@ -5,6 +5,7 @@ import logging
 from django.conf import settings
 from django.core.mail import EmailMultiAlternatives
 from django.db import transaction
+from django.db.models import Count
 from django.utils import timezone
 from datetime import datetime, timezone as dt_timezone
 from rest_framework.permissions import IsAuthenticated
@@ -120,7 +121,7 @@ def _activity_rollup(year):
     for row in rows:
         row["created_at"] = row["created_at"].isoformat()
     counts = {}
-    for row in notable.values("action").annotate(total=__import__("django.db.models", fromlist=["Count"]).Count("id")):
+    for row in notable.values("action").annotate(total=Count("id")):
         counts[row["action"]] = row["total"]
     return {"year": year, "total_notable_events": notable.count(), "counts": counts, "events": rows}
 
@@ -219,10 +220,9 @@ class PostTourneyView(APIView):
         email = _get_email(year)
         if email is None:
             return Response({"detail": "That tournament year was not found."}, status=404)
-        if email.sent_at:
-            return Response({"detail": "This tournament's thank-you email has already been sent."}, status=409)
-
         action = request.data.get("action")
+        if action in ("save", "send") and email.sent_at:
+            return Response({"detail": "This tournament's thank-you email has already been sent."}, status=409)
 
         if action == "checklist_update":
             item = PostTournamentChecklistItem.objects.filter(
