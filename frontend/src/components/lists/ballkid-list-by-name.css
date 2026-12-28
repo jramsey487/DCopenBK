@@ -266,3 +266,44 @@
   .ballkid-list-grid .ballkid-list-action-btn.MuiButton-root {
     width: 100%;
   }
+.ballkid-by-name-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  margin-top: 3px;
+}
+
+.ballkid-by-name-info__details {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  color: var(--bl-text2);
+  font-size: 0.8rem;
+  line-height: 1.4;
+}
+
+.ballkid-by-name-info__status {
+  font-weight: 700;
+}
+
+.ballkid-by-name-info__status.is-checked-in {
+  color: #16804a;
+}
+
+.ballkid-by-name-info__status.is-checked-out {
+  color: var(--bl-text2);
+}
+
+.ballkid-list-grid .ballkid-by-name-info__details {
+  gap: 3px 8px;
+  font-size: 0.75rem;
+}
+
+@media (max-width: 640px) {
+  .ballkid-by-name-info__details {
+    gap: 3px 8px;
+    font-size: 0.75rem;
+  }
+}
