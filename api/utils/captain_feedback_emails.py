@@ -301,7 +301,7 @@ def send_post_tourney_feedback(year, captain_ids=None):
                 skipped += 1
                 continue
             try:
-                subject = f"Your final crew feedback — Mubadala DC Open Ballcrew {year}"
+                subject = f"New crew feedback — Mubadala DC Open Ballcrew {year}"
                 html = render_to_string(
                     "email/tickets/captain_feedback.html",
                     build_context(captain, ratings, year, subject),
