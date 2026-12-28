@@ -307,3 +307,25 @@
     font-size: 0.75rem;
   }
 }
+
+
+/* Keep preferred position in the far-right action slot, like Check In/Out. */
+.ballkid-by-name-info__details {
+  width: 100%;
+}
+
+.ballkid-by-name-info__position {
+  margin-left: auto;
+  padding-left: 12px;
+  color: var(--bl-text1);
+  font-weight: 600;
+  white-space: nowrap;
+  text-align: right;
+}
+
+@media (max-width: 640px) {
+  .ballkid-by-name-info__position {
+    margin-left: 0;
+    padding-left: 0;
+  }
+}
