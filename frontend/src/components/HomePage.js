@@ -84,6 +84,7 @@ function chairpersonRoutes(isMobile, setToken) {
       <Route path="/feedback" element={<FeedbackPage />} />
       <Route path="/messages" element={<DirectMessagesPage />} />
       <Route path="/notifications" element={<NotificationsPage />} />
+      <Route path="/notifications" element={<NotificationsPage />} />
       <Route path="/nightly-brief" element={<DailyCrewBriefingPage />} />
       <Route path="/post-tourney" element={<PostTourneyPage />} />
       <Route path="/daily-briefing" element={<DailyCrewBriefingPage />} />
@@ -151,6 +152,7 @@ function captainRoutes(setToken) {
       <Route path="/ballkid/:pk" element={<BallkidPageCaptain />} />
       <Route path="/feedback" element={<FeedbackPage />} />
       <Route path="/messages" element={<DirectMessagesPage />} />
+      <Route path="/notifications" element={<NotificationsPage />} />
       <Route path="/nightly-brief" element={<DailyCrewBriefingPage />} />
       <Route path="/daily-briefing" element={<DailyCrewBriefingPage />} />
       <Route path="/login" element={<LoginPage setToken={setToken} />} />
@@ -181,6 +183,7 @@ function ballkidRoutes(setToken) {
       <Route path="/ballkid/:pk" element={<BallkidPage />} />
       <Route path="/feedback" element={<FeedbackPage />} />
       <Route path="/messages" element={<DirectMessagesPage />} />
+      <Route path="/notifications" element={<NotificationsPage />} />
       <Route path="/login" element={<LoginPage setToken={setToken} />} />
       <Route path="/me" element={<MyProfile />} />
       <Route path="/schedule" element={<SchedulePage />} />
