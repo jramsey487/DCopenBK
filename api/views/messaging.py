@@ -1,4 +1,3 @@
-from datetime import timedelta
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from django.contrib.auth import get_user_model
@@ -250,7 +249,7 @@ class MessagingConversationMessagesView(APIView):
         participant.last_read_at = timezone.now()
         participant.save(update_fields=["last_read_at"])
 
-        messages = conversation.messages.select_related("sender").order_by("created_at", "pk")
+        messages = conversation.messages.select_related("sender").prefetch_related("sender__ballkid", "sender__groups").order_by("created_at", "pk")
         after = request.query_params.get("after")
         if after:
             parsed_after = parse_datetime(after)
