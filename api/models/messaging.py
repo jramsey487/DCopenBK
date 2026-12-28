@@ -69,7 +69,7 @@ class ConversationParticipant(models.Model):
         return f"User {self.user_id} in conversation {self.conversation_id}"
 
 
-class DirectMessage(models.Model):
+class ConversationMessage(models.Model):
     conversation = models.ForeignKey(
         Conversation,
         on_delete=models.CASCADE,
@@ -78,7 +78,7 @@ class DirectMessage(models.Model):
     sender = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
-        related_name="sent_direct_messages",
+        related_name="sent_conversation_messages",
     )
     body = models.CharField(max_length=4000)
     created_at = models.DateTimeField(auto_now_add=True)
