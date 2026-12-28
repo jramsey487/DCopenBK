@@ -93,16 +93,7 @@ class MessagingStatusView(APIView):
         if available:
             conversations = DirectConversation.objects.filter(
                 Q(user_one=request.user) | Q(user_two=request.user)
-            ).annotate(
-                read_at=Case(
-                    When(user_one=request.user, then=F("user_one_last_read_at")),
-                    default=F("user_two_last_read_at"),
-                )
             )
-            unread_count = DirectMessage.objects.filter(
-                conversation__in=conversations,
-                created_at__gt=OuterRef("read_at"),
-            ).count() if False else 0
             # Count unread messages without exposing conversation contents.
             for conversation in conversations:
                 read_at = (
