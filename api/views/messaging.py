@@ -3,22 +3,19 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from django.contrib.auth import get_user_model
 from django.db import transaction
-from django.db.models import (
-    Case,
-    Count,
-    F,
-    OuterRef,
-    Q,
-    Subquery,
-    When,
-)
+from django.db.models import Count, F, OuterRef, Prefetch, Q, Subquery
 from django.utils import timezone
+from django.utils.dateparse import parse_datetime
 from rest_framework import status
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from api.models.messaging import DirectConversation, DirectMessage
+from api.models.messaging import (
+    Conversation,
+    ConversationParticipant,
+    DirectMessage,
+)
 from api.models.schedule import Tournament
 
 
@@ -48,12 +45,8 @@ def active_messaging_tournament(now=None):
     return None
 
 
-def messaging_is_available():
-    return active_messaging_tournament() is not None
-
-
 def season_required():
-    if not messaging_is_available():
+    if active_messaging_tournament() is None:
         return Response(
             {"detail": "Messaging is available only during the active tournament season."},
             status=status.HTTP_403_FORBIDDEN,
@@ -63,12 +56,13 @@ def season_required():
 
 def display_user(user):
     """Return a safe display identity without exposing email or account details."""
-    ballkid = user.ballkid.filter(is_active=True).first()
-    if ballkid:
+    ballkids = [ballkid for ballkid in user.ballkid.all() if ballkid.is_active]
+    if ballkids:
+        ballkid = ballkids[0]
         name = f"{ballkid.first_name} {ballkid.last_name}".strip()
     else:
         name = user.get_full_name().strip() or user.username
-    groups = set(user.groups.values_list("name", flat=True))
+    groups = {group.name for group in user.groups.all()}
     if user.is_superuser or "chairperson" in groups:
         role = "Chairperson"
     elif "captain" in groups:
@@ -78,9 +72,11 @@ def display_user(user):
     return {"id": user.pk, "name": name, "role": role}
 
 
-def conversation_for_user_or_404(conversation_id, user):
-    return DirectConversation.objects.filter(pk=conversation_id).filter(
-        Q(user_one=user) | Q(user_two=user)
+def conversation_for_user_or_none(conversation_id, user):
+    return Conversation.objects.filter(
+        pk=conversation_id,
+        kind=Conversation.KIND_DIRECT,
+        participants__user=user,
     ).first()
 
 
@@ -93,12 +89,8 @@ class MessagingStatusView(APIView):
         unread_count = 0
         if available:
             unread_count = DirectMessage.objects.filter(
-                conversation__user_one=request.user,
-                created_at__gt=F("conversation__user_one_last_read_at"),
-            ).exclude(sender=request.user).count()
-            unread_count += DirectMessage.objects.filter(
-                conversation__user_two=request.user,
-                created_at__gt=F("conversation__user_two_last_read_at"),
+                conversation__participants__user=request.user,
+                created_at__gt=F("conversation__participants__last_read_at"),
             ).exclude(sender=request.user).count()
 
         return Response({
@@ -128,7 +120,10 @@ class MessagingPeopleView(APIView):
                 | Q(ballkid__first_name__icontains=query)
                 | Q(ballkid__last_name__icontains=query)
             ).distinct()
-        return Response([display_user(user) for user in users.order_by("first_name", "last_name", "username")[:50]])
+        return Response([
+            display_user(user)
+            for user in users.order_by("first_name", "last_name", "username")[:50]
+        ])
 
 
 class MessagingConversationListView(APIView):
@@ -142,19 +137,21 @@ class MessagingConversationListView(APIView):
         last_message = DirectMessage.objects.filter(
             conversation=OuterRef("pk")
         ).order_by("-created_at", "-pk")
+        other_participants = ConversationParticipant.objects.exclude(
+            user=request.user
+        ).select_related("user").prefetch_related("user__ballkid", "user__groups")
         conversations = (
-            DirectConversation.objects.filter(
-                Q(user_one=request.user) | Q(user_two=request.user)
+            Conversation.objects.filter(
+                kind=Conversation.KIND_DIRECT,
+                participants__user=request.user,
             )
-            .select_related("user_one", "user_two")
+            .prefetch_related(
+                Prefetch("participants", queryset=other_participants)
+            )
             .annotate(
-                read_at=Case(
-                    When(user_one=request.user, then=F("user_one_last_read_at")),
-                    default=F("user_two_last_read_at"),
-                ),
                 unread_count=Count(
                     "messages",
-                    filter=Q(messages__created_at__gt=F("read_at"))
+                    filter=Q(messages__created_at__gt=F("participants__last_read_at"))
                     & ~Q(messages__sender=request.user),
                 ),
                 last_message_body=Subquery(last_message.values("body")[:1]),
@@ -166,10 +163,13 @@ class MessagingConversationListView(APIView):
 
         results = []
         for conversation in conversations:
-            other = conversation.other_user(request.user)
+            participants = list(conversation.participants.all())
+            if not participants:
+                continue
+            other_user = participants[0].user
             results.append({
                 "id": conversation.pk,
-                "other_user": display_user(other),
+                "other_user": display_user(other_user),
                 "last_message": conversation.last_message_body,
                 "last_message_at": conversation.last_message_at,
                 "last_message_sender_id": conversation.last_message_sender_id,
@@ -196,23 +196,36 @@ class MessagingConversationListView(APIView):
             )
         recipient = User.objects.filter(pk=recipient_id, is_active=True).exclude(
             groups__name="ticketing"
-        ).first()
+        ).prefetch_related("ballkid", "groups").first()
         if recipient is None:
             return Response(
                 {"detail": "That user is not available for messaging."},
                 status=status.HTTP_404_NOT_FOUND,
             )
 
-        first, second = sorted([request.user, recipient], key=lambda user: user.pk)
-        now = timezone.now()
-        conversation, _ = DirectConversation.objects.get_or_create(
-            user_one=first,
-            user_two=second,
+        first_id, second_id = sorted([request.user.pk, recipient.pk])
+        direct_key = f"{first_id}:{second_id}"
+        conversation, created = Conversation.objects.get_or_create(
+            direct_key=direct_key,
             defaults={
-                "user_one_last_read_at": now,
-                "user_two_last_read_at": now,
+                "kind": Conversation.KIND_DIRECT,
+                "created_by": request.user,
             },
         )
+        if created:
+            now = timezone.now()
+            ConversationParticipant.objects.bulk_create([
+                ConversationParticipant(
+                    conversation=conversation,
+                    user_id=first_id,
+                    last_read_at=now,
+                ),
+                ConversationParticipant(
+                    conversation=conversation,
+                    user_id=second_id,
+                    last_read_at=now,
+                ),
+            ])
         return Response({
             "id": conversation.pk,
             "other_user": display_user(recipient),
@@ -226,22 +239,33 @@ class MessagingConversationMessagesView(APIView):
         unavailable = season_required()
         if unavailable:
             return unavailable
-        conversation = conversation_for_user_or_404(conversation_id, request.user)
+        conversation = conversation_for_user_or_none(conversation_id, request.user)
         if conversation is None:
             return Response({"detail": "Conversation not found."}, status=status.HTTP_404_NOT_FOUND)
 
-        conversation.mark_read(request.user)
-        after = request.query_params.get("after")
+        participant = ConversationParticipant.objects.get(
+            conversation=conversation,
+            user=request.user,
+        )
+        participant.last_read_at = timezone.now()
+        participant.save(update_fields=["last_read_at"])
+
         messages = conversation.messages.select_related("sender").order_by("created_at", "pk")
+        after = request.query_params.get("after")
         if after:
-            from django.utils.dateparse import parse_datetime
             parsed_after = parse_datetime(after)
             if parsed_after is None:
-                return Response({"detail": "Invalid after timestamp."}, status=status.HTTP_400_BAD_REQUEST)
+                return Response(
+                    {"detail": "Invalid after timestamp."},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+            if timezone.is_naive(parsed_after):
+                parsed_after = timezone.make_aware(
+                    parsed_after, timezone.get_current_timezone()
+                )
             messages = messages.filter(created_at__gt=parsed_after)
         else:
-            messages = messages.order_by("-created_at", "-pk")[:100]
-            messages = list(reversed(list(messages)))
+            messages = list(reversed(list(messages.order_by("-created_at", "-pk")[:100])))
 
         return Response([
             {
@@ -259,7 +283,7 @@ class MessagingConversationMessagesView(APIView):
         unavailable = season_required()
         if unavailable:
             return unavailable
-        conversation = conversation_for_user_or_404(conversation_id, request.user)
+        conversation = conversation_for_user_or_none(conversation_id, request.user)
         if conversation is None:
             return Response({"detail": "Conversation not found."}, status=status.HTTP_404_NOT_FOUND)
 
@@ -280,7 +304,6 @@ class MessagingConversationMessagesView(APIView):
             sender=request.user,
             body=body,
         )
-        conversation.updated_at = message.created_at
         conversation.save(update_fields=["updated_at"])
         return Response({
             "id": message.pk,
