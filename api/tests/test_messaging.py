@@ -7,7 +7,7 @@ from django.utils import timezone
 from rest_framework import status
 from rest_framework.test import APIClient
 
-from api.management.commands.cleanup_conversation_messages import Command as CleanupCommand
+from api.management.commands.cleanup_direct_messages import Command as CleanupCommand
 from api.models.messaging import Conversation, ConversationMessage
 from api.models.schedule import Tournament
 
