@@ -34,5 +34,6 @@ class NotificationFeedView(APIView):
         now = timezone.now()
         if item_id:
             queryset = queryset.filter(pk=item_id)
+        updated = queryset.count()
         queryset.update(read_at=now)
-        return Response({"updated": queryset.count()})
+        return Response({"updated": updated})
