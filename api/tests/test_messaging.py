@@ -51,6 +51,15 @@ class DirectMessagingTests(TestCase):
         participant_ids = set(conversation.participants.values_list("user_id", flat=True))
         self.assertEqual(participant_ids, {self.alice.pk, self.bob.pk})
 
+    def test_starting_the_same_pair_in_reverse_reuses_the_existing_conversation(self):
+        first = self.start_conversation(self.bob)
+        self.client.force_authenticate(user=self.bob)
+        second = self.start_conversation(self.alice)
+
+        self.assertEqual(first.data["id"], second.data["id"])
+        self.assertEqual(1, Conversation.objects.count())
+        self.assertEqual(2, Conversation.objects.get().participants.count())
+
     def test_only_conversation_participants_can_read_messages(self):
         started = self.start_conversation(self.bob)
         conversation_id = started.data["id"]
