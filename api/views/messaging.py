@@ -253,8 +253,17 @@ class MessagingConversationMessagesView(APIView):
         participant.save(update_fields=["last_read_at"])
 
         messages = conversation.messages.select_related("sender").prefetch_related("sender__ballkid", "sender__groups").order_by("created_at", "pk")
+        after_id = request.query_params.get("after_id")
         after = request.query_params.get("after")
-        if after:
+        if after_id:
+            try:
+                messages = messages.filter(pk__gt=int(after_id))
+            except (TypeError, ValueError):
+                return Response(
+                    {"detail": "Invalid after_id."},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+        elif after:
             parsed_after = parse_datetime(after)
             if parsed_after is None:
                 return Response(
