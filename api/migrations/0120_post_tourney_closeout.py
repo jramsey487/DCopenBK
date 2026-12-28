@@ -60,6 +60,7 @@ class Migration(migrations.Migration):
                 ("year", models.IntegerField(db_index=True)),
                 ("rating_ids", models.JSONField(blank=True, default=list)),
                 ("rating_count", models.PositiveIntegerField(default=0)),
+                ("delivery_key", models.CharField(max_length=64, unique=True)),
                 ("sent_at", models.DateTimeField(auto_now_add=True)),
                 ("captain", models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name="captain_feedback_deliveries", to="api.ballkid")),
             ],
