@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from "react";
+import { Link as RouterLink } from "react-router-dom";
 import {
   Alert, Accordion, AccordionDetails, AccordionSummary, Box, Button,
   Checkbox, Chip, Divider, MenuItem, Paper, Stack, TextField, Typography,
@@ -252,7 +253,7 @@ export default function PostTourneyPage() {
             <Typography variant="h6">Archive and export</Typography>
             <Typography variant="body2" color="text.secondary">Download the application's tournament data export when you need an offline archive (includes all years).</Typography>
           </Box>
-          <LoadingButton loading={exporting} variant="outlined" onClick={exportData}>Export tournament records</LoadingButton>
+          <Stack direction={{ xs: "column", sm: "row" }} spacing={1}><Button component={RouterLink} to="/season-rollover" variant="outlined">Open archive tools</Button><LoadingButton loading={exporting} variant="contained" onClick={exportData}>Export all tournament data</LoadingButton></Stack>
         </Stack>
       </Paper>
 
