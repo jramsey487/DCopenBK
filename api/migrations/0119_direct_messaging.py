@@ -51,13 +51,13 @@ class Migration(migrations.Migration):
             },
         ),
         migrations.CreateModel(
-            name="DirectMessage",
+            name="ConversationMessage",
             fields=[
                 ("id", models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name="ID")),
                 ("body", models.CharField(max_length=4000)),
                 ("created_at", models.DateTimeField(auto_now_add=True)),
                 ("conversation", models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name="messages", to="api.conversation")),
-                ("sender", models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name="sent_direct_messages", to=settings.AUTH_USER_MODEL)),
+                ("sender", models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name="sent_conversation_messages", to=settings.AUTH_USER_MODEL)),
             ],
             options={
                 "ordering": ["created_at", "pk"],
