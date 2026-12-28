@@ -6,6 +6,7 @@ import MenuIcon from "@mui/icons-material/Menu";
 import EmojiEventsOutlinedIcon from "@mui/icons-material/EmojiEventsOutlined";
 import BugReportOutlinedIcon from "@mui/icons-material/BugReportOutlined";
 import FeedbackOutlinedIcon from "@mui/icons-material/FeedbackOutlined";
+import ChatBubbleOutlineIcon from "@mui/icons-material/ChatBubbleOutline";
 
 import { getLocalStorage } from "./Utils";
 import { removeDeviceSubscriptionOnLogout } from "./pushLogout";
@@ -244,7 +245,7 @@ function getAccountItems(group, isSuperuser = false) {
   return base;
 }
 
-export default function MobileNavDrawer({ group, isSuperuser = false, setToken }) {
+export default function MobileNavDrawer({ group, isSuperuser = false, setToken, messagingStatus }) {
   const [open, setOpen] = useState(false);
   const [ballkid, setBallkid] = useState(null);
   const [openSections, setOpenSections] = useState({});
@@ -328,10 +329,20 @@ export default function MobileNavDrawer({ group, isSuperuser = false, setToken }
     };
   }, [open]);
 
-  const navSections = useMemo(
-    () => getNavSections(group, isSuperuser),
-    [group, isSuperuser]
-  );
+  const navSections = useMemo(() => {
+    const sections = getNavSections(group, isSuperuser);
+    if (messagingStatus?.available && group !== "ticketing") {
+      const unread = Number(messagingStatus.unread_count || 0);
+      const messagesItem = {
+        label: unread ? `Messages (${unread})` : "Messages",
+        url: "/messages",
+        Icon: ChatBubbleOutlineIcon,
+      };
+      const scheduleIndex = sections.findIndex((section) => section.label === "Schedule");
+      sections.splice(scheduleIndex >= 0 ? scheduleIndex + 1 : 0, 0, messagesItem);
+    }
+    return sections;
+  }, [group, isSuperuser, messagingStatus]);
   const accountItems = useMemo(
     () => getAccountItems(group, isSuperuser),
     [group, isSuperuser]

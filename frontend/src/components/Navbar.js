@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 
 import Button from "@mui/material/Button";
@@ -10,7 +10,7 @@ import BallcrewLogo from "./BallcrewLogo";
 import MobileNavDrawer from "./MobileNavDrawer";
 import { getLocalStorage, getIsSuperuser, useIsMobile } from "./Utils";
 import { removeDeviceSubscriptionOnLogout } from "./pushLogout";
-import { clearApiCache } from "./api";
+import { api, clearApiCache } from "./api";
 import "./navbar.css";
 
 const ballkidTabs = [
@@ -288,6 +288,21 @@ export default function Navbar({ isLoggedIn, setToken }) {
   const group = getLocalStorage("group");
   const isSuperuser = getIsSuperuser();
   const isMobile = useIsMobile();
+  const [messagingStatus, setMessagingStatus] = useState(null);
+
+  useEffect(() => {
+    if (!isLoggedIn || group === "ticketing") {
+      setMessagingStatus(null);
+      return undefined;
+    }
+    let cancelled = false;
+    const refresh = () => api("/api/messaging/status")
+      .then((data) => !cancelled && setMessagingStatus(data))
+      .catch(() => !cancelled && setMessagingStatus(null));
+    refresh();
+    const timer = window.setInterval(refresh, 30000);
+    return () => { cancelled = true; window.clearInterval(timer); };
+  }, [isLoggedIn, group]);
 
   var accountTab = {};
   var tabs = [];
@@ -313,6 +328,11 @@ export default function Navbar({ isLoggedIn, setToken }) {
       break;
     default:
       break;
+  }
+
+  if (messagingStatus?.available && group !== "ticketing") {
+    const unread = Number(messagingStatus.unread_count || 0);
+    tabs = [...tabs, { label: unread ? `Messages (${unread})` : "Messages", url: "/messages" }];
   }
 
   const homeUrl = !isLoggedIn
@@ -350,6 +370,7 @@ export default function Navbar({ isLoggedIn, setToken }) {
                 group={group}
                 isSuperuser={isSuperuser}
                 setToken={setToken}
+                messagingStatus={messagingStatus}
               />
             ) : (
               <DesktopNavbarItem
