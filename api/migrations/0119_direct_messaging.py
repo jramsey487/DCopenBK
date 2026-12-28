@@ -13,24 +13,37 @@ class Migration(migrations.Migration):
 
     operations = [
         migrations.CreateModel(
-            name="DirectConversation",
+            name="Conversation",
             fields=[
                 ("id", models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name="ID")),
-                ("user_one_last_read_at", models.DateTimeField(default=django.utils.timezone.now)),
-                ("user_two_last_read_at", models.DateTimeField(default=django.utils.timezone.now)),
+                ("kind", models.CharField(choices=[("direct", "Direct message"), ("team", "Team chat")], default="direct", max_length=12)),
+                ("title", models.CharField(blank=True, default="", max_length=120)),
+                ("direct_key", models.CharField(blank=True, max_length=64, null=True, unique=True)),
                 ("created_at", models.DateTimeField(auto_now_add=True)),
                 ("updated_at", models.DateTimeField(auto_now=True)),
-                ("user_one", models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name="direct_conversations_one", to=settings.AUTH_USER_MODEL)),
-                ("user_two", models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name="direct_conversations_two", to=settings.AUTH_USER_MODEL)),
+                ("created_by", models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.SET_NULL, related_name="created_conversations", to=settings.AUTH_USER_MODEL)),
+            ],
+            options={
+                "indexes": [
+                    models.Index(fields=["kind", "-updated_at"], name="dm_conversation_updated_idx"),
+                ],
+            },
+        ),
+        migrations.CreateModel(
+            name="ConversationParticipant",
+            fields=[
+                ("id", models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name="ID")),
+                ("last_read_at", models.DateTimeField(default=django.utils.timezone.now)),
+                ("joined_at", models.DateTimeField(auto_now_add=True)),
+                ("conversation", models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name="participants", to="api.conversation")),
+                ("user", models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name="conversation_memberships", to=settings.AUTH_USER_MODEL)),
             ],
             options={
                 "constraints": [
-                    models.UniqueConstraint(fields=("user_one", "user_two"), name="unique_direct_conversation_pair"),
-                    models.CheckConstraint(condition=models.Q(("user_one__lt", models.F("user_two"))), name="direct_conversation_users_ordered"),
+                    models.UniqueConstraint(fields=("conversation", "user"), name="unique_conversation_participant"),
                 ],
                 "indexes": [
-                    models.Index(fields=["user_one", "-updated_at"], name="dm_user_one_updated_idx"),
-                    models.Index(fields=["user_two", "-updated_at"], name="dm_user_two_updated_idx"),
+                    models.Index(fields=["user", "last_read_at"], name="dm_participant_user_read_idx"),
                 ],
             },
         ),
@@ -40,7 +53,7 @@ class Migration(migrations.Migration):
                 ("id", models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name="ID")),
                 ("body", models.CharField(max_length=4000)),
                 ("created_at", models.DateTimeField(auto_now_add=True)),
-                ("conversation", models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name="messages", to="api.directconversation")),
+                ("conversation", models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name="messages", to="api.conversation")),
                 ("sender", models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name="sent_direct_messages", to=settings.AUTH_USER_MODEL)),
             ],
             options={
