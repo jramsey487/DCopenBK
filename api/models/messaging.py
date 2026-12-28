@@ -1,5 +1,6 @@
 from django.conf import settings
 from django.db import models
+from django.db.models import Q
 from django.utils import timezone
 
 
@@ -31,6 +32,13 @@ class Conversation(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["context_date", "team_number"],
+                condition=Q(kind="team"),
+                name="dm_team_day_unique",
+            ),
+        ]
         indexes = [
             models.Index(fields=["kind", "-updated_at"], name="dm_conversation_updated_idx"),
             models.Index(fields=["kind", "context_date", "team_number"], name="dm_team_context_idx"),

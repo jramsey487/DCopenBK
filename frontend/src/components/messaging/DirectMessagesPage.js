@@ -3,20 +3,17 @@ import {
   Alert,
   Avatar,
   Box,
-  Button,
   CircularProgress,
   Divider,
   IconButton,
-  InputAdornment,
   Paper,
   Stack,
   TextField,
   Typography,
 } from "@mui/material";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
-import AddIcon from "@mui/icons-material/Add";
-import SearchIcon from "@mui/icons-material/Search";
 import SendIcon from "@mui/icons-material/Send";
+import GroupsOutlinedIcon from "@mui/icons-material/GroupsOutlined";
 import ChatBubbleOutlineIcon from "@mui/icons-material/ChatBubbleOutline";
 import { api } from "../api";
 import "./direct-messages.css";
@@ -31,14 +28,17 @@ function formatMessageTime(value) {
   return date.toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
 }
 
+function formatChannelDate(value) {
+  if (!value) return "";
+  const date = new Date(`${value}T12:00:00`);
+  return date.toLocaleDateString([], { weekday: "long", month: "long", day: "numeric" });
+}
+
 export default function DirectMessagesPage() {
   const [status, setStatus] = useState(null);
-  const [conversations, setConversations] = useState([]);
+  const [channels, setChannels] = useState([]);
   const [selected, setSelected] = useState(null);
   const [messages, setMessages] = useState([]);
-  const [people, setPeople] = useState([]);
-  const [search, setSearch] = useState("");
-  const [composing, setComposing] = useState(false);
   const [draft, setDraft] = useState("");
   const [loading, setLoading] = useState(true);
   const [sending, setSending] = useState(false);
@@ -47,9 +47,9 @@ export default function DirectMessagesPage() {
   const bottomRef = useRef(null);
   const selectedId = selected?.id;
 
-  const loadConversations = useCallback(async () => {
+  const loadChannels = useCallback(async () => {
     const data = await api("/api/messaging/conversations");
-    setConversations(data);
+    setChannels(data);
     return data;
   }, []);
 
@@ -58,9 +58,6 @@ export default function DirectMessagesPage() {
     api("/api/messaging/status")
       .then((data) => {
         if (!cancelled) setStatus(data);
-        if (!data.available && !cancelled) {
-          setError("Direct messaging is available only during the active tournament season.");
-        }
       })
       .catch((e) => !cancelled && setError(e.message))
       .finally(() => !cancelled && setLoading(false));
@@ -70,36 +67,19 @@ export default function DirectMessagesPage() {
   useEffect(() => {
     if (!status?.available) return undefined;
     let cancelled = false;
-    const refresh = () => loadConversations().catch((e) => !cancelled && setError(e.message));
+    const refresh = () => loadChannels().catch((e) => !cancelled && setError(e.message));
     refresh();
     const timer = window.setInterval(refresh, 10000);
     return () => {
       cancelled = true;
       window.clearInterval(timer);
     };
-  }, [status, loadConversations]);
+  }, [status, loadChannels]);
 
   useEffect(() => {
     messagesRef.current = messages;
     bottomRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
   }, [messages]);
-
-  useEffect(() => {
-    if (!search.trim() || !composing) {
-      setPeople([]);
-      return undefined;
-    }
-    let cancelled = false;
-    const timer = window.setTimeout(() => {
-      api(`/api/messaging/people?q=${encodeURIComponent(search.trim())}`)
-        .then((data) => !cancelled && setPeople(data))
-        .catch((e) => !cancelled && setError(e.message));
-    }, 250);
-    return () => {
-      cancelled = true;
-      window.clearTimeout(timer);
-    };
-  }, [search, composing]);
 
   useEffect(() => {
     if (!selectedId || !status?.available) {
@@ -112,9 +92,7 @@ export default function DirectMessagesPage() {
     setMessages([]);
     const load = async (initial = false) => {
       const latest = messagesRef.current[messagesRef.current.length - 1];
-      const query = !initial && latest?.id
-        ? `?after_id=${latest.id}`
-        : "";
+      const query = !initial && latest?.id ? `?after_id=${latest.id}` : "";
       try {
         const data = await api(`/api/messaging/conversations/${selectedId}/messages${query}`);
         if (cancelled) return;
@@ -127,7 +105,7 @@ export default function DirectMessagesPage() {
           messagesRef.current = merged;
           setMessages(merged);
         }
-        loadConversations().catch(() => {});
+        loadChannels().catch(() => {});
       } catch (e) {
         if (!cancelled) setError(e.message);
       }
@@ -138,24 +116,7 @@ export default function DirectMessagesPage() {
       cancelled = true;
       window.clearInterval(timer);
     };
-  }, [selectedId, status, loadConversations]);
-
-  const startConversation = async (person) => {
-    try {
-      const conversation = await api("/api/messaging/conversations", {
-        method: "POST",
-        body: { recipient_id: person.id },
-      });
-      await loadConversations();
-      setSelected({ id: conversation.id, other_user: conversation.other_user });
-      setComposing(false);
-      setSearch("");
-      setPeople([]);
-      setError("");
-    } catch (e) {
-      setError(e.message);
-    }
-  };
+  }, [selectedId, status, loadChannels]);
 
   const sendMessage = async (event) => {
     event.preventDefault();
@@ -170,7 +131,7 @@ export default function DirectMessagesPage() {
       messagesRef.current = [...messagesRef.current, message];
       setMessages(messagesRef.current);
       setDraft("");
-      loadConversations().catch(() => {});
+      loadChannels().catch(() => {});
     } catch (e) {
       setError(e.message);
     } finally {
@@ -185,7 +146,7 @@ export default function DirectMessagesPage() {
   if (!status?.available) {
     return (
       <Box className="dm-page">
-        <Alert severity="info">Direct messaging is available during the tournament dates configured in Tournament Settings.</Alert>
+        <Alert severity="info">Team chats are available during the tournament dates configured in Tournament Settings.</Alert>
       </Box>
     );
   }
@@ -194,105 +155,81 @@ export default function DirectMessagesPage() {
     <Box className="dm-page">
       <Box className="dm-heading">
         <Box>
-          <Typography variant="h5" fontWeight={700}>Messages</Typography>
-          <Typography variant="body2" color="text.secondary">Private conversations with the ballcrew</Typography>
+          <Typography variant="h5" fontWeight={700}>Team Chats</Typography>
+          <Typography variant="body2" color="text.secondary">Daily conversations for your assigned teams</Typography>
         </Box>
-        <Button startIcon={<AddIcon />} variant="contained" onClick={() => { setComposing(true); setSelected(null); setSearch(""); }}>
-          New message
-        </Button>
       </Box>
       {error ? <Alert severity="error" onClose={() => setError("")} sx={{ mb: 1.5 }}>{error}</Alert> : null}
+      <Alert severity="info" sx={{ mb: 1.5 }}>
+        Chats are limited to assigned team members and chairpeople. Keep messages related to tournament operations; do not share personal contact information.
+      </Alert>
       <Paper elevation={0} className={`dm-shell${selected ? " has-selection" : ""}`}>
         <Box className="dm-sidebar">
-          {composing ? (
-            <Box className="dm-search-panel">
-              <Stack direction="row" alignItems="center" justifyContent="space-between" mb={1.5}>
-                <Typography fontWeight={700}>New message</Typography>
-                <Button size="small" onClick={() => { setComposing(false); setSearch(""); }}>Cancel</Button>
-              </Stack>
-              <TextField
-                autoFocus
-                fullWidth
-                size="small"
-                placeholder="Find a ballcrew member"
-                value={search}
-                onChange={(event) => setSearch(event.target.value)}
-                InputProps={{ startAdornment: <InputAdornment position="start"><SearchIcon fontSize="small" /></InputAdornment> }}
-              />
-              <Box className="dm-conversation-list">
-                {people.map((person) => (
-                  <button key={person.id} type="button" className="dm-person-option" onClick={() => startConversation(person)}>
-                    <Avatar>{initials(person.name)}</Avatar>
-                    <Box minWidth={0} textAlign="left">
-                      <Typography fontWeight={600} noWrap>{person.name}</Typography>
-                      <Typography variant="caption" color="text.secondary">{person.role}</Typography>
-                    </Box>
-                  </button>
-                ))}
-                {search.trim() && people.length === 0 ? <Typography color="text.secondary" variant="body2" p={2}>No matching members.</Typography> : null}
+          <Box className="dm-sidebar-title">
+            <Typography fontWeight={700}>Your daily teams</Typography>
+            <Typography variant="caption" color="text.secondary">{channels.length}</Typography>
+          </Box>
+          <Box className="dm-conversation-list">
+            {channels.map((channel) => (
+              <button
+                key={channel.id}
+                type="button"
+                className={`dm-conversation-option${selected?.id === channel.id ? " selected" : ""}`}
+                onClick={() => { setSelected(channel); setError(""); }}
+              >
+                <Avatar><GroupsOutlinedIcon /></Avatar>
+                <Box minWidth={0} flex={1}>
+                  <Stack direction="row" alignItems="center" justifyContent="space-between" gap={1}>
+                    <Typography fontWeight={600} noWrap>{channel.title}</Typography>
+                    {channel.unread_count > 0 ? <span className="dm-unread">{channel.unread_count}</span> : null}
+                  </Stack>
+                  <Typography variant="caption" color="text.secondary" display="block">
+                    {channel.participants_count} members · {formatChannelDate(channel.context_date)}
+                  </Typography>
+                  <Typography variant="body2" color="text.secondary" noWrap>
+                    {channel.last_message || "No messages yet"}
+                  </Typography>
+                </Box>
+              </button>
+            ))}
+            {channels.length === 0 ? (
+              <Box className="dm-empty-list">
+                <GroupsOutlinedIcon color="disabled" />
+                <Typography variant="body2" color="text.secondary">You are not assigned to a team chat yet.</Typography>
               </Box>
-            </Box>
-          ) : (
-            <>
-              <Box className="dm-sidebar-title">
-                <Typography fontWeight={700}>Conversations</Typography>
-                <Typography variant="caption" color="text.secondary">{conversations.length}</Typography>
-              </Box>
-              <Box className="dm-conversation-list">
-                {conversations.map((conversation) => (
-                  <button
-                    key={conversation.id}
-                    type="button"
-                    className={`dm-conversation-option${selected?.id === conversation.id ? " selected" : ""}`}
-                    onClick={() => { setSelected(conversation); setError(""); }}
-                  >
-                    <Avatar>{initials(conversation.other_user.name)}</Avatar>
-                    <Box minWidth={0} flex={1}>
-                      <Stack direction="row" alignItems="center" justifyContent="space-between" gap={1}>
-                        <Typography fontWeight={600} noWrap>{conversation.other_user.name}</Typography>
-                        <Typography variant="caption" color="text.secondary" whiteSpace="nowrap">{formatMessageTime(conversation.last_message_at)}</Typography>
-                      </Stack>
-                      <Stack direction="row" alignItems="center" justifyContent="space-between" gap={1}>
-                        <Typography variant="body2" color="text.secondary" noWrap>{conversation.last_message || "Start the conversation"}</Typography>
-                        {conversation.unread_count > 0 ? <span className="dm-unread">{conversation.unread_count}</span> : null}
-                      </Stack>
-                    </Box>
-                  </button>
-                ))}
-                {conversations.length === 0 ? (
-                  <Box className="dm-empty-list">
-                    <ChatBubbleOutlineIcon color="disabled" />
-                    <Typography variant="body2" color="text.secondary">No conversations yet.</Typography>
-                    <Button size="small" onClick={() => setComposing(true)}>Start a message</Button>
-                  </Box>
-                ) : null}
-              </Box>
-            </>
-          )}
+            ) : null}
+          </Box>
         </Box>
         <Divider orientation="vertical" flexItem />
         <Box className="dm-thread">
           {selected ? (
             <>
               <Box className="dm-thread-header">
-                <IconButton className="dm-back-button" onClick={() => setSelected(null)} aria-label="Back to conversations"><ArrowBackIcon /></IconButton>
-                <Avatar>{initials(selected.other_user.name)}</Avatar>
+                <IconButton className="dm-back-button" onClick={() => setSelected(null)} aria-label="Back to team chats"><ArrowBackIcon /></IconButton>
+                <Avatar><GroupsOutlinedIcon /></Avatar>
                 <Box minWidth={0}>
-                  <Typography fontWeight={700} noWrap>{selected.other_user.name}</Typography>
-                  <Typography variant="caption" color="text.secondary">{selected.other_user.role}</Typography>
+                  <Typography fontWeight={700} noWrap>{selected.title}</Typography>
+                  <Typography variant="caption" color="text.secondary">
+                    {selected.participants_count} assigned members · {formatChannelDate(selected.context_date)}
+                  </Typography>
                 </Box>
               </Box>
               <Divider />
               <Box className="dm-message-list">
                 {messages.length === 0 ? (
                   <Box className="dm-thread-empty">
-                    <Typography color="text.secondary" variant="body2">No messages yet. Say hello!</Typography>
+                    <Typography color="text.secondary" variant="body2">No messages in this team chat yet.</Typography>
                   </Box>
                 ) : messages.map((message) => {
-                  const mine = message.sender_id !== selected.other_user.id;
+                  const mine = message.sender_id === status?.user_id;
                   return (
                     <Box key={message.id} className={`dm-message-row${mine ? " mine" : ""}`}>
                       <Box className="dm-message-bubble">
+                        {!mine ? (
+                          <Typography variant="caption" fontWeight={700} display="block" sx={{ mb: 0.4 }}>
+                            {message.sender_name}{message.sender_role ? ` · ${message.sender_role}` : ""}
+                          </Typography>
+                        ) : null}
                         <Typography variant="body2" sx={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{message.body}</Typography>
                         <Typography className="dm-message-time" component="div">{formatMessageTime(message.created_at)}</Typography>
                       </Box>
@@ -308,22 +245,22 @@ export default function DirectMessagesPage() {
                   size="small"
                   multiline
                   maxRows={4}
-                  placeholder="Write a message…"
+                  placeholder="Write to your team…"
                   value={draft}
                   onChange={(event) => setDraft(event.target.value.slice(0, 4000))}
                   inputProps={{ maxLength: 4000 }}
                 />
-                <IconButton type="submit" color="primary" disabled={!draft.trim() || sending} aria-label="Send message">
+                <IconButton type="submit" color="primary" disabled={!draft.trim() || sending} aria-label="Send team message">
                   {sending ? <CircularProgress size={20} /> : <SendIcon />}
                 </IconButton>
               </Box>
-              <Typography className="dm-retention-note">Messages are automatically deleted after one year.</Typography>
+              <Typography className="dm-retention-note">This daily chat remains available through the end of the tournament. Messages are retained for one year.</Typography>
             </>
           ) : (
             <Box className="dm-thread-empty dm-welcome">
               <ChatBubbleOutlineIcon sx={{ fontSize: 42 }} color="disabled" />
-              <Typography fontWeight={700}>Your messages</Typography>
-              <Typography variant="body2" color="text.secondary">Choose a conversation or start a new message.</Typography>
+              <Typography fontWeight={700}>Your team chats</Typography>
+              <Typography variant="body2" color="text.secondary">Choose one of your assigned daily team chats.</Typography>
             </Box>
           )}
         </Box>
