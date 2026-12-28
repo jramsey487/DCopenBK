@@ -76,6 +76,11 @@ export default function PostTourneyPage() {
     setError("");
     setNotice("");
     try {
+      const saved = await api("/api/post-tourney", {
+        method: "POST",
+        body: { year: Number(year), action: "save", subject, body },
+      });
+      setData(saved);
       const result = await api("/api/post-tourney", {
         method: "POST",
         body: { year: Number(year), action: "send", confirm_send: true },
@@ -111,7 +116,7 @@ export default function PostTourneyPage() {
             load(nextYear);
           }}
           sx={{ minWidth: 180 }}
-          disabled={loading || saving || isSent}
+          disabled={loading || saving}
         >
           {years.map((item) => (
             <MenuItem key={item} value={String(item)}>{item}</MenuItem>
@@ -155,6 +160,12 @@ export default function PostTourneyPage() {
           </LoadingButton>
           <Button disabled={loading || saving} onClick={() => load(year)}>Refresh recipients</Button>
         </Stack>
+      </Paper>
+
+      <Paper sx={{ p: { xs: 2, sm: 3 }, mb: 2 }}>
+        <Typography variant="h6" gutterBottom>Email preview</Typography>
+        <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>{subject || "No subject"}</Typography>
+        <Typography variant="body2" sx={{ whiteSpace: "pre-wrap", mt: 1 }}>{body || "Your email message will appear here."}</Typography>
       </Paper>
 
       <Paper sx={{ p: { xs: 2, sm: 3 }, mb: 2 }}>
