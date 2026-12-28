@@ -18,6 +18,8 @@ class Migration(migrations.Migration):
                 ("id", models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name="ID")),
                 ("kind", models.CharField(choices=[("direct", "Direct message"), ("team", "Team chat")], default="direct", max_length=12)),
                 ("title", models.CharField(blank=True, default="", max_length=120)),
+                ("context_date", models.DateField(blank=True, null=True)),
+                ("team_number", models.PositiveSmallIntegerField(blank=True, null=True)),
                 ("direct_key", models.CharField(blank=True, max_length=64, null=True, unique=True)),
                 ("created_at", models.DateTimeField(auto_now_add=True)),
                 ("updated_at", models.DateTimeField(auto_now=True)),
@@ -26,6 +28,7 @@ class Migration(migrations.Migration):
             options={
                 "indexes": [
                     models.Index(fields=["kind", "-updated_at"], name="dm_conversation_updated_idx"),
+                    models.Index(fields=["kind", "context_date", "team_number"], name="dm_team_context_idx"),
                 ],
             },
         ),
