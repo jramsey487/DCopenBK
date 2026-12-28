@@ -11,7 +11,7 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from api.models.ballkid import Ballkid, TeamHistory
+from api.models.ballkid import Ballkid
 from api.models.messaging import Conversation, ConversationParticipant, ConversationMessage
 from api.models.schedule import Schedule, Tournament
 
