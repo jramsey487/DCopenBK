@@ -23,6 +23,19 @@ function activeBallkids(data) {
   );
 }
 
+function shortDayName(value) {
+  const dayNames = {
+    Monday: "Mon",
+    Tuesday: "Tue",
+    Wednesday: "Wed",
+    Thursday: "Thu",
+    Friday: "Fri",
+    Saturday: "Sat",
+    Sunday: "Sun",
+  };
+  return dayNames[value] || value;
+}
+
 function BallkidOperationalInfo({ ballkid, shifts }) {
   const teamNumber = Number(ballkid.current_team);
   const teamShifts = Number.isFinite(teamNumber)
@@ -57,11 +70,11 @@ function BallkidOperationalInfo({ ballkid, shifts }) {
             ? "ON SHIFT"
             : displayedShift
               ? `Next shift: ${shiftTime}`
-              : "No upcoming shift"}
+              : "No more shifts"}
         </span>
         <span>Court: {displayedShift?.court || "—"}</span>
         <span>Team #: {displayedShift?.team ?? ballkid.current_team ?? "—"}</span>
-        <span>Last day: {ballkid.last_day || "End"}</span>
+        <span>Last day: {shortDayName(ballkid.last_day || "End")}</span>
         <span>Checkout: {ballkid.checkout_comments || "End"}</span>
         <span className="ballkid-by-name-info__position">
           {ballkid.preferred_position || "Position not specified"}
