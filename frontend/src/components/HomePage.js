@@ -147,7 +147,7 @@ function chairpersonRoutes(isMobile, setToken) {
 function captainRoutes(setToken) {
   return (
     <Routes>
-      <Route exact path="/" element={<BallkidList />} />
+      <Route exact path="/" element={<BallkidHomePage />} />
       <Route path="/list" element={<BallkidList />} />
       <Route path="/ballkid/:pk" element={<BallkidPageCaptain />} />
       <Route path="/feedback" element={<FeedbackPage />} />
