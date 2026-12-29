@@ -59,6 +59,7 @@ function DashboardCard({ title, action, children, className = "" }) {
 
 export default function BallkidHomePage() {
   const ballkidId = getLocalStorage("ballkid_id");
+  const isCaptain = getLocalStorage("group") === "captain";
   const [ballkid, setBallkid] = useState(null);
   const [teamRoster, setTeamRoster] = useState([]);
   const [shifts, setShifts] = useState([]);
@@ -129,7 +130,7 @@ export default function BallkidHomePage() {
       <Banners />
       <header className="ballkid-home-welcome">
         <div>
-          <p className="ballkid-home-eyebrow">YOUR BALLCREW HOME</p>
+          <p className="ballkid-home-eyebrow">{isCaptain ? "YOUR CAPTAIN HOME" : "YOUR BALLCREW HOME"}</p>
           <h1>Welcome, {displayName}!</h1>
           <p>{new Date().toLocaleDateString([], { weekday: "long", month: "long", day: "numeric" })}</p>
         </div>
@@ -179,7 +180,7 @@ export default function BallkidHomePage() {
           ) : <p className="ballkid-home-muted">No team schedule is available for today.</p>}
         </DashboardCard>
 
-        <DashboardCard title={hasTeam ? `My Team · Team ${teamNumber}` : "My Team"} action={<Button component={RouterLink} to="/teams" size="small">Team page</Button>} className="ballkid-home-team-card">
+        <DashboardCard title={hasTeam ? `${isCaptain ? "Your Captain Team" : "My Team"} · Team ${teamNumber}` : "My Team"} action={<Button component={RouterLink} to="/teams" size="small">{isCaptain ? "Manage team" : "Team page"}</Button>} className="ballkid-home-team-card">
           {hasTeam ? (
             showTeams ? (
               teammates.length ? (
@@ -188,6 +189,7 @@ export default function BallkidHomePage() {
                     {teammates.map((person) => <Teammate key={person.id} person={person} />)}
                   </div>
                   <p className="ballkid-home-muted">{teammates.length} team member{teammates.length === 1 ? "" : "s"} · Tap a headshot to view a profile</p>
+                  {isCaptain ? <p className="ballkid-home-muted">You can coordinate your assigned team from the Teams page and team chat.</p> : null}
                 </>
               ) : <p className="ballkid-home-muted">Your team roster will appear here once team assignments are published.</p>
             ) : <p className="ballkid-home-muted">Team assignments haven't been made visible yet.</p>
