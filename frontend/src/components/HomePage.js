@@ -2,6 +2,7 @@ import React, { useEffect } from "react";
 import { BrowserRouter as Router, Route, Routes } from "react-router-dom";
 
 import BallkidList from "./lists/BallkidList";
+import BallkidHomePage from "./BallkidHomePage";
 import BallkidPage from "./ballkid/BallkidPage";
 import TeamsPage from "./teams/TeamsPage";
 import TeamsPageChairpersonDesktop from "./teams/TeamsPageChairpersonDesktop";
@@ -146,7 +147,7 @@ function chairpersonRoutes(isMobile, setToken) {
 function captainRoutes(setToken) {
   return (
     <Routes>
-      <Route exact path="/" element={<BallkidList />} />
+      <Route exact path="/" element={<BallkidHomePage />} />
       <Route path="/list" element={<BallkidList />} />
       <Route path="/ballkid/:pk" element={<BallkidPageCaptain />} />
       <Route path="/feedback" element={<FeedbackPage />} />
@@ -177,7 +178,7 @@ function captainRoutes(setToken) {
 function ballkidRoutes(setToken) {
   return (
     <Routes>
-      <Route exact path="/" element={<BallkidList />} />
+      <Route exact path="/" element={<BallkidHomePage />} />
       <Route path="/list" element={<BallkidList />} />{" "}
       <Route path="/ballkid/:pk" element={<BallkidPage />} />
       <Route path="/feedback" element={<FeedbackPage />} />
