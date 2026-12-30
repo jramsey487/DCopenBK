@@ -49,7 +49,10 @@ class TicketFlowTests(APITestCase):
             self.assertEqual(local.tzinfo.key, "Europe/London")
 
     def setUp(self):
-        self.now = datetime.now(EASTERN)
+        # Keep round fixtures inside the active calendar year. Using the real
+        # date makes the next-day fixtures cross into January during year-end CI,
+        # which changes the production year-scoped round-selection behavior.
+        self.now = datetime(timezone.localdate().year, 7, 20, 12, 0, tzinfo=EASTERN)
         self.ticket_date = (self.now + timedelta(days=1)).date()
         self.closes = self.now + timedelta(hours=2)
 
