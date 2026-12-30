@@ -15,12 +15,15 @@
   bottom: 0;
   width: min(88vw, 340px);
   z-index: 1300;
-  background: #fff;
+  color: var(--content-primary);
+  background: var(--surface-overlay);
+  border: 1px solid var(--outline-default);
+  border-right: 0;
   border-radius: 16px 0 0 16px;
-  box-shadow: -8px 0 32px rgba(13, 27, 62, 0.12);
+  box-shadow: -8px 0 32px rgba(13, 27, 62, 0.16);
   display: flex;
   flex-direction: column;
-  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-sans);
   overflow: hidden;
 }
 
@@ -29,7 +32,7 @@
   align-items: flex-start;
   justify-content: space-between;
   padding: 24px 18px 20px;
-  border-bottom: 0.5px solid #e2e8f0;
+  border-bottom: 1px solid var(--outline-default);
   gap: 14px;
 }
 
@@ -45,8 +48,8 @@
   width: 52px;
   height: 52px;
   border-radius: 50%;
-  background: #0d1b3e;
-  color: #fff;
+  background: var(--action-primary-bg);
+  color: var(--action-primary-fg);
   font-size: 16px;
   font-weight: 600;
   display: flex;
@@ -58,13 +61,13 @@
 .mobile-nav-drawer-name {
   font-size: 17px;
   font-weight: 600;
-  color: #0d1b3e;
+  color: var(--content-primary);
   line-height: 1.3;
 }
 
 .mobile-nav-drawer-meta {
   font-size: 13px;
-  color: #64748b;
+  color: var(--content-secondary);
   margin-top: 3px;
   line-height: 1.35;
 }
@@ -73,9 +76,9 @@
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  border: none;
-  background: #f1f5f9;
-  color: #64748b;
+  border: 1px solid var(--outline-default);
+  background: var(--surface-subtle);
+  color: var(--content-secondary);
   font-size: 18px;
   line-height: 1;
   cursor: pointer;
@@ -83,6 +86,11 @@
   display: flex;
   align-items: center;
   justify-content: center;
+}
+
+.mobile-nav-drawer-close:hover {
+  background: var(--surface-raised);
+  color: var(--content-primary);
 }
 
 .mobile-nav-drawer-body {
@@ -96,7 +104,7 @@
   font-size: 10px;
   font-weight: 600;
   letter-spacing: 0.12em;
-  color: #94a3b8;
+  color: var(--content-tertiary);
   text-transform: uppercase;
 }
 
@@ -106,7 +114,7 @@
   gap: 12px;
   padding: 12px 20px;
   text-decoration: none;
-  color: #64748b;
+  color: var(--content-secondary);
   font-size: 15px;
   font-weight: 500;
   border: none;
@@ -123,30 +131,27 @@
   width: 20px;
   height: 20px;
   flex-shrink: 0;
-  color: #94a3b8;
+  color: var(--content-tertiary);
 }
 
 .mobile-nav-item.on {
-  background: #eef2ff;
-  color: #0d1b3e;
+  background: var(--surface-subtle);
+  color: var(--content-primary);
   font-weight: 600;
 }
 
 .mobile-nav-item.on .mobile-nav-item-icon {
-  color: #c8102e;
+  color: var(--status-danger-fg);
 }
 
-.mobile-nav-item.logout {
-  color: #c8102e;
-}
-
+.mobile-nav-item.logout,
 .mobile-nav-item.logout .mobile-nav-item-icon {
-  color: #c8102e;
+  color: var(--status-danger-fg);
 }
 
 .mobile-nav-divider {
-  height: 0.5px;
-  background: #e2e8f0;
+  height: 1px;
+  background: var(--outline-default);
   margin: 8px 0;
 }
 
@@ -162,19 +167,20 @@
   width: 100%;
   padding: 12px 20px;
   border: none;
-  background: none;
+  background: transparent;
   cursor: pointer;
   text-align: left;
   font-family: inherit;
   font-size: 15px;
   font-weight: 500;
-  color: #64748b;
+  color: var(--content-secondary);
   border-radius: 0;
   box-sizing: border-box;
 }
 
 .mobile-nav-category-header:hover {
-  background: rgba(13, 27, 62, 0.05);
+  background: var(--surface-subtle);
+  color: var(--content-primary);
 }
 
 .mobile-nav-category-label {
@@ -186,7 +192,7 @@
 .mobile-nav-chevron {
   font-size: 14px;
   line-height: 1;
-  color: #94a3b8;
+  color: var(--content-tertiary);
   transition: transform 0.15s ease;
 }
 
@@ -204,36 +210,36 @@
 .mobile-nav-subitem {
   padding: 8px 12px;
   font-size: 13.5px;
-  color: #64748b;
+  color: var(--content-secondary);
   text-decoration: none;
   border-radius: 8px;
 }
 
 .mobile-nav-subitem:hover {
-  background: rgba(13, 27, 62, 0.05);
-  color: #0d1b3e;
+  background: var(--surface-subtle);
+  color: var(--content-primary);
 }
 
-.mobile-nav-subitem.on {
-  color: #0d1b3e;
-  font-weight: 600;
-  background: rgba(13, 27, 62, 0.06);
-}
-
+.mobile-nav-subitem.on,
 .mobile-nav-category-header.mobile-nav-link.is-active {
-  color: #0d1b3e;
+  color: var(--content-primary);
   font-weight: 600;
-  background: rgba(13, 27, 62, 0.06);
+  background: var(--surface-subtle);
 }
 
 .mobile-nav-category-header.mobile-nav-link {
   text-decoration: none;
 }
 
-/* Icon/text vertical alignment fix — collapses line-height so icon
-   glyphs and labels share the same optical center across List (which
-   uses .mobile-nav-item) and Teams/Schedule/Ratings/Leaderboards
-   (which use .mobile-nav-category-header). */
+.mobile-nav-item:focus-visible,
+.mobile-nav-category-header:focus-visible,
+.mobile-nav-subitem:focus-visible,
+.mobile-nav-drawer-close:focus-visible {
+  outline: 2px solid var(--outline-focus);
+  outline-offset: -2px;
+}
+
+/* Keep icon glyphs and labels optically centered across all nav row types. */
 .mobile-nav-item-icon {
   display: flex;
   align-items: center;

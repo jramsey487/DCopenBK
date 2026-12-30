@@ -140,10 +140,10 @@ function getNavSections(group, isSuperuser = false) {
     label: "Daily",
     Icon: NavIconDaily,
     items: [
-      ...(group === "chairperson" || isSuperuser
-        ? [{ label: "Morning Trivia", url: "/trivia" }]
-        : []),
       { label: "Nightly Notes", url: "/nightly-brief" },
+      ...(group === "chairperson" || isSuperuser
+        ? [{ label: "Morning Meeting", url: "/trivia" }]
+        : []),
     ],
   };
   const postTourney = {
