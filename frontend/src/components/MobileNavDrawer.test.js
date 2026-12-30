@@ -30,6 +30,15 @@ function renderDrawer(group = "ballkid", isSuperuser = false) {
   );
 }
 
+function openDrawer() {
+  fireEvent.click(screen.getByRole("button", { name: "Open menu" }));
+}
+
+function openDailyMenu() {
+  openDrawer();
+  fireEvent.click(screen.getByRole("button", { name: /Daily/ }));
+}
+
 test("moves focus into the drawer, traps Tab, and restores focus on Escape", () => {
   renderDrawer();
 
@@ -55,8 +64,7 @@ test("moves focus into the drawer, traps Tab, and restores focus on Escape", () 
 
 test("shows Nightly Notes before Morning Meeting in the mobile Daily menu", () => {
   renderDrawer("chairperson");
-
-  fireEvent.click(screen.getByRole("button", { name: /Daily/ }));
+  openDailyMenu();
 
   const dailyCategory = screen.getByRole("button", { name: /Daily/ }).parentElement;
   const dailyLabels = within(dailyCategory).getAllByRole("link").map((link) => link.textContent);
@@ -67,8 +75,7 @@ test("shows Nightly Notes before Morning Meeting in the mobile Daily menu", () =
 
 test("shows Morning Meeting for superusers even when their group is not chairperson", () => {
   renderDrawer("ballkid", true);
-
-  fireEvent.click(screen.getByRole("button", { name: /Daily/ }));
+  openDailyMenu();
 
   expect(screen.getByRole("link", { name: "Nightly Notes" })).toBeInTheDocument();
   expect(screen.getByRole("link", { name: "Morning Meeting" })).toBeInTheDocument();
