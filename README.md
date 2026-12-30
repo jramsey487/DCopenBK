@@ -496,7 +496,7 @@ cd frontend; npm install
 
 </details>
 
-`bootstrap_dev` creates **`local.chair` / `password`** and **`alexis.tickets` / `password`**. Log in and open `/debug` to seed more data, or use `create_dev_user` below.
+`bootstrap_dev` creates **`local.chair`**, **`alexis.tickets`**, **`benjamin.apelbaum`** (Captain), and **`test.ballkid`** (Ballkid), all with the default local password **`password`**. Log in and open `/debug` to seed more data, or use `create_dev_user` below.
 
 ### Running the app
 
