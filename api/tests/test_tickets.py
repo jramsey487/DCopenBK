@@ -49,8 +49,14 @@ class TicketFlowTests(APITestCase):
             self.assertEqual(local.tzinfo.key, "Europe/London")
 
     def setUp(self):
-        self.now = datetime.now(EASTERN)
-        self.ticket_date = (self.now + timedelta(days=1)).date()
+        # Ticket rounds are scoped to the active calendar year. Keep the
+        # fixture date within that year even when CI runs near New Year's Eve;
+        # adding one day to the real date can otherwise create a next-year
+        # session that the year-scoped API intentionally does not return.
+        # Keep the actual clock real so unrelated model defaults and outbox
+        # timestamps continue to behave normally.
+        self.now = timezone.now().astimezone(EASTERN)
+        self.ticket_date = timezone.localdate().replace(month=8, day=5)
         self.closes = self.now + timedelta(hours=2)
 
         self.ticketing = _user("alexis", "ticketing", "alexis@example.com")
@@ -361,8 +367,8 @@ class TicketFlowTests(APITestCase):
             reverse("ticket-session"),
             {
                 "id": self.session.id,
-                "closes_at": "2026-08-15T11:00:00",
-                "winner_confirm_by": "2026-08-15T18:00:00",
+                "closes_at": self.closes.isoformat(),
+                "winner_confirm_by": (self.now + timedelta(hours=8)).isoformat(),
                 "options": [
                     {
                         "id": self.option.id,
@@ -845,7 +851,7 @@ class TicketFlowTests(APITestCase):
             reverse("ticket-session"),
             {
                 "id": self.session.id,
-                "closes_at": "2026-08-15T11:00:00",
+                "closes_at": self.closes.isoformat(),
                 "options": [
                     {
                         "id": self.option.id,
@@ -878,7 +884,7 @@ class TicketFlowTests(APITestCase):
             reverse("ticket-session"),
             {
                 "id": self.session.id,
-                "closes_at": "2026-08-15T11:00:00",
+                "closes_at": self.closes.isoformat(),
                 "options": [
                     {
                         "id": self.option.id,
@@ -1282,7 +1288,7 @@ class TicketFlowTests(APITestCase):
         response = self.client.put(
             reverse("ticket-session"),
             {
-                "closes_at": "2026-08-15T11:00:00",
+                "closes_at": self.closes.isoformat(),
                 "options": [
                     {
                         "session_number": 20,
@@ -1307,7 +1313,7 @@ class TicketFlowTests(APITestCase):
         response = self.client.put(
             reverse("ticket-session"),
             {
-                "closes_at": "2026-08-15T11:00:00",
+                "closes_at": self.closes.isoformat(),
                 "options": [
                     {
                         "session_number": 20,
@@ -1335,7 +1341,7 @@ class TicketFlowTests(APITestCase):
         response = self.client.put(
             reverse("ticket-session"),
             {
-                "closes_at": "2026-08-15T11:00:00",
+                "closes_at": self.closes.isoformat(),
                 "options": [
                     {
                         "session_number": 20,
