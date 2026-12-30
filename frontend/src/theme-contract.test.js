@@ -3,9 +3,10 @@ import { readFileSync } from "node:fs";
 
 const themeCss = readFileSync(new URL("./theme.css", import.meta.url), "utf8");
 
-function getLastRuleBlock(selector) {
-  const start = themeCss.lastIndexOf(selector);
-  if (start < 0) return "";
+function getLastRuleBlock(selector, token) {
+  const tokenIndex = themeCss.lastIndexOf(token);
+  const start = themeCss.lastIndexOf(selector, tokenIndex);
+  if (start < 0 || tokenIndex < start) return "";
   const open = themeCss.indexOf("{", start);
   const close = themeCss.indexOf("}", open);
   return open < 0 || close < 0 ? "" : themeCss.slice(open + 1, close);
@@ -17,6 +18,7 @@ describe("semantic theme contract", () => {
     "--surface-card",
     "--surface-raised",
     "--surface-subtle",
+    "--surface-overlay",
     "--content-primary",
     "--content-secondary",
     "--content-tertiary",
@@ -27,29 +29,38 @@ describe("semantic theme contract", () => {
     "--control-placeholder",
     "--action-primary-bg",
     "--action-primary-fg",
+    "--action-primary-hover",
     "--status-success-fg",
+    "--status-success-bg",
+    "--status-success-border",
     "--status-warning-fg",
+    "--status-warning-bg",
+    "--status-warning-border",
     "--status-danger-fg",
+    "--status-danger-bg",
+    "--status-danger-border",
     "--status-info-fg",
+    "--status-info-bg",
+    "--status-info-border",
   ];
 
   it("defines every semantic role in the light palette", () => {
-    const block = getLastRuleBlock(":root {");
+    const block = getLastRuleBlock(":root {", "--surface-page");
     expect(block).not.toBe("");
     for (const token of requiredTokens) {
       expect(
-        block.split(/\r?\n/).some((line) => line.trim().startsWith(`${token}:`)),
+        block.includes(`${token}:`),
         `missing light token ${token}`
       ).toBe(true);
     }
   });
 
   it("defines every semantic role in the dark palette", () => {
-    const block = getLastRuleBlock(':root[data-theme="dark"] {');
+    const block = getLastRuleBlock(':root[data-theme="dark"] {', "--surface-page");
     expect(block).not.toBe("");
     for (const token of requiredTokens) {
       expect(
-        block.split(/\r?\n/).some((line) => line.trim().startsWith(`${token}:`)),
+        block.includes(`${token}:`),
         `missing dark token ${token}`
       ).toBe(true);
     }
