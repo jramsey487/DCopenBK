@@ -39,6 +39,13 @@
   }
   
   .app-navbar-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    text-decoration: none;
+    color: inherit;
+    flex-shrink: 0;
     cursor: pointer;
     border-radius: 8px;
     transition: opacity 0.15s ease, outline-offset 0.15s ease;
@@ -51,15 +58,6 @@
   .app-navbar-brand:focus-visible {
     outline: 2px solid var(--brand-red);
     outline-offset: 4px;
-  }
-
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    min-width: 0;
-    text-decoration: none;
-    color: inherit;
-    flex-shrink: 0;
   }
   
   .ballcrew-logo-img {
