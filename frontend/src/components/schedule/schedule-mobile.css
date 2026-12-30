@@ -32,7 +32,7 @@
   padding: 4px;
   border: none;
   background: transparent;
-  color: var(--sched-text2, #64748b);
+  color: var(--content-secondary, #64748b);
   cursor: pointer;
   display: inline-flex;
   align-items: center;
@@ -178,26 +178,26 @@
   min-height: 0;
   display: flex;
   flex-direction: column;
-  background: var(--sched-bg0);
+  background: var(--surface-page);
   padding: 0 !important;
   box-sizing: border-box;
 }
 
 .schedule-page .today-badge {
   padding: 3px 8px;
-  background: #fff1f2;
-  color: #9f1239;
+  background: var(--status-danger-bg);
+  color: var(--status-danger-fg);
   border-radius: 20px;
   font-size: 11px;
   font-weight: 500;
-  border: 0.5px solid #fecdd3;
+  border: 0.5px solid var(--status-danger-border);
 }
 
 .schedule-page .teams-chairperson-page-header {
   flex-shrink: 0;
   padding: 14px 16px 0;
-  border-bottom: 0.5px solid var(--sched-border);
-  background: var(--sched-bg0);
+  border-bottom: 0.5px solid var(--outline-default);
+  background: var(--surface-page);
 }
 
 .schedule-page .teams-chairperson-page-header .cut-page-top-bar {
@@ -228,9 +228,9 @@
   display: flex;
   align-items: center;
   height: 40px;
-  border: 0.5px solid var(--sched-border);
+  border: 0.5px solid var(--outline-default);
   border-radius: 10px;
-  background: var(--sched-bg1);
+  background: var(--surface-card);
   flex: 1;
   min-width: 220px;
   max-width: 420px;
@@ -241,7 +241,7 @@
   height: 40px;
   border: none;
   background: transparent;
-  color: var(--sched-text2);
+  color: var(--content-secondary);
   font-size: 18px;
   display: flex;
   align-items: center;
@@ -254,19 +254,19 @@
 
 .schedule-page .date-arrow:first-child {
   border-radius: 10px 0 0 10px;
-  border-right: 0.5px solid var(--sched-border);
+  border-right: 0.5px solid var(--outline-default);
 }
 
 .schedule-page .date-arrow:last-child {
   border-radius: 0 10px 10px 0;
-  border-left: 0.5px solid var(--sched-border);
+  border-left: 0.5px solid var(--outline-default);
 }
 
 .schedule-page .date-center {
   flex: 1;
   font-size: 14px;
   font-weight: 600;
-  color: var(--sched-text1);
+  color: var(--content-primary);
   text-align: center;
   white-space: nowrap;
   overflow: hidden;
@@ -281,7 +281,7 @@
 }
 
 .schedule-page .date-center:hover {
-  color: var(--sched-nav);
+  color: var(--action-primary-bg);
 }
 
 .schedule-page .date-picker-wrap {
@@ -308,9 +308,9 @@
   z-index: 1401;
   width: 288px;
   max-width: calc(100vw - 32px);
-  background: var(--sched-bg1, #fff);
+  background: var(--surface-card, #fff);
   border-radius: 16px;
-  border: 0.5px solid var(--sched-border, #e2e8f0);
+  border: 0.5px solid var(--outline-default, #e2e8f0);
   box-shadow: 0 12px 32px rgba(13, 27, 62, 0.18);
   padding: 16px;
   font-family: var(--font-sans);
@@ -327,7 +327,7 @@
 .mini-calendar .cal-month-label {
   font-size: 14px;
   font-weight: 600;
-  color: var(--sched-text1, #0d1b3e);
+  color: var(--content-primary, #0d1b3e);
   letter-spacing: -0.01em;
 }
 
@@ -341,8 +341,8 @@
   height: 26px;
   border-radius: 7px;
   border: none;
-  background: var(--sched-bg2, #f1f5f9);
-  color: var(--sched-text2, #64748b);
+  background: var(--surface-raised, #f1f5f9);
+  color: var(--content-secondary, #64748b);
   font-size: 15px;
   line-height: 1;
   cursor: pointer;
@@ -352,7 +352,7 @@
 }
 
 .mini-calendar .cal-nav-btn:hover {
-  background: var(--sched-nav, #0d1b3e);
+  background: var(--action-primary-bg, #0d1b3e);
   color: #fff;
 }
 
@@ -366,7 +366,7 @@
   text-align: center;
   font-size: 10.5px;
   font-weight: 600;
-  color: var(--sched-text3, #94a3b8);
+  color: var(--content-tertiary, #94a3b8);
   text-transform: uppercase;
   letter-spacing: 0.02em;
 }
@@ -385,7 +385,7 @@
   border-radius: 50%;
   font-size: 12.5px;
   font-weight: 500;
-  color: var(--sched-text1, #0d1b3e);
+  color: var(--content-primary, #0d1b3e);
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -399,7 +399,7 @@
 }
 
 .mini-calendar .cal-cell:not(.cal-cell-empty):hover {
-  background: var(--sched-bg2, #f1f5f9);
+  background: var(--surface-raised, #f1f5f9);
 }
 
 .mini-calendar .cal-cell.is-today {
@@ -409,7 +409,7 @@
 }
 
 .mini-calendar .cal-cell.selected {
-  background: var(--sched-nav, #0d1b3e);
+  background: var(--action-primary-bg, #0d1b3e);
   color: #fff;
   font-weight: 600;
 }
@@ -417,7 +417,7 @@
 .mini-calendar .cal-footer {
   margin-top: 12px;
   padding-top: 10px;
-  border-top: 0.5px solid var(--sched-border, #e2e8f0);
+  border-top: 0.5px solid var(--outline-default, #e2e8f0);
   display: flex;
   justify-content: center;
 }
@@ -425,7 +425,7 @@
 .mini-calendar .cal-today-btn {
   border: none;
   background: transparent;
-  color: var(--sched-nav, #0d1b3e);
+  color: var(--action-primary-bg, #0d1b3e);
   font-size: 12.5px;
   font-weight: 600;
   cursor: pointer;
@@ -435,7 +435,7 @@
 }
 
 .mini-calendar .cal-today-btn:hover {
-  background: var(--sched-bg2, #f1f5f9);
+  background: var(--surface-raised, #f1f5f9);
 }
 
 @media (min-width: 640px) {
@@ -449,9 +449,9 @@
   height: 34px;
   padding: 0 12px;
   border-radius: 8px;
-  border: 0.5px solid var(--sched-border);
-  background: var(--sched-bg1);
-  color: var(--sched-text2);
+  border: 0.5px solid var(--outline-default);
+  background: var(--surface-card);
+  color: var(--content-secondary);
   font-size: 12px;
   font-family: var(--font-sans);
   cursor: pointer;
@@ -463,9 +463,9 @@
 }
 
 .schedule-page .my-shifts-btn.on {
-  background: var(--sched-nav);
+  background: var(--action-primary-bg);
   color: #fff;
-  border-color: var(--sched-nav);
+  border-color: var(--action-primary-bg);
 }
 
 .schedule-page .my-shifts-btn svg {
@@ -495,12 +495,12 @@
 }
 
 .schedule-page .grid-outer::-webkit-scrollbar-thumb {
-  background: var(--sched-border);
+  background: var(--outline-default);
   border-radius: 4px;
 }
 
 .schedule-page .grid-wrap {
-  background: var(--sched-bg1);
+  background: var(--surface-card);
   min-width: 100%;
   width: 100%;
   box-sizing: border-box;
@@ -541,11 +541,11 @@
 .schedule-page .grid-table th {
   font-size: 11px;
   font-weight: 500;
-  color: var(--sched-text2);
+  color: var(--content-secondary);
   padding: 10px 8px;
   text-align: center;
-  background: var(--sched-bg2);
-  border-bottom: 0.5px solid var(--sched-border);
+  background: var(--surface-raised);
+  border-bottom: 0.5px solid var(--outline-default);
   white-space: nowrap;
 }
 
@@ -557,12 +557,12 @@
 .schedule-page .grid-table th.cth {
   font-size: 11.5px;
   font-weight: 500;
-  color: var(--sched-text1);
+  color: var(--content-primary);
 }
 
 .schedule-page .grid-table td {
   padding: 8px 4px;
-  border-bottom: 0.5px solid var(--sched-border);
+  border-bottom: 0.5px solid var(--outline-default);
   text-align: center;
   vertical-align: middle;
 }
@@ -579,9 +579,9 @@
   padding: 11px 12px;
   font-size: 12px;
   font-weight: 500;
-  color: var(--sched-text2);
-  background: var(--sched-bg2);
-  border-right: 0.5px solid var(--sched-border);
+  color: var(--content-secondary);
+  background: var(--surface-raised);
+  border-right: 0.5px solid var(--outline-default);
   text-align: left;
   position: relative;
   white-space: nowrap;
@@ -607,7 +607,7 @@
 }
 
 .schedule-page .now-row .time-cell {
-  background: var(--sched-bg2) !important;
+  background: var(--surface-raised) !important;
 }
 
 .schedule-page .now-label {
@@ -644,20 +644,20 @@
   gap: 5px;
   padding: 6px 16px;
   font-size: 11px;
-  color: var(--sched-text3);
-  background: var(--sched-bg0);
+  color: var(--content-tertiary);
+  background: var(--surface-page);
 }
 
 .schedule-page .scroll-hint svg {
   width: 12px;
   height: 12px;
-  stroke: var(--sched-text3);
+  stroke: var(--content-tertiary);
 }
 
 .schedule-page .empty-message {
   padding: 16px;
   font-size: 14px;
-  color: var(--sched-text2);
+  color: var(--content-secondary);
 }
 
 .schedule-page .schedule-empty {
@@ -668,8 +668,8 @@
   width: 100%;
   max-width: 420px;
   margin: 16px auto 0;
-  background: var(--sched-bg1);
-  border: 0.5px solid var(--sched-border);
+  background: var(--surface-card);
+  border: 0.5px solid var(--outline-default);
   border-radius: 16px;
   padding: 22px 20px;
   box-sizing: border-box;
@@ -687,7 +687,7 @@
   width: 40px;
   height: 40px;
   border-radius: 10px;
-  background: var(--sched-nav);
+  background: var(--action-primary-bg);
   color: #fff;
   display: flex;
   align-items: center;
@@ -703,14 +703,14 @@
 .schedule-page .cs-title {
   font-size: 15px;
   font-weight: 600;
-  color: var(--sched-text1);
+  color: var(--content-primary);
   letter-spacing: -0.01em;
 }
 
 .schedule-page .cs-subtitle {
   margin-top: 3px;
   font-size: 12.5px;
-  color: var(--sched-text2);
+  color: var(--content-secondary);
   line-height: 1.4;
 }
 
@@ -730,16 +730,16 @@
 .schedule-page .cs-label {
   font-size: 12px;
   font-weight: 500;
-  color: var(--sched-text2);
+  color: var(--content-secondary);
 }
 
 .schedule-page .cs-input {
   height: 38px;
   padding: 0 12px;
   border-radius: 8px;
-  border: 0.5px solid var(--sched-border);
-  background: var(--sched-bg0);
-  color: var(--sched-text1);
+  border: 0.5px solid var(--outline-default);
+  background: var(--surface-page);
+  color: var(--content-primary);
   font-size: 13.5px;
   font-family: var(--font-sans);
   box-sizing: border-box;
@@ -748,9 +748,9 @@
 
 .schedule-page .cs-input:focus {
   outline: none;
-  border-color: var(--sched-nav);
+  border-color: var(--action-primary-bg);
   box-shadow: 0 0 0 3px rgba(13, 27, 62, 0.1);
-  background: var(--sched-bg1);
+  background: var(--surface-card);
 }
 
 .schedule-page .cs-input.error {
@@ -771,7 +771,7 @@
   height: 42px;
   border: none;
   border-radius: 9px;
-  background: var(--sched-nav);
+  background: var(--action-primary-bg);
   color: #fff;
   font-size: 13.5px;
   font-weight: 600;
@@ -789,7 +789,7 @@
 }
 
 .schedule-page .cs-submit-btn:disabled {
-  background: var(--sched-text3);
+  background: var(--content-tertiary);
   cursor: not-allowed;
 }
 
@@ -820,7 +820,7 @@
   left: 0;
   right: 0;
   z-index: 1300;
-  background: var(--sched-bg1, #fff);
+  background: var(--surface-card, #fff);
   border-radius: 16px 16px 0 0;
   box-shadow: 0 -4px 24px rgba(0, 0, 0, 0.15);
   overflow: hidden;
@@ -838,7 +838,7 @@
   width: 36px;
   height: 4px;
   border-radius: 2px;
-  background: var(--sched-border, #e2e8f0);
+  background: var(--outline-default, #e2e8f0);
   margin: 10px auto 0;
   flex-shrink: 0;
 }
@@ -849,8 +849,8 @@
   justify-content: space-between;
   gap: 12px;
   padding: 12px 18px 14px;
-  border-bottom: 1px solid var(--sched-border, #e2e8f0);
-  background: var(--sched-bg1, #fff);
+  border-bottom: 1px solid var(--outline-default, #e2e8f0);
+  background: var(--surface-card, #fff);
   flex-shrink: 0;
 }
 
@@ -859,7 +859,7 @@
   font-size: 20px;
   font-weight: 700;
   letter-spacing: -0.02em;
-  color: var(--sched-text1, #0d1b3e);
+  color: var(--content-primary, #0d1b3e);
   line-height: 1.2;
 }
 
@@ -867,17 +867,17 @@
   margin: 4px 0 0;
   font-size: 13px;
   font-weight: 500;
-  color: var(--sched-text2, #64748b);
+  color: var(--content-secondary, #64748b);
 }
 
 .schedule-sheet .sheet-close {
   flex-shrink: 0;
   width: 36px;
   height: 36px;
-  border: 1px solid var(--sched-border, #e2e8f0);
+  border: 1px solid var(--outline-default, #e2e8f0);
   border-radius: 10px;
-  background: var(--sched-bg0, #f8fafc);
-  color: var(--sched-text2, #64748b);
+  background: var(--surface-page, #f8fafc);
+  color: var(--content-secondary, #64748b);
   font-size: 22px;
   line-height: 1;
   cursor: pointer;
@@ -889,8 +889,8 @@
 }
 
 .schedule-sheet .sheet-close:hover {
-  background: var(--sched-bg2, #f1f5f9);
-  color: var(--sched-text1, #0d1b3e);
+  background: var(--surface-raised, #f1f5f9);
+  color: var(--content-primary, #0d1b3e);
 }
 
 .schedule-sheet .sheet-body {
@@ -898,7 +898,7 @@
   overflow-y: auto;
   flex: 1;
   min-height: 0;
-  background: var(--sched-bg0, #f8fafc);
+  background: var(--surface-page, #f8fafc);
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
 }
@@ -909,7 +909,7 @@
   text-align: center;
   font-size: 14px;
   line-height: 1.5;
-  color: var(--sched-text2, #64748b);
+  color: var(--content-secondary, #64748b);
 }
 
 .schedule-sheet .sheet-section + .sheet-section {
@@ -925,7 +925,7 @@
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--sched-text2, #64748b);
+  color: var(--content-secondary, #64748b);
 }
 
 .schedule-sheet .sheet-section-count {
@@ -933,9 +933,9 @@
   font-weight: 600;
   letter-spacing: 0;
   text-transform: none;
-  color: var(--sched-text3, #94a3b8);
-  background: var(--sched-bg1, #fff);
-  border: 1px solid var(--sched-border, #e2e8f0);
+  color: var(--content-tertiary, #94a3b8);
+  background: var(--surface-card, #fff);
+  border: 1px solid var(--outline-default, #e2e8f0);
   border-radius: 999px;
   padding: 1px 8px;
 }
@@ -954,8 +954,8 @@
   align-items: center;
   gap: 12px;
   padding: 10px 12px;
-  background: var(--sched-bg1, #fff);
-  border: 1px solid var(--sched-border, #e2e8f0);
+  background: var(--surface-card, #fff);
+  border: 1px solid var(--outline-default, #e2e8f0);
   border-radius: 12px;
   box-shadow: 0 1px 2px rgba(13, 27, 62, 0.04);
 }
@@ -970,9 +970,9 @@
   justify-content: center;
   font-size: 13px;
   font-weight: 700;
-  color: var(--sched-nav, #0d1b3e);
-  background: var(--sched-bg2, #f1f5f9);
-  border: 1px solid var(--sched-border, #e2e8f0);
+  color: var(--action-primary-bg, #0d1b3e);
+  background: var(--surface-raised, #f1f5f9);
+  border: 1px solid var(--outline-default, #e2e8f0);
 }
 
 .schedule-sheet .sheet-member-name {
@@ -980,7 +980,7 @@
   min-width: 0;
   font-size: 14px;
   font-weight: 600;
-  color: var(--sched-text1, #0d1b3e);
+  color: var(--content-primary, #0d1b3e);
   line-height: 1.3;
 }
 
@@ -1052,7 +1052,7 @@
     border-radius: 16px;
     max-height: min(72vh, 640px);
     box-shadow: 0 12px 40px rgba(13, 27, 62, 0.16);
-    border: 1px solid var(--sched-border, #e2e8f0);
+    border: 1px solid var(--outline-default, #e2e8f0);
     overflow: hidden;
   }
 
