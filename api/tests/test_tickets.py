@@ -49,10 +49,13 @@ class TicketFlowTests(APITestCase):
             self.assertEqual(local.tzinfo.key, "Europe/London")
 
     def setUp(self):
-        # Keep round fixtures inside the active calendar year. Using the real
-        # date makes the next-day fixtures cross into January during year-end CI,
-        # which changes the production year-scoped round-selection behavior.
-        self.now = datetime(timezone.localdate().year, 7, 20, 12, 0, tzinfo=EASTERN)
+        # Ticket-round tests model a tournament in August. Freeze Django's
+        # clock as well as fixture dates so request windows and year-scoped
+        # round selection remain deterministic when CI runs outside the season.
+        self.now = datetime(2026, 8, 5, 12, 0, tzinfo=EASTERN)
+        self._ticket_clock = patch("django.utils.timezone.now", return_value=self.now)
+        self._ticket_clock.start()
+        self.addCleanup(self._ticket_clock.stop)
         self.ticket_date = (self.now + timedelta(days=1)).date()
         self.closes = self.now + timedelta(hours=2)
 
