@@ -49,13 +49,14 @@ class TicketFlowTests(APITestCase):
             self.assertEqual(local.tzinfo.key, "Europe/London")
 
     def setUp(self):
-        # Keep fixtures relative to the real clock. Ticket rounds are scoped
-        # to the current calendar year, so a fixed August 2026 date becomes a
-        # different-year fixture when CI runs in December or January.
-        # Do not freeze Django's global clock: unrelated views and model-field
-        # defaults also depend on it (including outbox available_at timestamps).
+        # Ticket rounds are scoped to the active calendar year. Keep the
+        # fixture date within that year even when CI runs near New Year's Eve;
+        # adding one day to the real date can otherwise create a next-year
+        # session that the year-scoped API intentionally does not return.
+        # Keep the actual clock real so unrelated model defaults and outbox
+        # timestamps continue to behave normally.
         self.now = timezone.now().astimezone(EASTERN)
-        self.ticket_date = (timezone.localdate() + timedelta(days=1))
+        self.ticket_date = timezone.localdate().replace(month=8, day=5)
         self.closes = self.now + timedelta(hours=2)
 
         self.ticketing = _user("alexis", "ticketing", "alexis@example.com")
