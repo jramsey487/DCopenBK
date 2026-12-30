@@ -371,15 +371,14 @@ export default function Navbar({ isLoggedIn, setToken }) {
       break;
   }
 
-  // Ballkids and captains use the personalized dashboard at "/".
-  // Chairpeople retain the existing list landing page; ticketing stays on tickets.
+  // All ballcrew roles use a role-specific homepage; ticketing stays on tickets.
   const homeUrl = !isLoggedIn
     ? "/login"
     : group === "ticketing"
     ? "/tickets"
     : !isSuperuser && (group === "ballkid" || group === "captain")
     ? "/"
-    : "/list";
+    : "/";
 
   return (
     <header className="app-navbar">
