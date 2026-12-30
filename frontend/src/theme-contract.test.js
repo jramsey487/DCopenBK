@@ -86,7 +86,7 @@ describe("migrated high-traffic component styles", () => {
     for (const css of migratedStyles) {
       expect(css).not.toMatch(/--(?:bl|sched|mui-palette)-(?:bg|text|border|palette)-[a-z0-9-]+/);
       expect(css).not.toMatch(/--tp-(?!purple)[a-z0-9-]+/);
-      expect(css).not.toMatch(/var\\(--(?:surface|content|outline|status|action|control)-[a-z0-9-]+\\s*,/);
+      expect(css).not.toMatch(/var\(--(?:surface|content|outline|status|action|control)-[a-z0-9-]+\s*,/);
     }
   });
 
