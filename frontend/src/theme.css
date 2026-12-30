@@ -1434,3 +1434,26 @@ body,
   color: var(--control-placeholder);
   opacity: 1;
 }
+
+/* MUI tabs use a built-in dark foreground by default. Apply semantic colors
+   globally so inactive tabs remain readable on dark surfaces, not just on
+   pages with bespoke tab styling. */
+:root[data-theme="dark"] .MuiTab-root {
+  color: var(--content-secondary);
+  -webkit-text-fill-color: var(--content-secondary);
+}
+
+:root[data-theme="dark"] .MuiTab-root.Mui-selected {
+  color: var(--status-info-fg);
+  -webkit-text-fill-color: var(--status-info-fg);
+}
+
+:root[data-theme="dark"] .MuiTab-root.Mui-disabled {
+  color: var(--content-tertiary);
+  -webkit-text-fill-color: var(--content-tertiary);
+}
+
+:root[data-theme="dark"] .MuiTab-root:focus-visible {
+  outline: 2px solid var(--outline-focus);
+  outline-offset: -2px;
+}
