@@ -371,18 +371,21 @@ export default function Navbar({ isLoggedIn, setToken }) {
       break;
   }
 
-
+  // Ballkids and captains use the personalized dashboard at "/".
+  // Chairpeople retain the existing list landing page; ticketing stays on tickets.
   const homeUrl = !isLoggedIn
     ? "/login"
     : group === "ticketing"
     ? "/tickets"
+    : !isSuperuser && (group === "ballkid" || group === "captain")
+    ? "/"
     : "/list";
 
   return (
     <header className="app-navbar">
       <div className="app-navbar-inner">
         <div className="app-navbar-left">
-          <Link className="app-navbar-brand" to={homeUrl}>
+          <Link className="app-navbar-brand" to={homeUrl} aria-label="Go to homepage">
             <BallcrewLogo variant="crest" height={isMobile ? 36 : 42} />
             <span className="app-navbar-title">Mubadala DC Open Ballcrew</span>
           </Link>
