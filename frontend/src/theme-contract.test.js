@@ -71,3 +71,32 @@ describe("semantic theme contract", () => {
     expect(themeCss).toContain("color-scheme: dark;");
   });
 });
+
+
+describe("migrated high-traffic component styles", () => {
+  const migratedStyles = [
+    "src/components/lists/checkin-page.css",
+    "src/components/teams/teams-page.css",
+    "src/components/schedule/schedule-mobile.css",
+    "src/components/ratings/ratings-page.css",
+    "src/components/ballkid-home.css",
+  ].map((path) => readFileSync(resolve(process.cwd(), path), "utf8"));
+
+  it("uses semantic roles instead of legacy page palette aliases", () => {
+    for (const css of migratedStyles) {
+      expect(css).not.toMatch(/--(?:bl|sched|mui-palette)-(?:bg|text|border|palette)-[a-z0-9-]+/);
+      expect(css).not.toMatch(/--tp-(?!purple)[a-z0-9-]+/);
+      expect(css).not.toMatch(/var\(--(?:surface|content|outline|status|action|control)-[a-z0-9-]+\s*,/);
+    }
+  });
+
+  it("does not leave the ballkid homepage tied to fixed MUI palette fallbacks", () => {
+    const homeCss = readFileSync(
+      resolve(process.cwd(), "src/components/ballkid-home.css"),
+      "utf8"
+    );
+    expect(homeCss).not.toContain("--mui-palette-");
+    expect(homeCss).toContain("var(--content-secondary)");
+    expect(homeCss).toContain("var(--surface-card)");
+  });
+});

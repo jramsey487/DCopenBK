@@ -1,7 +1,7 @@
 .checkin-page .checkin-section + .checkin-section {
   margin-top: 28px;
   padding-top: 24px;
-  border-top: 1px solid var(--bl-border, #e2e8f0);
+  border-top: 1px solid var(--outline-default);
 }
 
 .checkin-page .checkin-section-head {
@@ -22,14 +22,14 @@
 .checkin-page .checkin-section-title {
   font-size: 16px !important;
   font-weight: 600 !important;
-  color: var(--bl-text1, #0d1b3e) !important;
+  color: var(--content-primary) !important;
   letter-spacing: -0.01em;
 }
 
 .checkin-page .checkin-section-count {
   font-size: 14px !important;
   font-weight: 500 !important;
-  color: var(--bl-text2, #64748b) !important;
+  color: var(--content-secondary) !important;
 }
 
 .checkin-page .checkin-card-actions {
@@ -49,7 +49,7 @@
 
 .checkin-page
   .checkin-action-btn.teams-chairperson-team-btn--checkout-team.MuiButton-outlined:hover {
-  background: var(--tp-red-bg);
+  background: var(--status-danger-bg);
 }
 
 .checkin-page
@@ -59,7 +59,7 @@
 
 .checkin-page
   .checkin-action-btn.teams-chairperson-team-btn--keep.MuiButton-outlined:hover {
-  background: var(--tp-green-bg);
+  background: var(--status-success-bg);
 }
 
 .checkin-page .checkin-card-actions--grid {
@@ -123,7 +123,7 @@
   font-weight: 600 !important;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: var(--bl-text2, #64748b) !important;
+  color: var(--content-secondary) !important;
   line-height: 1.2;
 }
 
@@ -164,20 +164,20 @@
   justify-content: space-between;
   gap: 16px 20px;
   padding: 12px 16px;
-  background: var(--bl-bg1, #fff);
-  border: 1px solid var(--bl-border, #e2e8f0);
+  background: var(--surface-card);
+  border: 1px solid var(--outline-default);
   border-radius: 10px;
   cursor: pointer;
   transition: background-color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .checkin-page .checkin-list-row:hover {
-  background: var(--bl-bg0, #f8fafc);
+  background: var(--surface-page);
   box-shadow: 0 1px 4px rgba(13, 27, 62, 0.06);
 }
 
 .checkin-page .checkin-list-row:focus-visible {
-  outline: 2px solid var(--bl-text1, #0d1b3e);
+  outline: 2px solid var(--content-primary);
   outline-offset: 2px;
 }
 
@@ -188,7 +188,7 @@
   justify-content: flex-start;
   gap: 6px;
   min-width: 0;
-  color: var(--bl-text1, #0d1b3e);
+  color: var(--content-primary);
   pointer-events: none;
 }
 
@@ -201,7 +201,7 @@
   white-space: nowrap;
   font-size: 0.9375rem !important;
   font-weight: 700 !important;
-  color: var(--bl-text1, #0d1b3e) !important;
+  color: var(--content-primary) !important;
 }
 
 .checkin-page .checkin-list-row__meta {
@@ -258,7 +258,7 @@
 .checkin-page .checkin-list-field__label {
   font-size: 0.8125rem !important;
   font-weight: 500 !important;
-  color: var(--bl-text2, #64748b) !important;
+  color: var(--content-secondary) !important;
   white-space: nowrap;
   flex-shrink: 0;
 }
@@ -422,14 +422,14 @@
   gap: clamp(14px, 2vw, 30px);
   min-width: 0;
   margin-left: auto;
-  color: var(--bl-text2, #64748b);
+  color: var(--content-secondary);
   font-size: calc(0.8125rem + 1px);
   white-space: nowrap;
 }
 
 .checkin-page .checkin-list-row__status {
   min-width: 128px;
-  color: var(--bl-text1, #0d1b3e);
+  color: var(--content-primary);
   font-size: calc(0.75rem + 1px);
   font-weight: 700;
   letter-spacing: 0.035em;

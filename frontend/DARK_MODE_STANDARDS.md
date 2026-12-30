@@ -70,3 +70,20 @@ This change establishes the shared vocabulary and a regression test. The
 remaining migration is deliberately incremental: move each component from
 literal colors and legacy aliases to semantic roles, verify both themes, and
 remove obsolete page-specific dark overrides as each component is migrated.
+
+
+## First component migration pass
+
+The first component pass moves these high-traffic stylesheets onto the semantic
+theme roles rather than adding page-specific dark-mode overrides:
+
+- Check-In list and card styles
+- Teams page surfaces and warning/success treatments
+- Schedule mobile/table/calendar surfaces
+- Ratings page and data-grid surfaces
+- Ballkid homepage cards, headings, secondary copy, and teammate avatars
+
+The theme contract test also checks that these migrated styles do not regress
+to the old Check-In/Schedule/MUI palette aliases, and that the homepage no
+longer depends on fixed MUI palette fallbacks. This is a stylesheet migration,
+not a claim that every nested widget or every route has completed visual QA.
