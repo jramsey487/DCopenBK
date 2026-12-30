@@ -56,6 +56,23 @@ class TicketFlowTests(APITestCase):
         self._ticket_clock = patch("django.utils.timezone.now", return_value=self.now)
         self._ticket_clock.start()
         self.addCleanup(self._ticket_clock.stop)
+
+        # The request view imports these helpers directly, so freeze its
+        # clock/year lookup explicitly as well as Django's shared timezone.
+        # This keeps request-window checks deterministic under middleware.
+        from api.utils.tickets import now_et as _original_now_et
+
+        self._view_clock = patch(
+            "api.views.tickets.now_et",
+            side_effect=lambda value=None: (
+                self.now if value is None else _original_now_et(value)
+            ),
+        )
+        self._view_clock.start()
+        self.addCleanup(self._view_clock.stop)
+        self._view_year = patch("api.views.tickets.get_current_year", return_value=2026)
+        self._view_year.start()
+        self.addCleanup(self._view_year.stop)
         self.ticket_date = (self.now + timedelta(days=1)).date()
         self.closes = self.now + timedelta(hours=2)
 
