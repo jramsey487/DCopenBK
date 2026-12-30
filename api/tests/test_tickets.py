@@ -49,31 +49,13 @@ class TicketFlowTests(APITestCase):
             self.assertEqual(local.tzinfo.key, "Europe/London")
 
     def setUp(self):
-        # Ticket-round tests model a tournament in August. Freeze Django's
-        # clock as well as fixture dates so request windows and year-scoped
-        # round selection remain deterministic when CI runs outside the season.
-        self.now = datetime(2026, 8, 5, 12, 0, tzinfo=EASTERN)
-        self._ticket_clock = patch("django.utils.timezone.now", return_value=self.now)
-        self._ticket_clock.start()
-        self.addCleanup(self._ticket_clock.stop)
-
-        # The request view imports these helpers directly, so freeze its
-        # clock/year lookup explicitly as well as Django's shared timezone.
-        # This keeps request-window checks deterministic under middleware.
-        from api.utils.tickets import now_et as _original_now_et
-
-        self._view_clock = patch(
-            "api.views.tickets.now_et",
-            side_effect=lambda value=None: (
-                self.now if value is None else _original_now_et(value)
-            ),
-        )
-        self._view_clock.start()
-        self.addCleanup(self._view_clock.stop)
-        self._view_year = patch("api.views.tickets.get_current_year", return_value=2026)
-        self._view_year.start()
-        self.addCleanup(self._view_year.stop)
-        self.ticket_date = (self.now + timedelta(days=1)).date()
+        # Keep fixtures relative to the real clock. Ticket rounds are scoped
+        # to the current calendar year, so a fixed August 2026 date becomes a
+        # different-year fixture when CI runs in December or January.
+        # Do not freeze Django's global clock: unrelated views and model-field
+        # defaults also depend on it (including outbox available_at timestamps).
+        self.now = timezone.now().astimezone(EASTERN)
+        self.ticket_date = (timezone.localdate() + timedelta(days=1))
         self.closes = self.now + timedelta(hours=2)
 
         self.ticketing = _user("alexis", "ticketing", "alexis@example.com")
@@ -384,8 +366,8 @@ class TicketFlowTests(APITestCase):
             reverse("ticket-session"),
             {
                 "id": self.session.id,
-                "closes_at": "2026-08-15T11:00:00",
-                "winner_confirm_by": "2026-08-15T18:00:00",
+                "closes_at": self.closes.isoformat(),
+                "winner_confirm_by": (self.now + timedelta(hours=8)).isoformat(),
                 "options": [
                     {
                         "id": self.option.id,
