@@ -2,21 +2,26 @@ name: main
 
 on:
   push:
+    branches: [main]
   pull_request:
+    branches: [main]
   workflow_dispatch:
 
-jobs:
-  build:
-    runs-on: ${{ matrix.os }}
-    strategy:
-      matrix:
-        os: [ubuntu-latest]
-        python-version: ["3.12"]
+# Keep only the newest run for a branch/PR. A newer commit makes an older
+# validation run obsolete, so stop spending runner time on it.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 
-    # Non-production test key. The CI database is configured separately below.
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    name: Django tests (Python 3.12)
+    runs-on: ubuntu-latest
     env:
       SECRET_KEY: "github-actions-test-key-not-for-production"
-
     services:
       postgres:
         image: postgres:16
@@ -26,17 +31,16 @@ jobs:
           POSTGRES_PASSWORD: postgres
         ports:
           - 5432:5432
-        # needed because the postgres container does not provide a healthcheck
         options: --health-cmd "pg_isready -U postgres -d github_actions" --health-interval 10s --health-timeout 5s --health-retries 3
-
     steps:
       - uses: actions/checkout@v5
-      - name: Set up Python ${{ matrix.python-version }}
+      - name: Set up Python 3.12
         uses: actions/setup-python@v6
         with:
-          python-version: ${{ matrix.python-version }}
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
       - name: Install dependencies
-        # Calibration is vendored under api/calibration; no Git-based rcal install is needed.
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
@@ -46,12 +50,16 @@ jobs:
         run: python manage.py migrate
       - name: Run Django tests
         # PYTHONHASHSEED=0 pins Python's hash randomization so that set
-        # iteration order is deterministic. The vendored calibration algorithm
-        # enumerates unordered sets when building its linear system, which makes
-        # TestCalibratedRatingsView flaky under the default random seed.
+        # iteration order is deterministic in the vendored calibration code.
         env:
           PYTHONHASHSEED: "0"
         run: python manage.py test
+
+  frontend:
+    name: Frontend tests (Node 22)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
       - name: Set up Node.js
         uses: actions/setup-node@v5
         with:
@@ -66,18 +74,29 @@ jobs:
         env:
           CI: "true"
         run: npx --yes --package=npm@12.2.0 npm test -- --run
-      - name: Build production Docker image
-        # Keep this after the backend and frontend test suites so a frontend
-        # build failure does not prevent backend migrations and tests from running.
-        # Pass the checked-out commit so the image metadata is traceable.
-        run: docker build --build-arg VCS_REF="${GITHUB_SHA}" --tag dcopenbk:ci .
+
+  docker:
+    name: Production Docker build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+      - name: Build production image (cached, not pushed)
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: false
+          tags: dcopenbk:ci
+          build-args: |
+            VCS_REF=${{ github.sha }}
+          cache-from: type=gha,scope=dcopenbk-ci
+          cache-to: type=gha,mode=max,scope=dcopenbk-ci
 
   deploy:
     name: Deploy dcopenbk to Fly.io
-    # The first production deployment is deliberately manual. This job only
-    # runs when a workflow_dispatch run has completed the full build job.
     if: github.event_name == 'workflow_dispatch'
-    needs: build
+    needs: [backend, frontend, docker]
     runs-on: ubuntu-latest
     concurrency:
       group: fly-production-deploy
