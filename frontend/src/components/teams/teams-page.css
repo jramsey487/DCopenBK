@@ -315,7 +315,7 @@
 
   .team-pairs-error {
     font-size: 12px;
-    color: var(--danger, #dc2626);
+    color: var(--status-danger-fg);
     margin: 0 0 8px;
   }
 
@@ -1475,13 +1475,13 @@
   width: 36px;
   height: 36px;
   border-radius: 10px;
-  border: 1px solid var(--border, #e2e8f0);
+  border: 1px solid var(--outline-default);
   background: var(--surface-card);
-  color: var(--nav, #0d1b3e);
+  color: var(--action-primary-bg);
 }
 
 .create-teams-dialog-stepper-btn.MuiIconButton-root:hover:not(.Mui-disabled) {
-  background: var(--bg0, #f8fafc);
+  background: var(--surface-page);
   border-color: #cbd5e1;
 }
 
@@ -1503,7 +1503,7 @@
   font-size: 1.25rem;
   font-weight: 650;
   letter-spacing: -0.03em;
-  color: var(--nav, #0d1b3e);
+  color: var(--action-primary-bg);
   padding: 10px 8px;
   -moz-appearance: textfield;
 }
@@ -1517,7 +1517,7 @@
 }
 
 .create-teams-dialog-input .MuiOutlinedInput-notchedOutline {
-  border-color: var(--border, #e2e8f0);
+  border-color: var(--outline-default);
 }
 
 .create-teams-dialog-input
@@ -1538,7 +1538,7 @@
   text-align: center;
   font-size: 12px !important;
   font-weight: 500 !important;
-  color: var(--text2, #64748b) !important;
+  color: var(--content-secondary) !important;
   letter-spacing: -0.01em;
 }
 
@@ -1566,17 +1566,17 @@
   border-color: #5b21b6 !important;
 }
 
-.create-teams-dialog-action-btn.create-teams-dialog-action-btn--success.MuiButton-root,
-.create-teams-dialog-action-btn.create-teams-dialog-action-btn--success.MuiButton-root:hover,
-.create-teams-dialog-action-btn.create-teams-dialog-action-btn--success.Mui-disabled {
-  background-color: var(--success, #15803d) !important;
-  border-color: var(--success, #15803d) !important;
+.create-teams-dialog-action-btn.create-teams-dialog-action-btn--status-success-fg.MuiButton-root,
+.create-teams-dialog-action-btn.create-teams-dialog-action-btn--status-success-fg.MuiButton-root:hover,
+.create-teams-dialog-action-btn.create-teams-dialog-action-btn--status-success-fg.Mui-disabled {
+  background-color: var(--status-success-fg) !important;
+  border-color: var(--status-success-fg) !important;
   color: #fff !important;
   opacity: 1 !important;
   animation: confirm-dialog-btn-success 0.55s ease-out;
 }
 
-.create-teams-dialog-action-btn.create-teams-dialog-action-btn--success
+.create-teams-dialog-action-btn.create-teams-dialog-action-btn--status-success-fg
   .MuiButton-startIcon {
   margin-right: 6px;
   animation: confirm-dialog-check-pop 0.45s ease-out;
