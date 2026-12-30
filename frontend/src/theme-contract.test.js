@@ -100,3 +100,14 @@ describe("migrated high-traffic component styles", () => {
     expect(homeCss).toContain("var(--surface-card)");
   });
 });
+
+describe("shared MUI tab dark-mode contrast", () => {
+  it("defines readable semantic colors for inactive, selected, and disabled tabs", () => {
+    expect(themeCss).toContain(':root[data-theme="dark"] .MuiTab-root');
+    expect(themeCss).toContain("color: var(--content-secondary);");
+    expect(themeCss).toContain(':root[data-theme="dark"] .MuiTab-root.Mui-selected');
+    expect(themeCss).toContain("color: var(--status-info-fg);");
+    expect(themeCss).toContain(':root[data-theme="dark"] .MuiTab-root.Mui-disabled');
+    expect(themeCss).toContain("color: var(--content-tertiary);");
+  });
+});
