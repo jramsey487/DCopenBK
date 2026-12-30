@@ -39,6 +39,20 @@
   }
   
   .app-navbar-brand {
+    cursor: pointer;
+    border-radius: 8px;
+    transition: opacity 0.15s ease, outline-offset 0.15s ease;
+  }
+
+  .app-navbar-brand:hover {
+    opacity: 0.88;
+  }
+
+  .app-navbar-brand:focus-visible {
+    outline: 2px solid var(--brand-red);
+    outline-offset: 4px;
+  }
+
     display: flex;
     align-items: center;
     gap: 10px;
