@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 
-const themeCss = readFileSync(new URL("./theme.css", import.meta.url), "utf8");
+// Vitest runs from the frontend package root. Using process.cwd() avoids
+// relying on import.meta.url, which may be transformed to a non-file URL.
+const themeCss = readFileSync(resolve(process.cwd(), "src/theme.css"), "utf8");
 
 function getLastRuleBlock(selector, token) {
   const declaration = `${token}:`;
@@ -50,10 +53,7 @@ describe("semantic theme contract", () => {
     const block = getLastRuleBlock(":root {", "--surface-page");
     expect(block).not.toBe("");
     for (const token of requiredTokens) {
-      expect(
-        block.includes(`${token}:`),
-        `missing light token ${token}`
-      ).toBe(true);
+      expect(block.includes(`${token}:`), `missing light token ${token}`).toBe(true);
     }
   });
 
@@ -61,10 +61,7 @@ describe("semantic theme contract", () => {
     const block = getLastRuleBlock(':root[data-theme="dark"] {', "--surface-page");
     expect(block).not.toBe("");
     for (const token of requiredTokens) {
-      expect(
-        block.includes(`${token}:`),
-        `missing dark token ${token}`
-      ).toBe(true);
+      expect(block.includes(`${token}:`), `missing dark token ${token}`).toBe(true);
     }
   });
 
