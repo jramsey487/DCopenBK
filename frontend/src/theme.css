@@ -1390,8 +1390,9 @@ body,
 #app {
   color: var(--content-primary);
   background-color: var(--surface-page);
-  color-scheme: light;
 }
+
+:root { color-scheme: light; }
 
 :root[data-theme="dark"] {
   color-scheme: dark;
