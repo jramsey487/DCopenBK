@@ -1303,3 +1303,131 @@
   color: var(--blue-text) !important;
   -webkit-text-fill-color: var(--blue-text) !important;
 }
+
+
+/* ==========================================================================
+   Semantic theme contract
+   Components should consume these role-based tokens instead of choosing
+   their own foreground, surface, border, control, or status colors.
+   Keep light and dark values in the paired blocks below.
+   ========================================================================== */
+:root {
+  --surface-page: var(--bg0);
+  --surface-card: var(--bg1);
+  --surface-raised: var(--bg1);
+  --surface-subtle: var(--bg2);
+  --surface-overlay: var(--bg1);
+
+  --content-primary: var(--text1);
+  --content-secondary: var(--text2);
+  --content-tertiary: var(--text3);
+
+  --outline-default: var(--border);
+  --outline-focus: var(--blue-text);
+
+  --control-surface: var(--bg1);
+  --control-border: var(--border);
+  --control-placeholder: var(--text3);
+
+  --action-primary-bg: var(--nav);
+  --action-primary-fg: #ffffff;
+  --action-primary-hover: #152a5c;
+
+  --status-success-fg: var(--green-text);
+  --status-success-bg: var(--green-bg);
+  --status-success-border: var(--green-border);
+  --status-warning-fg: #92400e;
+  --status-warning-bg: #fffbeb;
+  --status-warning-border: #fcd34d;
+  --status-danger-fg: var(--red-text);
+  --status-danger-bg: var(--red-bg);
+  --status-danger-border: var(--red-border);
+  --status-info-fg: var(--blue-text);
+  --status-info-bg: var(--blue-bg);
+  --status-info-border: var(--blue-border);
+}
+
+:root[data-theme="dark"] {
+  --surface-page: var(--bg0);
+  --surface-card: var(--bg1);
+  --surface-raised: var(--bg2);
+  --surface-subtle: var(--bg2);
+  --surface-overlay: var(--bg1);
+
+  --content-primary: var(--text1);
+  --content-secondary: var(--text2);
+  --content-tertiary: var(--text3);
+
+  --outline-default: var(--border);
+  --outline-focus: var(--blue-text);
+
+  --control-surface: var(--bg1);
+  --control-border: var(--border);
+  --control-placeholder: var(--text3);
+
+  --action-primary-bg: #315f9d;
+  --action-primary-fg: #ffffff;
+  --action-primary-hover: #4075b8;
+
+  --status-success-fg: var(--green-text);
+  --status-success-bg: var(--green-bg);
+  --status-success-border: var(--green-border);
+  --status-warning-fg: #fcd34d;
+  --status-warning-bg: #382b16;
+  --status-warning-border: #80602a;
+  --status-danger-fg: var(--red-text);
+  --status-danger-bg: var(--red-bg);
+  --status-danger-border: var(--red-border);
+  --status-info-fg: var(--blue-text);
+  --status-info-bg: var(--blue-bg);
+  --status-info-border: var(--blue-border);
+}
+
+/* App boundary defaults: page chrome and framework surfaces use the contract. */
+html,
+body,
+#root,
+#app {
+  color: var(--content-primary);
+  background-color: var(--surface-page);
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] html,
+:root[data-theme="dark"] body,
+:root[data-theme="dark"] #root,
+:root[data-theme="dark"] #app {
+  color: var(--content-primary);
+  background-color: var(--surface-page);
+  color-scheme: dark;
+}
+
+:root[data-theme="dark"] .MuiPaper-root,
+:root[data-theme="dark"] .MuiDialog-paper,
+:root[data-theme="dark"] .MuiMenu-paper,
+:root[data-theme="dark"] .MuiPopover-paper,
+:root[data-theme="dark"] .MuiDrawer-paper,
+:root[data-theme="dark"] .MuiAccordion-root,
+:root[data-theme="dark"] .MuiAccordionSummary-root,
+:root[data-theme="dark"] .MuiAccordionDetails-root {
+  color: var(--content-primary);
+  background-color: var(--surface-card);
+  border-color: var(--outline-default);
+}
+
+:root[data-theme="dark"] .MuiInputBase-root,
+:root[data-theme="dark"] .MuiOutlinedInput-root,
+:root[data-theme="dark"] .MuiSelect-select,
+:root[data-theme="dark"] input,
+:root[data-theme="dark"] textarea,
+:root[data-theme="dark"] select {
+  color: var(--content-primary);
+  background-color: var(--control-surface);
+  border-color: var(--control-border);
+}
+
+:root[data-theme="dark"] input::placeholder,
+:root[data-theme="dark"] textarea::placeholder {
+  color: var(--control-placeholder);
+  opacity: 1;
+}
