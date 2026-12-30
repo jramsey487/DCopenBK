@@ -16,8 +16,8 @@
     padding: 40px 16px;
     text-align: center;
     font-size: 14px;
-    color: var(--tp-text2);
-    background: var(--tp-bg0);
+    color: var(--content-secondary);
+    background: var(--surface-page);
     border-radius: 12px;
   }
   
@@ -39,19 +39,19 @@
   
   .team-card {
     position: relative;
-    background: var(--tp-bg1);
-    border: 0.5px solid var(--tp-border);
+    background: var(--surface-card);
+    border: 0.5px solid var(--outline-default);
     border-radius: 12px;
     overflow: hidden;
     box-shadow: 0 1px 2px rgba(13, 27, 62, 0.04);
   }
   
   .team-card.is-mine {
-    border: 1.5px solid var(--tp-nav);
+    border: 1.5px solid var(--action-primary-bg);
   }
   
   .team-card.is-on-court {
-    border-color: var(--tp-green);
+    border-color: var(--status-success-fg);
   }
   
   .team-card-head {
@@ -60,11 +60,11 @@
     justify-content: space-between;
     gap: 10px;
     padding: 12px 16px;
-    background: var(--tp-bg2);
+    background: var(--surface-raised);
   }
   
   .team-card.is-on-court .team-card-head {
-    background: var(--tp-green-bg);
+    background: var(--status-success-bg);
   }
 
   .team-card-head-left {
@@ -92,8 +92,8 @@
     gap: 8px;
     margin: 0;
     padding: 10px 14px;
-    border-top: 0.5px solid var(--tp-border);
-    background: #fffbeb;
+    border-top: 0.5px solid var(--outline-default);
+    background: var(--status-warning-bg);
   }
 
   .court-note--empty {
@@ -103,10 +103,10 @@
     margin: 0;
     padding: 8px 14px;
     border: none;
-    border-top: 0.5px solid var(--tp-border);
+    border-top: 0.5px solid var(--outline-default);
     border-bottom: none;
     background: transparent;
-    color: var(--tp-text2);
+    color: var(--content-secondary);
     font-family: var(--font-sans);
     font-size: 12px;
     font-weight: 500;
@@ -115,15 +115,15 @@
   }
 
   .court-note--empty:hover {
-    background: var(--tp-bg2);
-    color: var(--tp-nav);
+    background: var(--surface-raised);
+    color: var(--action-primary-bg);
   }
 
   .court-note--editing {
     flex-direction: column;
     align-items: stretch;
     gap: 8px;
-    background: #fff;
+    background: var(--surface-card);
   }
 
   .court-note__label {
@@ -131,7 +131,7 @@
     font-weight: 600;
     letter-spacing: 0.04em;
     text-transform: uppercase;
-    color: var(--tp-text2);
+    color: var(--content-secondary);
   }
 
   .court-note__message {
@@ -140,7 +140,7 @@
     margin: 0;
     font-size: 13px;
     font-weight: 500;
-    color: #92400e;
+    color: var(--status-warning-fg);
     line-height: 1.4;
     white-space: pre-wrap;
   }
@@ -150,19 +150,19 @@
     box-sizing: border-box;
     margin: 0;
     padding: 8px 10px;
-    border: 1px solid var(--tp-border);
+    border: 1px solid var(--outline-default);
     border-radius: 8px;
     font-family: var(--font-sans);
     font-size: 13px;
     line-height: 1.4;
-    color: var(--tp-text1);
+    color: var(--content-primary);
     resize: vertical;
     min-height: 52px;
   }
 
   .court-note__input:focus {
     outline: none;
-    border-color: var(--tp-nav);
+    border-color: var(--action-primary-bg);
   }
 
   .court-note__actions {
@@ -174,7 +174,7 @@
 
   .court-note__edit.MuiIconButton-root {
     flex-shrink: 0;
-    color: #b45309;
+    color: var(--status-warning-fg);
     margin: -4px -4px 0 0;
   }
 
@@ -188,12 +188,12 @@
   .team-card-title {
     font-size: 16px;
     font-weight: 600;
-    color: var(--tp-text1);
+    color: var(--content-primary);
   }
   
   .team-card-count {
     font-size: 13px;
-    color: var(--tp-text2);
+    color: var(--content-secondary);
   }
   
   
@@ -203,7 +203,7 @@
     gap: 4px;
     font-size: 11px;
     font-weight: 600;
-    color: #047857;
+    color: var(--status-success-fg);
   }
   
   .team-card-oncourt-badge::before {
@@ -222,17 +222,17 @@
     max-width: 55%;
     padding: 3px 10px;
     border-radius: 999px;
-    border: 1px solid var(--tp-border);
-    background: #fff;
-    color: var(--tp-text2);
+    border: 1px solid var(--outline-default);
+    background: var(--surface-card);
+    color: var(--content-secondary);
     font-size: 12px;
     font-weight: 600;
     white-space: nowrap;
   }
 
   .team-card-court-pill.is-live {
-    border-color: var(--tp-green);
-    color: #047857;
+    border-color: var(--status-success-fg);
+    color: var(--status-success-fg);
   }
 
   .team-card-court-pill__dot {
@@ -256,7 +256,7 @@
 
   .team-card-assignment {
     font-size: 13px;
-    color: var(--tp-text2);
+    color: var(--content-secondary);
   }
   
   .team-card-body {
@@ -265,7 +265,7 @@
   
   .team-position-block {
     padding: 10px 0;
-    border-top: 0.5px solid var(--tp-border);
+    border-top: 0.5px solid var(--outline-default);
   }
   
   .team-position-block:first-child {
@@ -282,14 +282,14 @@
   .team-position-label {
     font-size: 13px;
     font-weight: 600;
-    color: var(--tp-text2);
+    color: var(--content-secondary);
     text-transform: uppercase;
     letter-spacing: 0.05em;
   }
   
   .team-position-count {
     font-size: 12px;
-    color: var(--tp-text3);
+    color: var(--content-tertiary);
   }
   
   .team-member-list {
@@ -308,7 +308,7 @@
 
   .team-pairs-hint {
     font-size: 12px;
-    color: var(--tp-text2);
+    color: var(--content-secondary);
     margin: 0 0 8px;
     line-height: 1.35;
   }
@@ -340,8 +340,8 @@
     box-sizing: border-box;
     padding: 10px 12px;
     border-radius: 12px;
-    border: 0.5px solid var(--tp-green-border, var(--tp-green));
-    background: var(--tp-green-bg);
+    border: 0.5px solid var(--status-success-border, var(--status-success-fg));
+    background: var(--status-success-bg);
   }
 
   .team-pair-card__members {
@@ -398,7 +398,7 @@
     border-radius: 50%;
     overflow: hidden;
     flex-shrink: 0;
-    background: var(--tp-nav);
+    background: var(--action-primary-bg);
     color: rgba(255, 255, 255, 0.8);
     display: flex;
     align-items: center;
@@ -408,7 +408,7 @@
     letter-spacing: -0.02em;
     position: relative;
     z-index: 1;
-    box-shadow: 0 0 0 2px var(--tp-green-bg);
+    box-shadow: 0 0 0 2px var(--status-success-bg);
   }
 
   .team-pair-member__avatar img {
@@ -438,7 +438,7 @@
   }
 
   .team-pair-card__unpair.MuiIconButton-root:hover {
-    color: var(--tp-nav);
+    color: var(--action-primary-bg);
     background: rgba(255, 255, 255, 0.55);
   }
 
@@ -547,21 +547,21 @@
 
   /* Brief tap feedback on touch; hover only on real pointers */
   .team-pairs-select.is-editable:active:not(.is-selected) {
-    background: var(--tp-bg2);
+    background: var(--surface-raised);
   }
 
   @media (hover: hover) and (pointer: fine) {
     .team-pairs-select.is-editable:hover:not(.is-selected) {
-      background: var(--tp-bg2);
+      background: var(--surface-raised);
     }
   }
 
   .team-pairs-select.is-selected {
     position: relative;
     z-index: 1;
-    box-shadow: 0 0 0 2px var(--tp-nav);
+    box-shadow: 0 0 0 2px var(--action-primary-bg);
     border-radius: 8px;
-    background: var(--tp-bg2);
+    background: var(--surface-raised);
   }
 
   .team-pairs-select.is-editable:focus {
@@ -569,7 +569,7 @@
   }
 
   .team-pairs-select.is-editable:focus-visible {
-    outline: 2px solid var(--tp-nav);
+    outline: 2px solid var(--action-primary-bg);
     outline-offset: 1px;
   }
 
@@ -604,7 +604,7 @@
     height: 56px;
     border-radius: 50%;
     overflow: hidden;
-    background: var(--tp-nav);
+    background: var(--action-primary-bg);
     color: rgba(255, 255, 255, 0.65);
     display: flex;
     align-items: center;
@@ -624,7 +624,7 @@
   .team-photo-name {
     font-size: 12.5px;
     font-weight: 500;
-    color: var(--tp-text1);
+    color: var(--content-primary);
     line-height: 1.25;
     max-width: 100%;
   }
@@ -668,7 +668,7 @@
     pointer-events: none;
     z-index: 6;
     box-shadow: inset 0 0 0 2px
-      color-mix(in srgb, var(--tp-nav) 28%, transparent);
+      color-mix(in srgb, var(--action-primary-bg) 28%, transparent);
     opacity: 0;
     transition: opacity 0.12s ease;
   }
@@ -680,7 +680,7 @@
   .team-card.teams-chairperson-card.is-new-team {
     border-style: dashed;
     border-width: 1px;
-    border-color: var(--tp-text3);
+    border-color: var(--content-tertiary);
     box-shadow: none;
   }
 
@@ -703,8 +703,8 @@
     gap: 8px;
     padding: 0 16px 12px;
     font-size: 13px;
-    color: var(--tp-text2);
-    background: var(--tp-bg2);
+    color: var(--content-secondary);
+    background: var(--surface-raised);
   }
 
   .teams-chairperson-head-secondary__assignment {
@@ -723,7 +723,7 @@
     width: 100%;
     flex-shrink: 0;
     padding-top: 8px;
-    border-top: 1px solid var(--tp-border);
+    border-top: 1px solid var(--outline-default);
   }
 
   .teams-chairperson-head-secondary__buttons .teams-chairperson-team-btn {
@@ -743,40 +743,40 @@
   }
 
   .teams-chairperson-team-btn--end.MuiButton-outlined {
-    color: var(--tp-blue-text);
-    border-color: var(--tp-blue-border);
-    background: var(--tp-blue-bg);
+    color: var(--status-info-fg);
+    border-color: var(--status-info-border);
+    background: var(--status-info-bg);
   }
 
   .teams-chairperson-team-btn--end.MuiButton-outlined:hover {
-    background: var(--tp-blue-bg-hover);
-    border-color: var(--tp-blue-border-hover);
+    background: var(--status-info-bg-hover);
+    border-color: var(--status-info-border-hover);
   }
 
   .teams-chairperson-team-btn--keep.MuiButton-outlined {
-    color: var(--tp-green-text);
-    border-color: var(--tp-green-border);
-    background: var(--tp-green-bg);
+    color: var(--status-success-fg-text);
+    border-color: var(--status-success-border);
+    background: var(--status-success-bg);
   }
 
   .teams-chairperson-team-btn--keep.MuiButton-outlined:hover {
-    background: var(--tp-green-bg-hover);
-    border-color: var(--tp-green-border-hover);
+    background: var(--status-success-bg-hover);
+    border-color: var(--status-success-border-hover);
   }
 
   .teams-chairperson-team-btn--checkout-team.MuiButton-outlined {
-    color: var(--tp-red-text);
-    border-color: var(--tp-red-border);
-    background: var(--tp-red-bg);
+    color: var(--status-danger-fg);
+    border-color: var(--status-danger-border);
+    background: var(--status-danger-bg);
   }
 
   .teams-chairperson-team-btn--checkout-team.MuiButton-outlined:hover {
-    background: var(--tp-red-bg-hover);
-    border-color: var(--tp-red-border-hover);
+    background: var(--status-danger-bg-hover);
+    border-color: var(--status-danger-border-hover);
   }
 
   .team-card.is-on-court .teams-chairperson-head-secondary {
-    background: var(--tp-green-bg);
+    background: var(--status-success-bg);
   }
 
   .teams-chairperson-ballkid-actions {
@@ -828,13 +828,13 @@
   .teams-chairperson-unassigned-title {
     font-size: 18px;
     font-weight: 600;
-    color: var(--tp-text1);
+    color: var(--content-primary);
   }
 
   .teams-chairperson-unassigned-count {
     font-size: 15px;
     font-weight: 500;
-    color: var(--tp-text2);
+    color: var(--content-secondary);
   }
 
   .teams-chairperson-page {
@@ -974,33 +974,33 @@
   }
 
   .teams-chairperson-action-btn--unassign.MuiButton-outlined {
-    color: var(--tp-blue-text);
-    background: var(--tp-blue-bg);
-    border: 1px solid var(--tp-blue-border);
+    color: var(--status-info-fg);
+    background: var(--status-info-bg);
+    border: 1px solid var(--status-info-border);
   }
 
   .teams-chairperson-action-btn--unassign.MuiButton-outlined:hover:not(.Mui-disabled) {
-    background: var(--tp-blue-bg-hover);
-    border-color: var(--tp-blue-border-hover);
+    background: var(--status-info-bg-hover);
+    border-color: var(--status-info-border-hover);
     box-shadow: 0 2px 8px rgba(29, 78, 216, 0.12);
   }
 
   .teams-chairperson-action-btn--checkout.MuiButton-outlined {
-    color: var(--tp-red-text);
-    background: var(--tp-red-bg);
-    border: 1px solid var(--tp-red-border);
+    color: var(--status-danger-fg);
+    background: var(--status-danger-bg);
+    border: 1px solid var(--status-danger-border);
   }
 
   .teams-chairperson-action-btn--checkout.MuiButton-outlined:hover:not(.Mui-disabled) {
-    background: var(--tp-red-bg-hover);
-    border-color: var(--tp-red-border-hover);
+    background: var(--status-danger-bg-hover);
+    border-color: var(--status-danger-border-hover);
     box-shadow: 0 2px 8px rgba(185, 28, 28, 0.12);
   }
 
   .teams-chairperson-action-btn.MuiButton-outlined.Mui-disabled {
-    color: var(--tp-text3);
-    background: var(--tp-bg0);
-    border-color: var(--tp-border);
+    color: var(--content-tertiary);
+    background: var(--surface-page);
+    border-color: var(--outline-default);
     opacity: 1;
   }
 
@@ -1121,7 +1121,7 @@
 
   .teams-chairperson-drop-hint {
     font-size: 12px;
-    color: var(--tp-text3);
+    color: var(--content-tertiary);
     margin: 0 0 8px;
   }
 
@@ -1137,7 +1137,7 @@
     gap: 8px;
     margin-bottom: 12px;
     padding-bottom: 12px;
-    border-bottom: 1px solid var(--tp-border);
+    border-bottom: 1px solid var(--outline-default);
   }
 
   .teams-mobile-unassigned-table {
@@ -1154,8 +1154,8 @@
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.06em;
-    color: var(--tp-text2);
-    border-bottom: 1px solid var(--tp-border);
+    color: var(--content-secondary);
+    border-bottom: 1px solid var(--outline-default);
   }
 
   .teams-mobile-unassigned-table__row {
@@ -1164,7 +1164,7 @@
     gap: 8px;
     align-items: start;
     padding: 12px 0;
-    border-bottom: 1px solid var(--tp-border);
+    border-bottom: 1px solid var(--outline-default);
   }
 
   .teams-mobile-unassigned-table__row:last-child {
@@ -1190,7 +1190,7 @@
   .teams-mobile-unassigned-table__position {
     font-size: 13px;
     font-weight: 500;
-    color: var(--tp-text1);
+    color: var(--content-primary);
     line-height: 1.35;
     padding-top: 2px;
     text-align: left;
@@ -1433,7 +1433,7 @@
   }
 
   .teams-mobile-unassigned-table__name a {
-    color: var(--tp-text1);
+    color: var(--content-primary);
     font-weight: 600;
     text-decoration: none;
   }
@@ -1451,7 +1451,7 @@
   .team-pairs-unpaired--rows .ballkid-and-icon a,
   .team-pairs-unpaired--rows .ballkid-and-icon .ballkid-list-plain-name,
   .team-pairs-unpaired--rows .ballkid-and-icon .MuiTypography-root {
-    color: var(--tp-text1);
+    color: var(--content-primary);
     font-weight: 700;
     font-size: 1rem;
     line-height: 1.25;
@@ -1476,7 +1476,7 @@
   height: 36px;
   border-radius: 10px;
   border: 1px solid var(--border, #e2e8f0);
-  background: #fff;
+  background: var(--surface-card);
   color: var(--nav, #0d1b3e);
 }
 
@@ -1495,7 +1495,7 @@
 
 .create-teams-dialog-input .MuiOutlinedInput-root {
   border-radius: 10px;
-  background: #fff;
+  background: var(--surface-card);
 }
 
 .create-teams-dialog-input .MuiOutlinedInput-input {
