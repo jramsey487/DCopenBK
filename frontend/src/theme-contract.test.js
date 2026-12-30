@@ -4,7 +4,9 @@ import { readFileSync } from "node:fs";
 const themeCss = readFileSync(new URL("./theme.css", import.meta.url), "utf8");
 
 function getLastRuleBlock(selector, token) {
-  const tokenIndex = themeCss.lastIndexOf(token);
+  const declaration = `${token}:`;
+  const tokenIndex =
+    selector === ":root {" ? themeCss.indexOf(declaration) : themeCss.lastIndexOf(declaration);
   const start = themeCss.lastIndexOf(selector, tokenIndex);
   if (start < 0 || tokenIndex < start) return "";
   const open = themeCss.indexOf("{", start);
