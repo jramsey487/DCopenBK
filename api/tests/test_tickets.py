@@ -850,7 +850,7 @@ class TicketFlowTests(APITestCase):
             reverse("ticket-session"),
             {
                 "id": self.session.id,
-                "closes_at": "2026-08-15T11:00:00",
+                "closes_at": self.closes.isoformat(),
                 "options": [
                     {
                         "id": self.option.id,
@@ -883,7 +883,7 @@ class TicketFlowTests(APITestCase):
             reverse("ticket-session"),
             {
                 "id": self.session.id,
-                "closes_at": "2026-08-15T11:00:00",
+                "closes_at": self.closes.isoformat(),
                 "options": [
                     {
                         "id": self.option.id,
@@ -1287,7 +1287,7 @@ class TicketFlowTests(APITestCase):
         response = self.client.put(
             reverse("ticket-session"),
             {
-                "closes_at": "2026-08-15T11:00:00",
+                "closes_at": self.closes.isoformat(),
                 "options": [
                     {
                         "session_number": 20,
@@ -1312,7 +1312,7 @@ class TicketFlowTests(APITestCase):
         response = self.client.put(
             reverse("ticket-session"),
             {
-                "closes_at": "2026-08-15T11:00:00",
+                "closes_at": self.closes.isoformat(),
                 "options": [
                     {
                         "session_number": 20,
@@ -1340,7 +1340,7 @@ class TicketFlowTests(APITestCase):
         response = self.client.put(
             reverse("ticket-session"),
             {
-                "closes_at": "2026-08-15T11:00:00",
+                "closes_at": self.closes.isoformat(),
                 "options": [
                     {
                         "session_number": 20,
