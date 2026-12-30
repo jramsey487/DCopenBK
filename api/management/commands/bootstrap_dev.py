@@ -5,31 +5,38 @@ from api.dev_local import DEFAULT_DEV_PASSWORD, create_dev_user, ensure_dev_grou
 
 class Command(BaseCommand):
     help = (
-        "Local dev: ensure auth groups exist and create default chairperson "
-        f"(local.chair / {DEFAULT_DEV_PASSWORD}) plus ticketing "
-        f"(alexis.tickets / {DEFAULT_DEV_PASSWORD})."
+        "Local dev: create the default chairperson, ticketing, captain, "
+        f"and ballkid accounts (password: {DEFAULT_DEV_PASSWORD})."
     )
 
     def handle(self, *args, **options):
         try:
             ensure_dev_groups()
-            _, user = create_dev_user(
-                first_name="Local",
-                last_name="Chair",
-                role="chairperson",
-            )
-            create_dev_user(
-                first_name="Alexis",
-                last_name="Tickets",
-                role="ticketing",
-            )
-        except RuntimeError as exc:
+            defaults = [
+                ("Local", "Chair", "chairperson", {}),
+                ("Alexis", "Tickets", "ticketing", {}),
+                ("Benjamin", "Apelbaum", "captain", {"num_years_experience": 4}),
+                ("Test", "Ballkid", "ballkid", {}),
+            ]
+            users = []
+            for first_name, last_name, role, extra in defaults:
+                _, user = create_dev_user(
+                    first_name=first_name,
+                    last_name=last_name,
+                    role=role,
+                    **extra,
+                )
+                users.append(user)
+
+        except (RuntimeError, ValueError) as exc:
             raise CommandError(str(exc)) from exc
 
+        credentials = ", ".join(
+            f"{user.username} / {DEFAULT_DEV_PASSWORD}" for user in users
+        )
         self.stdout.write(
             self.style.SUCCESS(
-                f"Ready. Log in as {user.username} / {DEFAULT_DEV_PASSWORD} "
-                f"(or alexis.tickets / {DEFAULT_DEV_PASSWORD} for Ticketing), "
-                "then use /debug or create_dev_user for more accounts."
+                f"Ready. Local development logins: {credentials}. "
+                "Open /debug to seed additional tournament data."
             )
         )
