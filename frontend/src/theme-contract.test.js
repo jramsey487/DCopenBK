@@ -38,7 +38,7 @@ describe("semantic theme contract", () => {
     expect(block).not.toBe("");
     for (const token of requiredTokens) {
       expect(
-        block.split(/\\r?\\n/).some((line) => line.trim().startsWith(`${token}:`)),
+        block.split(/\r?\n/).some((line) => line.trim().startsWith(`${token}:`)),
         `missing light token ${token}`
       ).toBe(true);
     }
@@ -49,7 +49,7 @@ describe("semantic theme contract", () => {
     expect(block).not.toBe("");
     for (const token of requiredTokens) {
       expect(
-        block.split(/\\r?\\n/).some((line) => line.trim().startsWith(`${token}:`)),
+        block.split(/\r?\n/).some((line) => line.trim().startsWith(`${token}:`)),
         `missing dark token ${token}`
       ).toBe(true);
     }
