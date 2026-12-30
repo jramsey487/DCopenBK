@@ -35,3 +35,42 @@
  .ballkid-home-team-grid { grid-template-columns:repeat(4,minmax(0,1fr)); }
  .ballkid-home-teammate__avatar { width:54px!important; height:54px!important; }
 }
+
+
+/* Ballkid homepage dark-mode contrast: keep card headings and copy on the
+   foreground token instead of inheriting light-theme/navy heading colors. */
+:root[data-theme="dark"] .ballkid-home-page,
+:root[data-theme="dark"] .ballkid-home-page h1,
+:root[data-theme="dark"] .ballkid-home-page h2,
+:root[data-theme="dark"] .ballkid-home-page h3,
+:root[data-theme="dark"] .ballkid-home-page strong,
+:root[data-theme="dark"] .ballkid-home-page b {
+  color: var(--text1);
+}
+
+:root[data-theme="dark"] .ballkid-home-page .ballkid-home-welcome p,
+:root[data-theme="dark"] .ballkid-home-page .ballkid-home-eyebrow,
+:root[data-theme="dark"] .ballkid-home-page .ballkid-home-muted,
+:root[data-theme="dark"] .ballkid-home-page .ballkid-home-status p,
+:root[data-theme="dark"] .ballkid-home-page .ballkid-home-next > div span,
+:root[data-theme="dark"] .ballkid-home-page .ballkid-home-teammate__role {
+  color: var(--text2);
+}
+
+:root[data-theme="dark"] .ballkid-home-page .ballkid-home-card {
+  background: var(--bg1);
+  border-color: var(--border);
+}
+
+:root[data-theme="dark"] .ballkid-home-page .ballkid-home-shift {
+  border-color: var(--border);
+}
+
+:root[data-theme="dark"] .ballkid-home-page .ballkid-home-teammate {
+  color: var(--text1);
+}
+
+:root[data-theme="dark"] .ballkid-home-page .ballkid-home-teammate__avatar {
+  background: var(--bg2) !important;
+  color: var(--text1) !important;
+}
