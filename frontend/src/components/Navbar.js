@@ -385,7 +385,7 @@ export default function Navbar({ isLoggedIn, setToken }) {
     <header className="app-navbar">
       <div className="app-navbar-inner">
         <div className="app-navbar-left">
-          <Link className="app-navbar-brand" to={homeUrl} aria-label="Go to homepage">
+          <Link className="app-navbar-brand" to={homeUrl} aria-label="Go to homepage" title="Home">
             <BallcrewLogo variant="crest" height={isMobile ? 36 : 42} />
             <span className="app-navbar-title">Mubadala DC Open Ballcrew</span>
           </Link>
