@@ -8,8 +8,8 @@
 }
 
 .ratings-page .ratings-grid-panel {
-  background: var(--surface-card, #fff);
-  border: 0.5px solid var(--outline-default, #e2e8f0);
+  background: var(--surface-card);
+  border: 0.5px solid var(--outline-default);
   border-radius: 10px;
   box-shadow: none;
   overflow: hidden;
@@ -29,7 +29,7 @@
   font-family: inherit;
   font-size: 13px;
   letter-spacing: -0.01em;
-  color: var(--content-primary, #0d1b3e);
+  color: var(--content-primary);
   --DataGrid-rowBorderColor: transparent;
 }
 
@@ -39,7 +39,7 @@
 
 .ratings-page .ratings-grid-panel .MuiDataGrid-columnHeaders {
   background: transparent;
-  border-bottom: 0.5px solid var(--outline-default, #e2e8f0);
+  border-bottom: 0.5px solid var(--outline-default);
   min-height: 40px !important;
   max-height: 40px !important;
   line-height: 40px !important;
@@ -54,16 +54,16 @@
   font-weight: 600;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: var(--content-secondary, #64748b);
+  color: var(--content-secondary);
 }
 
 .ratings-page .ratings-grid-panel .MuiDataGrid-columnSeparator {
-  color: var(--outline-default, #e2e8f0);
+  color: var(--outline-default);
   opacity: 1;
 }
 
 .ratings-page .ratings-grid-panel .MuiDataGrid-iconSeparator {
-  color: var(--outline-default, #e2e8f0);
+  color: var(--outline-default);
 }
 
 .ratings-page .ratings-grid-panel .MuiDataGrid-columnHeader:focus,
@@ -75,7 +75,7 @@
 
 .ratings-page .ratings-grid-panel .MuiDataGrid-iconButtonContainer .MuiIconButton-root,
 .ratings-page .ratings-grid-panel .MuiDataGrid-menuIconButton {
-  color: var(--content-tertiary, #94a3b8);
+  color: var(--content-tertiary);
 }
 
 .ratings-page .ratings-grid-panel .MuiDataGrid-row {
@@ -98,7 +98,7 @@
   padding: 0 12px;
   font-size: 13px;
   font-weight: 500;
-  color: var(--content-primary, #0d1b3e);
+  color: var(--content-primary);
   line-height: 1.3;
 }
 
@@ -112,26 +112,26 @@
 
 .ratings-page .ratings-grid-panel .MuiDataGrid-footerContainer {
   min-height: 44px;
-  border-top: 0.5px solid var(--outline-default, #e2e8f0);
+  border-top: 0.5px solid var(--outline-default);
   background: transparent;
 }
 
 .ratings-page .ratings-grid-panel .MuiTablePagination-root {
-  color: var(--content-secondary, #64748b);
+  color: var(--content-secondary);
   font-size: 12px;
 }
 
 .ratings-page .ratings-grid-panel .MuiTablePagination-selectLabel,
 .ratings-page .ratings-grid-panel .MuiTablePagination-displayedRows {
   font-size: 12px;
-  color: var(--content-secondary, #64748b);
+  color: var(--content-secondary);
 }
 
 .ratings-page .ratings-grid-panel .MuiDataGrid-toolbarContainer {
   padding: 6px 10px;
   gap: 4px;
   min-height: 44px;
-  border-bottom: 0.5px solid var(--outline-default, #e2e8f0);
+  border-bottom: 0.5px solid var(--outline-default);
   background: transparent;
 }
 
@@ -140,7 +140,7 @@
   font-size: 12px;
   font-weight: 600;
   letter-spacing: -0.01em;
-  color: var(--content-secondary, #64748b);
+  color: var(--content-secondary);
   border-radius: 6px;
   padding: 4px 8px;
   min-width: 0;
@@ -148,7 +148,7 @@
 
 .ratings-page .ratings-grid-panel .MuiDataGrid-toolbarContainer .MuiButton-root:hover {
   background: var(--surface-raised);
-  color: var(--content-primary, #0d1b3e);
+  color: var(--content-primary);
 }
 
 .ratings-page .ratings-grid-panel .MuiDataGrid-toolbarContainer .MuiButton-startIcon {
@@ -160,7 +160,7 @@
 }
 
 .ratings-page .ratings-grid-panel a {
-  color: var(--action-primary-bg, #0d1b3e);
+  color: var(--action-primary-bg);
   font-weight: 600;
   text-decoration: none;
 }
@@ -175,27 +175,27 @@
 }
 
 .ratings-page .ratings-grid-panel .MuiIconButton-root {
-  color: var(--content-tertiary, #94a3b8);
+  color: var(--content-tertiary);
 }
 
 .ratings-page .ratings-grid-panel .MuiIconButton-root:hover {
   background: var(--surface-raised);
-  color: var(--content-primary, #0d1b3e);
+  color: var(--content-primary);
 }
 
 .ratings-page .ratings-grid-panel .MuiIconButton-colorError {
-  color: var(--status-danger-fg, #b91c1c);
+  color: var(--status-danger-fg);
 }
 
 .ratings-page .ratings-page-footer {
   margin-top: 12px;
   font-size: 13px;
   line-height: 1.45;
-  color: var(--content-secondary, #64748b);
+  color: var(--content-secondary);
 }
 
 .ratings-page .ratings-page-footer a {
-  color: var(--status-info-fg, #1d4ed8);
+  color: var(--status-info-fg);
   font-weight: 600;
 }
 
@@ -443,7 +443,7 @@
 .ratings-page .rate-ballkid-meta__line {
   font-size: 12px;
   font-weight: 500;
-  color: var(--content-secondary, #64748b);
+  color: var(--content-secondary);
   line-height: 1.35;
 }
 
@@ -451,10 +451,10 @@
   padding: 28px 16px;
   text-align: center;
   font-size: 14px;
-  color: var(--content-secondary, #64748b);
-  background: var(--surface-page, #f8fafc);
+  color: var(--content-secondary);
+  background: var(--surface-page);
   border-radius: 12px;
-  border: 0.5px solid var(--outline-default, #e2e8f0);
+  border: 0.5px solid var(--outline-default);
 }
 
 .ratings-page .rate-past-section {
@@ -464,7 +464,7 @@
 .ratings-page .rate-past-section + .rate-past-section {
   margin-top: 24px;
   padding-top: 20px;
-  border-top: 0.5px solid var(--outline-default, #e2e8f0);
+  border-top: 0.5px solid var(--outline-default);
 }
 
 .ratings-page .rate-past-section-head {
@@ -477,7 +477,7 @@
 .ratings-page .rate-past-section-title {
   font-size: 15px;
   font-weight: 600;
-  color: var(--content-primary, #0d1b3e);
+  color: var(--content-primary);
   letter-spacing: -0.01em;
 }
 
