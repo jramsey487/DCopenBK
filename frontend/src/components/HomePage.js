@@ -3,6 +3,7 @@ import { BrowserRouter as Router, Route, Routes } from "react-router-dom";
 
 import BallkidList from "./lists/BallkidList";
 import BallkidHomePage from "./BallkidHomePage";
+import ChairpersonHomePage from "./ChairpersonHomePage";
 import BallkidPage from "./ballkid/BallkidPage";
 import TeamsPage from "./teams/TeamsPage";
 import TeamsPageChairpersonDesktop from "./teams/TeamsPageChairpersonDesktop";
@@ -69,7 +70,7 @@ import { setUnauthorizedHandler } from "./api";
 function chairpersonRoutes(isMobile, setToken) {
   return (
     <Routes>
-      <Route exact path="/" element={<BallkidList />} />
+      <Route exact path="/" element={<ChairpersonHomePage />} />
       <Route path="/list" element={<BallkidList />} />
       <Route path="/ballkid/:pk" element={<BallkidPageChairperson />} />
       <Route path="/application-launch" element={<ApplicationLaunchPage />} />
