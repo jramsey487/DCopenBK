@@ -39,6 +39,15 @@ export function NavIconSchedule({ className }) {
   );
 }
 
+export function NavIconDaily({ className }) {
+  return (
+    <svg className={className} width="20" height="20" viewBox="0 0 20 20" aria-hidden>
+      <rect x="3" y="3" width="14" height="14" rx="2" {...stroke} />
+      <path d="M7 3v3M13 3v3M6 9h8M6 12h3M6 15h5" {...stroke} />
+    </svg>
+  );
+}
+
 export function NavIconRatings({ className }) {
   return (
     <svg className={className} width="20" height="20" viewBox="0 0 20 20" aria-hidden>

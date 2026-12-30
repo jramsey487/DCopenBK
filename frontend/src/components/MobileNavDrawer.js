@@ -6,7 +6,6 @@ import MenuIcon from "@mui/icons-material/Menu";
 import EmojiEventsOutlinedIcon from "@mui/icons-material/EmojiEventsOutlined";
 import BugReportOutlinedIcon from "@mui/icons-material/BugReportOutlined";
 import FeedbackOutlinedIcon from "@mui/icons-material/FeedbackOutlined";
-import NotificationsNoneOutlinedIcon from "@mui/icons-material/NotificationsNoneOutlined";
 
 import { getLocalStorage } from "./Utils";
 import { removeDeviceSubscriptionOnLogout } from "./pushLogout";
@@ -15,6 +14,7 @@ import {
   NavIconRoster,
   NavIconTeams,
   NavIconSchedule,
+  NavIconDaily,
   NavIconRatings,
   NavIconProfile,
   NavIconSettings,
@@ -138,7 +138,7 @@ function getNavSections(group, isSuperuser = false) {
   };
   const daily = {
     label: "Daily",
-    Icon: NavIconSchedule,
+    Icon: NavIconDaily,
     items: [
       ...(group === "chairperson" || isSuperuser
         ? [{ label: "Morning Trivia", url: "/trivia" }]
@@ -329,19 +329,12 @@ export default function MobileNavDrawer({ group, isSuperuser = false, setToken, 
     };
   }, [open]);
 
-  const navSections = useMemo(() => {
-    const sections = getNavSections(group, isSuperuser);
-    if (group !== "ticketing") {
-      const notificationsItem = {
-        label: "Notifications & Messages",
-        url: "/notifications",
-        Icon: NotificationsNoneOutlinedIcon,
-      };
-      const scheduleIndex = sections.findIndex((section) => section.label === "Schedule");
-      sections.splice(scheduleIndex >= 0 ? scheduleIndex + 1 : 0, 0, notificationsItem);
-    }
-    return sections;
-  }, [group, isSuperuser, messagingStatus]);
+  // Notifications and Messages remain available from the header icon.
+  // Keep the drawer focused on primary navigation and account destinations.
+  const navSections = useMemo(
+    () => getNavSections(group, isSuperuser),
+    [group, isSuperuser]
+  );
   const accountItems = useMemo(
     () => getAccountItems(group, isSuperuser),
     [group, isSuperuser]
