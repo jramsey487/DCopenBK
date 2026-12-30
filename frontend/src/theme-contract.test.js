@@ -37,9 +37,10 @@ describe("semantic theme contract", () => {
     const block = getLastRuleBlock(":root {");
     expect(block).not.toBe("");
     for (const token of requiredTokens) {
-      expect(block, `missing light token ${token}`).toMatch(
-        new RegExp(`(^|\\n)\\s*${token.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\$&")}\\s*:`)
-      );
+      expect(
+        block.split(/\\r?\\n/).some((line) => line.trim().startsWith(`${token}:`)),
+        `missing light token ${token}`
+      ).toBe(true);
     }
   });
 
@@ -47,9 +48,10 @@ describe("semantic theme contract", () => {
     const block = getLastRuleBlock(':root[data-theme="dark"] {');
     expect(block).not.toBe("");
     for (const token of requiredTokens) {
-      expect(block, `missing dark token ${token}`).toMatch(
-        new RegExp(`(^|\\n)\\s*${token.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\$&")}\\s*:`)
-      );
+      expect(
+        block.split(/\\r?\\n/).some((line) => line.trim().startsWith(`${token}:`)),
+        `missing dark token ${token}`
+      ).toBe(true);
     }
   });
 
