@@ -708,7 +708,7 @@ class TestGetRatingsCaptainLeaderboard(APITestCase):
         # Keep all sample ratings inside the test season. Using today() makes
         # this test cross a calendar-year boundary when CI runs on Dec 31,
         # causing the next-day rating to be excluded from the current season.
-        rating_date = datetime(self.year, 6, 15)
+        rating_date = datetime(get_current_year(), 6, 15)
         Rating.objects.create(
             rater=self.captain1, ratee=self.ballkid1, rating=2, date=rating_date
         )
