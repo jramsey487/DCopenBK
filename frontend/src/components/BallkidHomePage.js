@@ -7,6 +7,7 @@ import CircularProgress from "@mui/material/CircularProgress";
 import { api } from "./api";
 import { Banners, getLocalStorage, getToday, ballkidImageSrc } from "./Utils";
 import "./ballkid-home.css";
+import DashboardTeamChat from "./messaging/DashboardTeamChat";
 
 function formatTime(value) {
   if (!value) return "—";
@@ -198,6 +199,10 @@ export default function BallkidHomePage() {
             ) : <p className="ballkid-home-muted">Team assignments haven't been made visible yet.</p>
           ) : <p className="ballkid-home-muted">You haven't been assigned to a team yet.</p>}
           <Button component={RouterLink} to="/messages" size="small" variant="outlined" sx={{ mt: 1 }}>Team chat & messages</Button>
+        </DashboardCard>
+
+        <DashboardCard title="Team chat" className="ballkid-home-chat-card">
+          <DashboardTeamChat />
         </DashboardCard>
 
         {isCaptain && hasTeam && showTeams ? (
