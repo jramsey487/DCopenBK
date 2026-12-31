@@ -18,7 +18,7 @@ import "./navbar.css";
 const ballkidTabs = [
   { label: "By Name", url: "/list" },
   { label: "Teams", url: "/teams" },
-  { label: "Schedule", url: "/schedule", subtabs: [{ label: "Team Schedule", url: "/schedule" }, { label: "Practice Schedule", url: "/practice-schedule" }] },
+  { label: "Schedule", url: "/schedule", subtabs: [{ label: "Team Schedule", url: "/schedule" }, { label: "Player Practice", url: "/practice-schedule" }] },
   { label: "Tickets", url: "/tickets" },
   { label: "Reference", url: "/reference" },
 ];
@@ -26,7 +26,7 @@ const ballkidTabs = [
 const captainTabs = [
   { label: "By Name", url: "/list" },
   { label: "Teams", url: "/teams" },
-  { label: "Schedule", url: "/schedule", subtabs: [{ label: "Team Schedule", url: "/schedule" }, { label: "Practice Schedule", url: "/practice-schedule" }] },
+  { label: "Schedule", url: "/schedule", subtabs: [{ label: "Team Schedule", url: "/schedule" }, { label: "Player Practice", url: "/practice-schedule" }] },
   { label: "Daily", url: "/nightly-brief", subtabs: [{ label: "Nightly Notes", url: "/nightly-brief" }] },
   { label: "Tickets", url: "/tickets" },
   { label: "Reference", url: "/reference" },
@@ -75,7 +75,7 @@ const chairpersonTabs = [
       { label: "Shift Groups", url: "/shift-groups" },
     ],
   },
-  { label: "Schedule", url: "/schedule", subtabs: [{ label: "Team Schedule", url: "/schedule" }, { label: "Practice Schedule", url: "/practice-schedule" }] },
+  { label: "Schedule", url: "/schedule", subtabs: [{ label: "Team Schedule", url: "/schedule" }, { label: "Player Practice", url: "/practice-schedule" }] },
   {
     label: "Daily",
     url: "/nightly-brief",

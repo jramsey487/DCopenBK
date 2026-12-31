@@ -200,7 +200,7 @@ export default function BallkidHomePage() {
         <DashboardCard title="Tournament links" className="ballkid-home-links-card">
           <div className="ballkid-home-links">
             <Button component={RouterLink} to="/notifications" variant="text">Alerts & announcements</Button>
-            <Button component={RouterLink} to="/practice-schedule" variant="text">Practice schedule</Button>
+            <Button component={RouterLink} to="/practice-schedule" variant="text">Player Practice</Button>
             <Button component={RouterLink} to="/handbook" variant="text">Ballcrew handbook</Button>
             <Button component={RouterLink} to="/reference" variant="text">Reference</Button>
             <Button component={RouterLink} to="/tickets" variant="text">Tickets</Button>
