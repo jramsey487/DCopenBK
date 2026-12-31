@@ -35,3 +35,9 @@
  .ballkid-home-team-grid { grid-template-columns:repeat(4,minmax(0,1fr)); }
  .ballkid-home-teammate__avatar { width:54px!important; height:54px!important; }
 }
+
+.ballkid-home-trivia-intro { margin-bottom:12px; }
+.ballkid-home-trivia-list { display:flex; flex-direction:column; gap:0; }
+.ballkid-home-trivia-item { padding:11px 0; border-top:1px solid var(--outline-default); }
+.ballkid-home-trivia-item p { margin:0 0 5px; line-height:1.45; }
+.ballkid-home-trivia-item span { color:var(--content-secondary); font-size:.82rem; font-weight:650; }
