@@ -9,7 +9,7 @@ export default function PracticeScheduleEmbed() {
     <section className="practice-schedule-section" aria-labelledby="practice-schedule-title">
       <div className="practice-schedule-header">
         <div>
-          <h2 id="practice-schedule-title">Practice Schedule</h2>
+          <h2 id="practice-schedule-title">Player Practice</h2>
           <p>
             See which players are practicing and where. This schedule is
             provided directly by the tournament practice-court system.
