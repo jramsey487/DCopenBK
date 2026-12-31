@@ -62,6 +62,7 @@ export default function BallkidHomePage() {
   const isCaptain = getLocalStorage("group") === "captain";
   const [ballkid, setBallkid] = useState(null);
   const [teamRoster, setTeamRoster] = useState([]);
+  const [captainTrivia, setCaptainTrivia] = useState([]);
   const [shifts, setShifts] = useState([]);
   const [showTeams, setShowTeams] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -75,13 +76,15 @@ export default function BallkidHomePage() {
       api("/api/sorted-list"),
       api(`/api/get-schedule?date=${encodeURIComponent(getToday())}`),
       api("/api/get-tournament"),
+      isCaptain ? api("/api/captain-team-trivia") : Promise.resolve({ facts: [] }),
     ])
-      .then(([profile, list, schedule, tournament]) => {
+      .then(([profile, list, schedule, tournament, trivia]) => {
         if (cancelled) return;
         setBallkid(profile);
         setTeamRoster(Array.isArray(list) ? list : []);
         setShifts(Array.isArray(schedule) ? schedule : []);
         setShowTeams(Boolean(tournament?.show_teams));
+        setCaptainTrivia(Array.isArray(trivia?.facts) ? trivia.facts : []);
         setError("");
       })
       .catch((err) => {
@@ -196,6 +199,26 @@ export default function BallkidHomePage() {
           ) : <p className="ballkid-home-muted">You haven't been assigned to a team yet.</p>}
           <Button component={RouterLink} to="/messages" size="small" variant="outlined" sx={{ mt: 1 }}>Team chat & messages</Button>
         </DashboardCard>
+
+        {isCaptain && hasTeam && showTeams ? (
+          <DashboardCard title="Team trivia · Icebreakers" className="ballkid-home-trivia-card">
+            <p className="ballkid-home-muted ballkid-home-trivia-intro">
+              Interesting facts teammates shared in their applications. Use one as a conversation starter when the moment feels right.
+            </p>
+            {captainTrivia.length ? (
+              <div className="ballkid-home-trivia-list">
+                {captainTrivia.map((fact) => (
+                  <article className="ballkid-home-trivia-item" key={fact.id}>
+                    <p>{fact.fun_fact}</p>
+                    <span>— {fact.name}</span>
+                  </article>
+                ))}
+              </div>
+            ) : (
+              <p className="ballkid-home-muted">No reviewed team facts are available yet.</p>
+            )}
+          </DashboardCard>
+        ) : null}
 
         <DashboardCard title="Tournament links" className="ballkid-home-links-card">
           <div className="ballkid-home-links">
