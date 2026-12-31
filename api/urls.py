@@ -13,6 +13,7 @@ from api.views.sizing_report import *
 from api.views.live_scores import *
 from api.views.captain_rating import *
 from api.views.trivia import *
+from api.views.captain_trivia import CaptainTeamTrivia
 from api.views.notifications import *
 from api.views.notification_feed import NotificationFeedView
 from api.views.action_log import *
@@ -203,6 +204,7 @@ sizing_report_urls = [
 ]
 
 trivia_urls = [
+    path("captain-team-trivia", CaptainTeamTrivia.as_view(), name="captain-team-trivia"),
     path("trivia", TriviaOptions.as_view(), name="trivia"),
     path("trivia-used", TriviaUsed.as_view(), name="trivia-used"),
 ]
