@@ -705,20 +705,24 @@ class TestGetRatingsCaptainLeaderboard(APITestCase):
         self.assertEqual(2, leaderboard2["raw_avg"])
 
     def test_mult_ratings_diff_dates(self):
+        # Keep all sample ratings inside the test season. Using today() makes
+        # this test cross a calendar-year boundary when CI runs on Dec 31,
+        # causing the next-day rating to be excluded from the current season.
+        rating_date = datetime(self.year, 6, 15)
         Rating.objects.create(
-            rater=self.captain1, ratee=self.ballkid1, rating=2, date=datetime.today()
+            rater=self.captain1, ratee=self.ballkid1, rating=2, date=rating_date
         )
         Rating.objects.create(
             rater=self.chairperson,
             ratee=self.ballkid1,
             rating=3,
-            date=datetime.today() + timedelta(days=1),
+            date=rating_date + timedelta(days=1),
         )
         Rating.objects.create(
             rater=self.chairperson,
             ratee=self.ballkid2,
             rating=5,
-            date=datetime.today() - timedelta(days=3),
+            date=rating_date - timedelta(days=3),
         )
         run_calibration_and_save_params(get_current_year())
 
