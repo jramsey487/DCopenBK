@@ -1,29 +1,46 @@
 import { vi } from "vitest";
 import React from "react";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 
 import MobileNavDrawer from "./MobileNavDrawer";
 
 vi.mock("./Utils", () => ({
-  getLocalStorage: jest.fn(() => null),
+  getLocalStorage: vi.fn(() => null),
 }));
 
 vi.mock("./pushLogout", () => ({
-  removeDeviceSubscriptionOnLogout: jest.fn(),
+  removeDeviceSubscriptionOnLogout: vi.fn(),
 }));
 
 vi.mock("./api", () => ({
-  api: jest.fn(),
-  clearApiCache: jest.fn(),
+  api: vi.fn(),
+  clearApiCache: vi.fn(),
 }));
 
-test("moves focus into the drawer, traps Tab, and restores focus on Escape", () => {
-  render(
+function renderDrawer(group = "ballkid", isSuperuser = false) {
+  return render(
     <MemoryRouter>
-      <MobileNavDrawer group="ballkid" setToken={jest.fn()} />
+      <MobileNavDrawer
+        group={group}
+        isSuperuser={isSuperuser}
+        setToken={vi.fn()}
+      />
     </MemoryRouter>
   );
+}
+
+function openDrawer() {
+  fireEvent.click(screen.getByRole("button", { name: "Open menu" }));
+}
+
+function openDailyMenu() {
+  openDrawer();
+  fireEvent.click(screen.getByRole("button", { name: /Daily/ }));
+}
+
+test("moves focus into the drawer, traps Tab, and restores focus on Escape", () => {
+  renderDrawer();
 
   const trigger = screen.getByRole("button", { name: "Open menu" });
   trigger.focus();
@@ -34,15 +51,32 @@ test("moves focus into the drawer, traps Tab, and restores focus on Escape", () 
 
   expect(closeButton).toHaveFocus();
 
-  // Shift+Tab from the first control wraps to the final control in the drawer.
   fireEvent.keyDown(closeButton, { key: "Tab", shiftKey: true });
   expect(logoutButton).toHaveFocus();
 
-  // Tab from the final control wraps back to the first control.
   fireEvent.keyDown(logoutButton, { key: "Tab" });
   expect(closeButton).toHaveFocus();
 
   fireEvent.keyDown(closeButton, { key: "Escape" });
   expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   expect(trigger).toHaveFocus();
+});
+
+test("shows Nightly Notes before Morning Meeting in the mobile Daily menu", () => {
+  renderDrawer("chairperson");
+  openDailyMenu();
+
+  const dailyCategory = screen.getByRole("button", { name: /Daily/ }).parentElement;
+  const dailyLabels = within(dailyCategory).getAllByRole("link").map((link) => link.textContent);
+
+  expect(dailyLabels).toEqual(["Nightly Notes", "Morning Meeting"]);
+  expect(screen.queryByText("Morning Trivia")).not.toBeInTheDocument();
+});
+
+test("shows Morning Meeting for superusers even when their group is not chairperson", () => {
+  renderDrawer("ballkid", true);
+  openDailyMenu();
+
+  expect(screen.getByRole("link", { name: "Nightly Notes" })).toBeInTheDocument();
+  expect(screen.getByRole("link", { name: "Morning Meeting" })).toBeInTheDocument();
 });
