@@ -35,8 +35,9 @@ export default function DashboardTeamChat() {
   const selectedIdRef = useRef("");
 
   const loadChannels = useCallback(async () => {
-    const data = await api("/api/messaging/conversations");
-    setChannels(Array.isArray(data) ? data : []);
+    const response = await api("/api/messaging/conversations");
+    const data = Array.isArray(response) ? response : [];
+    setChannels(data);
     setSelectedId((current) => {
       if (current && data.some((channel) => String(channel.id) === String(current))) return current;
       return data.length ? String(data[0].id) : "";
