@@ -133,7 +133,7 @@ function getNavSections(group, isSuperuser = false) {
     Icon: NavIconSchedule,
     items: [
       { label: "Team Schedule", url: "/schedule" },
-      { label: "Practice Schedule", url: "/practice-schedule" },
+      { label: "Player Practice", url: "/practice-schedule" },
     ],
   };
   const daily = {
