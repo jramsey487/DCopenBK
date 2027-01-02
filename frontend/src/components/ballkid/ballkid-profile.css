@@ -720,7 +720,7 @@
 
 .ballkid-profile-info-val {
   font-weight: 500;
-  color: var(--bp-nav);
+  color: var(--bp-text1);
   text-align: right;
   word-break: break-word;
 }
