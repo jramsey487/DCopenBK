@@ -107,13 +107,18 @@ class TestViewsRatingHelpers(TestCase):
         self.assertEqual(rcal_dict, queryset_to_rcal(ratings))
 
     def test_queryset_to_rcal_multiple_ratings_per_rater_across_buckets(self):
+        # Keep both ratings in the same season even when the test runs near
+        # New Year's Day. The bucket calculation, not a year boundary, is
+        # what this test is intended to exercise.
+        current_year = get_current_year()
+        latest_date = date(current_year, 7, 10)
         rating1 = Rating.objects.create(
-            ratee=self.ratee1, rater=self.rater1, date=date.today(), rating=3.5
+            ratee=self.ratee1, rater=self.rater1, date=latest_date, rating=3.5
         )
         rating2 = Rating.objects.create(
             ratee=self.ratee2,
             rater=self.rater1,
-            date=date.today() - timedelta(days=5),
+            date=latest_date - timedelta(days=5),
             rating=5,
         )
 
