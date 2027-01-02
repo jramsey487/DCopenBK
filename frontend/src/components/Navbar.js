@@ -46,7 +46,7 @@ const captainTabs = [
 const chairpersonTabs = [
   {
     label: "Applications",
-    url: "/applications",
+    url: "/apply",
     subtabs: [
       { label: "Apply", url: "/apply" },
       { label: "Application Launch", url: "/application-launch" },
@@ -109,7 +109,7 @@ const chairpersonTabs = [
   { label: "Reference", url: "/reference" },
   {
     label: "Admin",
-    url: "/database-query",
+    url: "/announcements",
     subtabs: [
       { label: "Banners & Alerts", url: "/announcements" },
       { label: "Tournament Settings", url: "/tournament-settings" },
