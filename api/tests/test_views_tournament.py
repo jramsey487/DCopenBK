@@ -13,12 +13,17 @@ from api.views.schedule import parse_tournament_date
 
 
 class TestParseTournamentDate(TestCase):
+    def setUp(self):
+        self.year = get_current_year()
+
     def test_iso_date(self):
-        self.assertEqual(parse_tournament_date(f"{self.year}-07-19"), date(self.year, 7, 19))
+        value = f"{self.year}-07-19"
+        self.assertEqual(parse_tournament_date(value), date(self.year, 7, 19))
 
     def test_iso_datetime_uses_calendar_prefix(self):
+        value = f"{self.year}-07-19T04:00:00.000Z"
         self.assertEqual(
-            parse_tournament_date("2026-07-19T04:00:00.000Z"),
+            parse_tournament_date(value),
             date(self.year, 7, 19),
         )
 
