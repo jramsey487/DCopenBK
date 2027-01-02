@@ -14,12 +14,12 @@ from api.views.schedule import parse_tournament_date
 
 class TestParseTournamentDate(TestCase):
     def test_iso_date(self):
-        self.assertEqual(parse_tournament_date("2026-07-19"), date(2026, 7, 19))
+        self.assertEqual(parse_tournament_date(f"{self.year}-07-19"), date(self.year, 7, 19))
 
     def test_iso_datetime_uses_calendar_prefix(self):
         self.assertEqual(
             parse_tournament_date("2026-07-19T04:00:00.000Z"),
-            date(2026, 7, 19),
+            date(self.year, 7, 19),
         )
 
     def test_rejects_garbage(self):
@@ -34,15 +34,15 @@ class TestGetTournament(APITestCase):
     def test_create_with_iso_dates(self):
         response = self.client.post(
             reverse("get-tournament"),
-            {"year": self.year, "start": "2026-07-18", "end": "2026-07-26"},
+            {"year": self.year, "start": f"{self.year}-07-18", "end": f"{self.year}-07-26"},
             format="json",
         )
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         tournament = Tournament.objects.get(year=self.year)
-        self.assertEqual(tournament.start_date, date(2026, 7, 18))
-        self.assertEqual(tournament.end_date, date(2026, 7, 26))
-        self.assertEqual(response.data["start_date"], "2026-07-18")
-        self.assertEqual(response.data["end_date"], "2026-07-26")
+        self.assertEqual(tournament.start_date, date(self.year, 7, 18))
+        self.assertEqual(tournament.end_date, date(self.year, 7, 26))
+        self.assertEqual(response.data["start_date"], f"{self.year}-07-18")
+        self.assertEqual(response.data["end_date"], f"{self.year}-07-26")
 
     def test_patch_operational_alert_email(self):
         Tournament.objects.create(
@@ -130,18 +130,18 @@ class TestGetTournament(APITestCase):
     def test_patch_dates(self):
         Tournament.objects.create(
             year=self.year,
-            start_date=date(2026, 7, 18),
-            end_date=date(2026, 7, 26),
+            start_date=date(self.year, 7, 18),
+            end_date=date(self.year, 7, 26),
         )
         response = self.client.patch(
             reverse("get-tournament"),
-            {"start_date": "2026-07-19", "end_date": "2026-07-27"},
+            {"start_date": f"{self.year}-07-19", "end_date": f"{self.year}-07-27"},
             format="json",
         )
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         tournament = Tournament.objects.get(year=self.year)
-        self.assertEqual(tournament.start_date, date(2026, 7, 19))
-        self.assertEqual(tournament.end_date, date(2026, 7, 27))
+        self.assertEqual(tournament.start_date, date(self.year, 7, 19))
+        self.assertEqual(tournament.end_date, date(self.year, 7, 27))
 
     def test_create_uses_start_date_year_instead_of_submitted_year(self):
         response = self.client.post(
@@ -211,8 +211,8 @@ class TestGetTournament(APITestCase):
             reverse("get-tournament"),
             {
                 "year": self.year,
-                "start": "2026-07-18",
-                "end": "2026-07-26",
+                "start": f"{self.year}-07-18",
+                "end": f"{self.year}-07-26",
                 "timezone": "America/Los_Angeles",
             },
             format="json",
@@ -227,8 +227,8 @@ class TestGetTournament(APITestCase):
             reverse("get-tournament"),
             {
                 "year": self.year,
-                "start": "2026-07-18",
-                "end": "2026-07-26",
+                "start": f"{self.year}-07-18",
+                "end": f"{self.year}-07-26",
                 "timezone": "Mars/Olympus_Mons",
             },
             format="json",
@@ -239,8 +239,8 @@ class TestGetTournament(APITestCase):
     def test_patch_updates_timezone(self):
         Tournament.objects.create(
             year=self.year,
-            start_date=date(2026, 7, 18),
-            end_date=date(2026, 7, 26),
+            start_date=date(self.year, 7, 18),
+            end_date=date(self.year, 7, 26),
         )
         response = self.client.patch(
             reverse("get-tournament"),
@@ -254,8 +254,8 @@ class TestGetTournament(APITestCase):
     def test_patch_rejects_invalid_timezone_without_saving(self):
         tournament = Tournament.objects.create(
             year=self.year,
-            start_date=date(2026, 7, 18),
-            end_date=date(2026, 7, 26),
+            start_date=date(self.year, 7, 18),
+            end_date=date(self.year, 7, 26),
         )
         response = self.client.patch(
             reverse("get-tournament"),
@@ -270,8 +270,8 @@ class TestGetTournament(APITestCase):
     def test_timezone_cannot_change_after_shifts_exist(self):
         tournament = Tournament.objects.create(
             year=self.year,
-            start_date=date(2026, 7, 18),
-            end_date=date(2026, 7, 26),
+            start_date=date(self.year, 7, 18),
+            end_date=date(self.year, 7, 26),
         )
         Schedule.objects.create(start=timezone.now(), court="Stadium")
         response = self.client.patch(
@@ -286,7 +286,7 @@ class TestGetTournament(APITestCase):
     def test_rejects_inverted_range(self):
         response = self.client.post(
             reverse("get-tournament"),
-            {"year": self.year, "start": "2026-07-26", "end": "2026-07-18"},
+            {"year": self.year, "start": f"{self.year}-07-26", "end": f"{self.year}-07-18"},
             format="json",
         )
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
