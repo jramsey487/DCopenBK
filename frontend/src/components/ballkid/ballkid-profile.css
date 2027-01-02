@@ -6,7 +6,7 @@
   width: 100%;
   min-height: calc(100vh - var(--navbar-inner-height) - 3px);
   min-height: calc(100dvh - var(--navbar-inner-height) - 3px);
-  background: var(--bp-bg0);
+  background: var(--surface-page);
   box-sizing: border-box;
   padding: 0 !important;
 }
@@ -17,27 +17,27 @@
   justify-content: center;
   gap: 12px;
   min-height: 240px;
-  color: var(--bp-text2);
+  color: var(--content-secondary);
   font-size: 15px;
 }
 
 .ballkid-profile-state-card {
-  background: var(--bp-bg1);
-  border: 0.5px solid var(--bp-border);
+  background: var(--surface-card);
+  border: 0.5px solid var(--outline-default);
   border-radius: 12px;
   padding: 28px 20px;
   max-width: 480px;
   margin: 32px auto;
   text-align: center;
-  color: var(--bp-text2);
+  color: var(--content-secondary);
   line-height: 1.55;
   font-size: 14px;
 }
 
 /* —— Hero band (mock .hero) —— */
 .ballkid-profile-hero-band {
-  background: var(--bp-bg1);
-  border-bottom: 0.5px solid var(--bp-border);
+  background: var(--surface-card);
+  border-bottom: 0.5px solid var(--outline-default);
   padding: 18px 20px 20px;
 }
 
@@ -52,14 +52,14 @@
   align-items: center;
   gap: 5px;
   font-size: 12px;
-  color: var(--bp-text2);
+  color: var(--content-secondary);
   text-decoration: none;
   margin-bottom: 16px;
   transition: color 0.15s;
 }
 
 .ballkid-profile-back:hover {
-  color: var(--bp-text1);
+  color: var(--content-primary);
 }
 
 .ballkid-profile-back svg {
@@ -450,7 +450,7 @@
 }
 
 .ballkid-profile-shell .ballkid-profile-checkin-btn--in {
-  background: var(--bp-success) !important;
+  background: var(--status-success-fg) !important;
 }
 
 .ballkid-profile-shell .ballkid-profile-checkin-btn--in:hover {
@@ -458,7 +458,7 @@
 }
 
 .ballkid-profile-shell .ballkid-profile-checkin-btn--out {
-  background: var(--bp-danger) !important;
+  background: var(--status-danger-fg) !important;
 }
 
 .ballkid-profile-shell .ballkid-profile-checkin-btn--out:hover {
@@ -521,7 +521,7 @@
   margin: 0;
   font-size: 24px;
   font-weight: 500;
-  color: var(--bp-text1);
+  color: var(--content-primary);
   line-height: 1.25;
   letter-spacing: -0.01em;
 }
@@ -582,7 +582,7 @@
 .ballkid-profile-status--cut,
 .ballkid-profile-status--inactive {
   background: #fef2f2;
-  color: var(--bp-danger);
+  color: var(--status-danger-fg);
   border-color: #fecaca;
 }
 
@@ -590,8 +590,8 @@
 /* —— Tabs —— */
 .ballkid-profile-tabs {
   display: flex;
-  background: var(--bp-bg1);
-  border-bottom: 2px solid var(--bp-bg2);
+  background: var(--surface-card);
+  border-bottom: 2px solid var(--surface-subtle);
   padding: 0 20px;
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
@@ -606,7 +606,7 @@
 .ballkid-profile-tab {
   padding: 10px 14px;
   font-size: 13px;
-  color: var(--bp-text2);
+  color: var(--content-secondary);
   cursor: pointer;
   border: none;
   background: none;
@@ -618,11 +618,11 @@
 }
 
 .ballkid-profile-tab:hover {
-  color: var(--bp-text1);
+  color: var(--content-primary);
 }
 
 .ballkid-profile-tab.is-active {
-  color: var(--bp-text1);
+  color: var(--content-primary);
   font-weight: 500;
   border-bottom-color: var(--bp-red);
 }
@@ -656,8 +656,8 @@
 
 /* —— Cards (mock .card) —— */
 .ballkid-profile-card-v2 {
-  background: var(--bp-bg1);
-  border: 0.5px solid var(--bp-border);
+  background: var(--surface-card);
+  border: 0.5px solid var(--outline-default);
   border-radius: 12px;
   overflow: hidden;
   box-shadow: 0 1px 2px rgba(13, 27, 62, 0.04);
@@ -705,7 +705,7 @@
   align-items: center;
   gap: 16px;
   padding: 11px 16px;
-  border-bottom: 0.5px solid var(--bp-border);
+  border-bottom: 0.5px solid var(--outline-default);
   font-size: 13px;
 }
 
@@ -714,13 +714,13 @@
 }
 
 .ballkid-profile-info-key {
-  color: var(--bp-text2);
+  color: var(--content-secondary);
   flex-shrink: 0;
 }
 
 .ballkid-profile-info-val {
   font-weight: 500;
-  color: var(--bp-text1);
+  color: var(--content-primary);
   text-align: right;
   word-break: break-word;
 }
@@ -757,7 +757,7 @@
   padding: 28px 16px;
   text-align: center;
   font-size: 13px;
-  color: var(--bp-text3);
+  color: var(--content-tertiary);
 }
 
 .ballkid-profile-alerts {
@@ -775,8 +775,8 @@
 }
 
 .ballkid-profile-shell .MuiButton-outlined {
-  border-color: var(--bp-border);
-  color: var(--bp-text1);
+  border-color: var(--outline-default);
+  color: var(--content-primary);
   font-weight: 500;
   border-radius: 8px;
   font-size: 13px;
@@ -807,13 +807,13 @@
 }
 
 .ballkid-profile-shell .MuiTableHead-root .MuiTableCell-head {
-  background: var(--bp-bg2);
-  color: var(--bp-text2);
+  background: var(--surface-subtle);
+  color: var(--content-secondary);
   font-size: 11px;
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  border-bottom: 1px solid var(--bp-border);
+  border-bottom: 1px solid var(--outline-default);
 }
 
 .ballkid-profile-season-stats .MuiTableCell-root {
@@ -836,7 +836,7 @@
 /* Unify MUI Typography with the rest of the profile */
 .ballkid-profile-shell .MuiTypography-root {
 font-family: var(--font-sans);
-color: var(--bp-text1);
+color: var(--content-primary);
 letter-spacing: -0.01em;
 font-size: 13px;
 }
@@ -851,22 +851,22 @@ display: none;
 font-family: var(--font-sans);
 font-size: 13px;
 color: var(--bp-nav);
-background: var(--bp-bg2);
-border: 0.5px solid var(--bp-border);
+background: var(--surface-subtle);
+border: 0.5px solid var(--outline-default);
 border-radius: 8px;
 padding: 4px 10px;
 transition: border-color 0.15s;
 }
 
 .ballkid-profile-shell .MuiInput-root.Mui-disabled {
-color: var(--bp-text2);
+color: var(--content-secondary);
 background: transparent;
 border-color: transparent;
 padding: 4px 0;
 }
 
 .ballkid-profile-shell .ballkid-profile-card-body--padded .MuiIconButton-root svg {
-color: var(--bp-text2);
+color: var(--content-secondary);
 font-size: 18px;
 }
 
